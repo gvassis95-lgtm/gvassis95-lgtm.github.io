@@ -3577,8 +3577,8 @@ function repModalHtml(){
     <div class="mini-modal" style="max-width:420px;text-align:left;">
       <h4 style="margin:0 0 14px;">${d.id?'Editar música':'Adicionar música'}</h4>
       <form onsubmit="repSubmit(event)">
-        <div class="login-field"><label>Música</label><input id="rep_titulo" type="text" placeholder="Ex: Trem-Bala" value="${escapeHtml(d.titulo||'')}" autocomplete="off"></div>
-        <div class="login-field"><label>Artista ou banda</label><input id="rep_artista" type="text" placeholder="Ex: Ana Vilela" value="${escapeHtml(d.artista||'')}" autocomplete="off"></div>
+        <div class="login-field"><label>Música</label><input id="rep_titulo" type="text" placeholder="Ex: Trem-Bala" value="${escapeHtml(d.titulo||'')}" oninput="capLive(this)" autocomplete="off"></div>
+        <div class="login-field"><label>Artista ou banda</label><input id="rep_artista" type="text" placeholder="Ex: Ana Vilela" value="${escapeHtml(d.artista||'')}" oninput="capLive(this)" autocomplete="off"></div>
         <div class="login-field"><label>Parte da música que já toca</label>
           <div class="rep-partes">${REP_PARTES.map(p=>`<button type="button" class="rep-parte ${d[p.key]?'on':''}" data-rep-draft="${p.key}" onclick="repToggleDraft('${p.key}')"><span class="rep-ic">${p.icon}</span>${p.label}</button>`).join('')}</div>
         </div>
@@ -4142,10 +4142,10 @@ function openNewSolo(){
 function fecharNovoSolo(){ state.novoSolo = null; render(); }
 function iniciarNovoSolo(fonte){
   const ns = state.novoSolo; if(!ns) return;
-  const titulo = (ns.titulo||'').trim();
+  const titulo = tituloCase(ns.titulo);
   if(!titulo){ ns.erro = 'Dê um nome ao solo.'; render(); setTimeout(()=>{ const el = document.getElementById('ns_titulo'); if(el) el.focus(); }, 30); return; }
   state.novoSolo = null;
-  state.soloDraft = {id:null, isNew:true, titulo, artista:(ns.artista||'').trim(), tab:DEFAULT_TAB_SKELETON, tabV2:null, fonte, pdfData:null, pdfName:'', pdfLoading:false};
+  state.soloDraft = {id:null, isNew:true, titulo, artista:tituloCase(ns.artista), tab:DEFAULT_TAB_SKELETON, tabV2:null, fonte, pdfData:null, pdfName:'', pdfLoading:false};
   if(SOLO_EDITOR_V2) teOpenDraft(state.soloDraft); // [Rodada 87] editor novo
   state.view = 'solo-editor';
   render();
@@ -4196,8 +4196,9 @@ function abrirNomeSolo(){
 }
 function salvarNomeSolo(){
   const ns = state.novoSolo, d = state.soloDraft; if(!ns || !d) return;
-  const titulo = (ns.titulo||'').trim();
+  const titulo = tituloCase(ns.titulo);
   if(!titulo){ ns.erro = 'Dê um nome ao solo.'; render(); return; }
+  ns.artista = tituloCase(ns.artista);
   if(titulo!==d.titulo || (ns.artista||'').trim()!==(d.artista||'')){ d.nomeAlterado = true; if(SOLO_EDITOR_V2 && TE.doc) TE.dirty = true; }
   d.titulo = titulo; d.artista = (ns.artista||'').trim();
   state.novoSolo = null;
@@ -4211,8 +4212,8 @@ function novoSoloModalHtml(){
     <div class="mini-modal ns-modal" style="max-width:460px;text-align:left;">
       <h4 style="margin:0 0 14px;">${novo?'Novo solo':'Nome do solo'}</h4>
       <form onsubmit="event.preventDefault(); ${novo?"iniciarNovoSolo('tab')":'salvarNomeSolo()'}">
-        <div class="login-field"><label>Nome do solo</label><input id="ns_titulo" type="text" placeholder="Ex: Sweet Child O' Mine (intro)" value="${escapeHtml(ns.titulo||'')}" oninput="state.novoSolo.titulo=this.value"></div>
-        <div class="login-field"><label>Artista ou banda</label><input id="ns_artista" type="text" placeholder="Opcional" value="${escapeHtml(ns.artista||'')}" oninput="state.novoSolo.artista=this.value"></div>
+        <div class="login-field"><label>Nome do solo</label><input id="ns_titulo" type="text" placeholder="Ex: Sweet Child O' Mine (intro)" value="${escapeHtml(ns.titulo||'')}" oninput="capLive(this);state.novoSolo.titulo=this.value"></div>
+        <div class="login-field"><label>Artista ou banda</label><input id="ns_artista" type="text" placeholder="Opcional" value="${escapeHtml(ns.artista||'')}" oninput="capLive(this);state.novoSolo.artista=this.value"></div>
         ${ns.erro?`<div class="ns-erro">${escapeHtml(ns.erro)}</div>`:''}
         ${novo && ns.carregando ? `
         <div class="ns-carregando">${ICON_HOURGLASS} Lendo o arquivo do Guitar Pro…</div>
@@ -4313,9 +4314,10 @@ async function openSoloViewer(id){
 }
 async function saveSoloDraft(){
   const d = state.soloDraft; if(!d) return;
-  const titulo = (d.titulo||'').trim();
+  const titulo = tituloCase(d.titulo);
   if(!titulo){ showToast('Dê um nome ao solo antes de salvar.', true); abrirNomeSolo(); return; }
-  const artista = (d.artista||'').trim();
+  const artista = tituloCase(d.artista);
+  d.titulo = titulo; d.artista = artista;
   const fonte = d.fonte || 'tab';
   if(fonte==='pdf' && d.pdfLoading){ showToast('Aguarde o PDF terminar de carregar e tente salvar novamente.', true); return; }
   if(fonte==='pdf' && !d.pdfData){ showToast('Envie um arquivo PDF ou escolha "Tablatura" como fonte.', true); return; }
@@ -5479,7 +5481,9 @@ function teLayout(doc, width, opts){
     ln.segs.forEach(sg=>{ for(let i=sg.a;i<sg.b;i++) somaBeats += bw[i]; pads += (sg.opens?mpadL:0) + (sg.closes?mpadR:0) + tsDe(sg); });
     const ultima = li===lines.length-1;
     const livre = avail - ln.prefix - pads;
-    const f = (!ultima || (ln.cursor > avail*0.72)) && somaBeats>0 ? Math.max(1, livre/somaBeats) : 1;
+    let f = (!ultima || opts.cheia || (ln.cursor > avail*0.72)) && somaBeats>0 ? Math.max(1, livre/somaBeats) : 1;
+    // [Rodada 142] na tela do solo a última pauta também preenche a largura (limite: 4x o espaçamento natural, pra uma pauta de 1 nota não virar um deserto)
+    if(ultima && opts.cheia && ln.cursor <= avail*0.72) f = Math.min(f, 4);
     let x = M.padX + ln.prefix;
     ln.bars = []; ln.mnums = []; ln.tss = [];
     ln.segs.forEach(sg=>{
@@ -6976,7 +6980,7 @@ function teViewerRefresh(){
   const tb = document.getElementById('teVToolbar'); if(tb){ tb.innerHTML = teViewerToolbarHtml(); teAjustaOpc(); }
   const doc = Object.assign({}, TEV.doc, {mostrarPartitura: TEV.showNot});
   const width = Math.max(280, Math.floor(sheet.clientWidth));
-  TEV.layout = teLayout(doc, width);
+  TEV.layout = teLayout(doc, width, {cheia:true});
   TEV.docRender = doc;
   sheet.innerHTML = teRenderSvg(doc, TEV.layout, {editable:false, playRect:'teVPlayRect', startIdx: TE_AUDIO.on ? null : TEV.startIdx});
   if(TE_AUDIO.on && TE_AUDIO.lastIdx>=0) teMovePlayRect('teVSheet', TEV.layout, TE_AUDIO.lastIdx);
@@ -7700,6 +7704,12 @@ function _desfazCapsLock(w){
 function _capitalizaPalavra(w){
   // Primeira letra (ou primeira letra depois de hífen/apóstrofo) em maiúscula.
   return w.replace(/(^|[-'’])(\p{L})/gu, (m,sep,ch)=> sep+ch.toUpperCase());
+}
+// Maiúscula na 1ª letra de cada palavra ENQUANTO digita (só troca caixa, o cursor não pula).
+function capLive(el){
+  if(!el) return;
+  const v = el.value, n = v.replace(/(^|[\s\-(\/])(\p{L})/gu, (m, p, c)=> p + c.toUpperCase());
+  if(n!==v && n.length===v.length){ const s = el.selectionStart, e = el.selectionEnd; el.value = n; try{ el.setSelectionRange(s, e); }catch(er){} }
 }
 function tituloCase(texto){
   const t = (texto||'').trim().replace(/\s+/g,' ');
@@ -17140,7 +17150,7 @@ function sectionEditModalHtml(){
     body = `
       ${se.draft.map((a,i)=>`
         <div class="dynamic-list-row">
-          <input value="${escapeHtml(a)}" oninput="state.profileSectionEdit.draft[${i}]=this.value" placeholder="Nome do artista ou banda">
+          <input value="${escapeHtml(a)}" oninput="capLive(this);state.profileSectionEdit.draft[${i}]=this.value" placeholder="Nome do artista ou banda">
           <button type="button" class="small-remove-btn" onclick="removeFavoriteArtist(${i})" title="Remover">✕</button>
         </div>`).join('')}
       ${se.draft.length<10?`<button type="button" class="btn-ghost btn-small" onclick="addFavoriteArtistField()">+ Adicionar artista</button>`:''}`;
@@ -17148,8 +17158,8 @@ function sectionEditModalHtml(){
     body = `
       ${se.draft.map((w,i)=>`
         <div class="dynamic-list-row">
-          <input value="${escapeHtml(w.musica)}" oninput="state.profileSectionEdit.draft[${i}].musica=this.value" placeholder="Nome da música" style="flex:1.3;">
-          <input value="${escapeHtml(w.artista)}" oninput="state.profileSectionEdit.draft[${i}].artista=this.value" placeholder="Artista ou banda">
+          <input value="${escapeHtml(w.musica)}" oninput="capLive(this);state.profileSectionEdit.draft[${i}].musica=this.value" placeholder="Nome da música" style="flex:1.3;">
+          <input value="${escapeHtml(w.artista)}" oninput="capLive(this);state.profileSectionEdit.draft[${i}].artista=this.value" placeholder="Artista ou banda">
           <button type="button" class="small-remove-btn" onclick="removeWishlistField(${i})" title="Remover">✕</button>
         </div>`).join('')}
       <button type="button" class="btn-ghost btn-small" onclick="addWishlistField()">+ Adicionar música</button>`;
