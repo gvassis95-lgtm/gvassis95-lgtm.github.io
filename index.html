@@ -677,7 +677,7 @@
   .cifra-2col{display:flex;gap:36px;align-items:flex-start;}
   .cifra-2col .cifra-body-col{flex:1;min-width:0;}
   .cifra-line{white-space:pre-wrap;word-break:break-word;line-height:1.5;break-inside:avoid;}
-  .cifra-line.gap{margin-top:.9em;}
+  .cifra-line.gap{margin-top:1.8em;}
   .chord{color:var(--accent);font-weight:700;cursor:pointer;border-radius:4px;padding:0 1px;transition:background .25s;}
   .chord:hover{background:rgba(191,98,44,.18);}
   .section-line{color:var(--accent);font-weight:700;font-style:italic;}
@@ -2198,9 +2198,13 @@ function chordVoicings(rootPc, info, bassPc, maxPos, estica){
 
 // Lê uma cifra inteira: tônica (A-G com # ou b, incluindo E#, B#, Cb, Fb), sufixo
 // e baixo opcional ("/F#"). A barra seguida de número é extensão (7/9, 6/9, 7/4).
+function chordColorInfo(raw){
+  const m = /^\{\{a([1-5]):(.*)\}\}$/.exec(String(raw||''));
+  return m ? {colorIdx:Number(m[1]), chord:m[2]} : {colorIdx:0, chord:String(raw||'')};
+}
 function parseChord(raw){
   if(!raw) return null;
-  const tok = String(raw).replace(/[.,;:|]+$/,'');
+  const tok = chordColorInfo(raw).chord.replace(/[.,;:|]+$/,'');
   const m = /^([A-G])(#|b)?(.*)$/.exec(tok); if(!m) return null;
   let suf = m[3], bassRoot = null, bassAcc = '';
   const bm = /\/([A-G])(#|b)?$/.exec(suf);
@@ -2553,11 +2557,13 @@ function renderCifraBodyText(corpo, semis, preferFlat){
     if(isSectionLine(line)){ parts.push(`<div class="cifra-line${gapClass}"><span class="section-line">${escapeHtml(line)}</span></div>`); return; }
     if(isChordLine(line)){
       const rendered = line.replace(/\S+/g, tok=>{
+        const info = chordColorInfo(tok);
         const p = parseChord(tok);
         if(!p) return escapeHtml(tok);
-        const nt = transposeToken(tok, semis, preferFlat);
+        const nt = transposeToken(info.chord, semis, preferFlat);
         if(!chordSeen.includes(nt)) chordSeen.push(nt);
-        return `<span class="chord" onclick="showChordPopup('${nt.replace(/'/g,"\\'")}')">${escapeHtml(nt)}</span>`;
+        const colorStyle = info.colorIdx ? ` style="color:${FORMAT_COLORS[info.colorIdx-1]}"` : '';
+        return `<span class="chord"${colorStyle} onclick="showChordPopup('${nt.replace(/'/g,"\\'")}')">${escapeHtml(nt)}</span>`;
       });
       parts.push(`<div class="cifra-line${gapClass}">${rendered}</div>`);
       return;
@@ -13121,7 +13127,7 @@ async function exportPdf(){
     rawLines.forEach(rawLine=>{
       const line = cleanPastedLine(rawLine);
       if(line.trim()===''){ pendingGap = true; return; }
-      if(pendingGap && wroteAny) y += lineHeight*0.55;
+      if(pendingGap && wroteAny) y += lineHeight*1.35;
       pendingGap = false; wroteAny = true;
       if(y > pageBottom){ doc.addPage(); y = 20; }
       if(isSectionLine(line)){
@@ -13129,13 +13135,20 @@ async function exportPdf(){
         doc.text(line, marginX, y);
         doc.setFont(monoFont,'normal'); doc.setFontSize(10.5);
       } else if(isChordLine(line)){
-        const transposed = line.replace(/\S+/g, tok=>{
-          const nt = transposeToken(tok, state.semis, preferFlat);
-          const p = parseChord(tok); if(p && !chordSeen.includes(nt)) chordSeen.push(nt);
-          return nt;
-        });
-        doc.setFont(monoFont,'bold'); doc.setTextColor(191,98,44);
-        doc.text(transposed, marginX, y);
+        doc.setFont(monoFont,'bold');
+        let cursorX = marginX;
+        const chordParts = line.matchAll(/(\s*)(\S+)/g);
+        for(const part of chordParts){
+          const spaces = part[1], token = part[2], info = chordColorInfo(token);
+          cursorX += doc.getTextWidth(spaces);
+          const nt = transposeToken(info.chord, state.semis, preferFlat);
+          const p = parseChord(token); if(p && !chordSeen.includes(nt)) chordSeen.push(nt);
+          const rgb = info.colorIdx ? FORMAT_COLORS[info.colorIdx-1] : '#bf622c';
+          const rr = parseInt(rgb.slice(1,3),16), gg = parseInt(rgb.slice(3,5),16), bb = parseInt(rgb.slice(5,7),16);
+          doc.setTextColor(rr,gg,bb);
+          doc.text(nt, cursorX, y);
+          cursorX += doc.getTextWidth(nt);
+        }
         doc.setFont(monoFont,'normal');
       } else {
         doc.setTextColor(30,30,30);
@@ -13164,7 +13177,9 @@ async function exportPdf(){
       });
     }
 
-    doc.save((c.titulo||'cifra').replace(/[^\w\- ]+/g,'').trim()+'.pdf');
+    const nomeBase = [c.titulo, c.artista].map(v=>String(v||'').trim()).filter(Boolean).join(' - ') || 'Cifra';
+    const nomeArquivo = nomeBase.replace(/[\\/:*?\"<>|]+/g,'').replace(/\s+/g,' ').trim()+'.pdf';
+    doc.save(nomeArquivo);
     showToast('PDF gerado com sucesso.');
     logDebug('PDF salvo com sucesso');
   }catch(err){
@@ -13816,7 +13831,11 @@ function cvTokens(line){
   return toks;
 }
 function cvLinhaHtml(toks){
-  return toks.map((t,k)=> ' '.repeat(t.gap) + `<span class="${parseChord(t.txt)?'chord':'cv-outro'} cv-chip" data-k="${k}" tabindex="0">${escapeHtml(t.txt)}</span>`).join('');
+  return toks.map((t,k)=>{
+    const info = chordColorInfo(t.txt), isChord = !!parseChord(t.txt);
+    const style = isChord && info.colorIdx ? ` style="color:${FORMAT_COLORS[info.colorIdx-1]}"` : '';
+    return ' '.repeat(t.gap) + `<span class="${isChord?'chord':'cv-outro'} cv-chip"${style} data-k="${k}" tabindex="0">${escapeHtml(isChord?info.chord:t.txt)}</span>`;
+  }).join('');
 }
 // novos "espaços antes" de cada item ao mover o item k em delta espaços (os seguintes ficam onde estão, ou são empurrados)
 function cvMover(gaps, k, delta){
@@ -13903,14 +13922,16 @@ function ceRenomear(chip){
   const linha = chip.closest('.ce-acordes'); if(!linha) return;
   const i = Number(linha.dataset.i), k = Number(chip.dataset.k);
   const toks = cvTokens(CE.lines[i]||''); if(!toks[k]) return;
+  const infoAtual = chordColorInfo(toks[k].txt);
   const r = chip.getBoundingClientRect();
   const volta = ()=>{ const c = document.querySelector(`#ceBody .ce-acordes[data-i="${i}"] .cv-chip[data-k="${k}"]`); if(c) c.focus({preventScroll:true}); };
-  ceBoxAbrir({ancora:{x:r.left, top:r.top, bottom:r.bottom}, valor:toks[k].txt, onOk:(txt)=>{
+  ceBoxAbrir({ancora:{x:r.left, top:r.top, bottom:r.bottom}, valor:infoAtual.chord, onOk:(txt)=>{
     const t2 = cvTokens(CE.lines[i]||'');
-    if(!t2[k] || !txt || txt===t2[k].txt){ volta(); return; }
+    if(!t2[k] || !txt || txt===chordColorInfo(t2[k].txt).chord){ volta(); return; }
     ceSnap();
-    const delta = Math.round((txt.length - t2[k].txt.length)*2.1);
-    t2[k].txt = txt;
+    const anterior = chordColorInfo(t2[k].txt);
+    const delta = Math.round((txt.length - anterior.chord.length)*2.1);
+    t2[k].txt = anterior.colorIdx ? `{{a${anterior.colorIdx}:${txt}}}` : txt;
     if(t2[k+1]) t2[k+1].gap = Math.max(1, t2[k+1].gap - delta);
     ceSetTokens(i, t2);
     ceRender({chip:{i,k}});
@@ -14058,6 +14079,19 @@ function cvUp(e){
 
 // ---- formatação (negrito, itálico, sublinhado, cor) do trecho selecionado da letra ----
 function ceFormat(tipo, cor){
+  if(tipo==='chordColor'){
+    const chip = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.cv-chip') : null;
+    const linha = chip && chip.closest('.ce-acordes');
+    if(!chip || !linha) return;
+    const i = Number(linha.dataset.i), k = Number(chip.dataset.k), toks = cvTokens(CE.lines[i]||'');
+    if(!toks[k] || !parseChord(toks[k].txt)) return;
+    const info = chordColorInfo(toks[k].txt);
+    toks[k].txt = cor ? `{{a${cor}:${info.chord}}}` : info.chord;
+    ceSnap(); CE.lines[i] = toks.map(t=>' '.repeat(t.gap)+t.txt).join('');
+    ceRender({chip:{i,k}});
+    const tb = document.getElementById('ceFmt'); if(tb) tb.classList.remove('on');
+    return;
+  }
   const sel = window.getSelection(); if(!sel || !sel.rangeCount || sel.isCollapsed) return;
   const n = sel.anchorNode, el = (n && (n.nodeType===3 ? n.parentElement : n)).closest('.ce-t'); if(!el) return;
   const i = Number(el.dataset.i), so = ceSelOffsets(el), txt = CE.lines[i]||'';
@@ -14075,12 +14109,27 @@ function ceFormat(tipo, cor){
 }
 document.addEventListener('selectionchange', ()=>{
   const tb = document.getElementById('ceFmt'); if(!tb) return;
-  const sel = window.getSelection(), body = document.getElementById('ceBody');
+  const body = document.getElementById('ceBody');
+  const chip = document.activeElement && document.activeElement.closest ? document.activeElement.closest('#ceBody .cv-chip') : null;
+  if(chip && body && body.contains(chip)){
+    const rc = chip.getBoundingClientRect(); tb.classList.add('on');
+    tb.style.left = Math.max(8, Math.min(window.innerWidth - tb.offsetWidth - 8, rc.left + rc.width/2 - tb.offsetWidth/2)) + 'px';
+    tb.style.top = Math.max(64, rc.top - tb.offsetHeight - 8) + 'px';
+    return;
+  }
+  const sel = window.getSelection();
   if(!sel || !sel.rangeCount || sel.isCollapsed || !body){ tb.classList.remove('on'); return; }
   const n = sel.anchorNode, el = n && (n.nodeType===3 ? n.parentElement : n).closest ? (n.nodeType===3 ? n.parentElement : n).closest('.ce-t') : null;
   if(!el || !body.contains(el) || !el.contains(sel.focusNode)){ tb.classList.remove('on'); return; }
   const rc = sel.getRangeAt(0).getBoundingClientRect();
   tb.classList.add('on');
+  tb.style.left = Math.max(8, Math.min(window.innerWidth - tb.offsetWidth - 8, rc.left + rc.width/2 - tb.offsetWidth/2)) + 'px';
+  tb.style.top = Math.max(64, rc.top - tb.offsetHeight - 8) + 'px';
+});
+document.addEventListener('focusin', (e)=>{
+  const chip = e.target && e.target.closest ? e.target.closest('#ceBody .cv-chip') : null;
+  const tb = document.getElementById('ceFmt'); if(!chip || !tb) return;
+  const rc = chip.getBoundingClientRect(); tb.classList.add('on');
   tb.style.left = Math.max(8, Math.min(window.innerWidth - tb.offsetWidth - 8, rc.left + rc.width/2 - tb.offsetWidth/2)) + 'px';
   tb.style.top = Math.max(64, rc.top - tb.offsetHeight - 8) + 'px';
 });
@@ -14143,7 +14192,9 @@ function renderCifraEditor(app){
       <button type="button" onmousedown="event.preventDefault()" onclick="ceFormat('italic')" title="Itálico"><i>I</i></button>
       <button type="button" onmousedown="event.preventDefault()" onclick="ceFormat('underline')" title="Sublinhado"><u>S</u></button>
       <span class="format-divider"></span>
-      ${FORMAT_COLORS.map((cor,i)=>`<button type="button" class="format-color" style="background:${cor}" onmousedown="event.preventDefault()" onclick="ceFormat('color', ${i+1})" title="Cor"></button>`).join('')}
+      ${FORMAT_COLORS.map((cor,i)=>`<button type="button" class="format-color" style="background:${cor}" onmousedown="event.preventDefault()" onclick="ceFormat('color', ${i+1})" title="Cor do texto"></button>`).join('')}
+      <span class="format-divider"></span>
+      ${FORMAT_COLORS.map((cor,i)=>`<button type="button" class="format-color" style="background:${cor}" onmousedown="event.preventDefault()" onclick="ceFormat('chordColor', ${i+1})" title="Cor dos acordes"></button>`).join('')}
     </div>
   </form>`;
 }
@@ -14232,6 +14283,7 @@ function applyFormat(type, colorIdx){
   else if(type==='italic') wrapped = '//'+selected+'//';
   else if(type==='underline') wrapped = '__'+selected+'__';
   else if(type==='color') wrapped = '{{c'+colorIdx+':'+selected+'}}';
+  else if(type==='chordColor') wrapped = selected.replace(/\S+/g, tok=>parseChord(tok) ? '{{a'+colorIdx+':'+chordColorInfo(tok).chord+'}}' : tok);
   else return;
   ta.value = ta.value.slice(0,start) + wrapped + ta.value.slice(end);
   const newPos = start + wrapped.length;
@@ -17281,7 +17333,9 @@ function draftModalHtml(){
               <button type="button" onmousedown="event.preventDefault()" onclick="applyFormat('italic')" title="Itálico"><i>I</i></button>
               <button type="button" onmousedown="event.preventDefault()" onclick="applyFormat('underline')" title="Sublinhado"><u>S</u></button>
               <span class="format-divider"></span>
-              ${FORMAT_COLORS.map((color,i)=>`<button type="button" class="format-color" style="background:${color}" onmousedown="event.preventDefault()" onclick="applyFormat('color', ${i+1})" title="Cor"></button>`).join('')}
+              ${FORMAT_COLORS.map((color,i)=>`<button type="button" class="format-color" style="background:${color}" onmousedown="event.preventDefault()" onclick="applyFormat('color', ${i+1})" title="Cor do texto"></button>`).join('')}
+              <span class="format-divider"></span>
+              ${FORMAT_COLORS.map((color,i)=>`<button type="button" class="format-color" style="background:${color}" onmousedown="event.preventDefault()" onclick="applyFormat('chordColor', ${i+1})" title="Cor dos acordes"></button>`).join('')}
             </div>
             <textarea id="f_texto" rows="14" onmouseup="checkFormatSelection()" onkeyup="checkFormatSelection()" onselect="checkFormatSelection()" placeholder="Cole ou digite a cifra aqui, com a linha de acordes exatamente acima da letra, como no CifraClub.">${escapeHtml(d.corpo||'')}</textarea>
           </div>
