@@ -13043,6 +13043,26 @@ async function downloadBlankTabPdf(){
   }catch(err){ console.error(err); showToast('Erro ao gerar o PDF: '+(err&&err.message?err.message:err), true); }
 }
 
+let ROBOTO_MONO_B64 = null;
+async function ensureRobotoMonoLoaded(){
+  if(ROBOTO_MONO_B64) return ROBOTO_MONO_B64;
+  try{
+    const [r1, b1] = await Promise.all([
+      fetch('https://cdn.jsdelivr.net/gh/googlefonts/roboto-mono@master/fonts/ttf/RobotoMono-Regular.ttf'),
+      fetch('https://cdn.jsdelivr.net/gh/googlefonts/roboto-mono@master/fonts/ttf/RobotoMono-Bold.ttf')
+    ]);
+    if(r1.ok && b1.ok){
+      const [regBuf, boldBuf] = await Promise.all([r1.arrayBuffer(), b1.arrayBuffer()]);
+      ROBOTO_MONO_B64 = { regular: bufToBase64(regBuf), bold: bufToBase64(boldBuf) };
+      return ROBOTO_MONO_B64;
+    }
+    return null;
+  }catch(e){
+    console.error('Falha ao carregar Roboto Mono TTF para o PDF, usando courier', e);
+    return null;
+  }
+}
+
 async function exportPdf(){
   logDebug('Salvar PDF clicado');
   try{
@@ -13058,32 +13078,45 @@ async function exportPdf(){
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({unit:'mm', format:'a4'});
 
-    const fonts = await ensureMontserratLoaded();
-    let useFont = 'helvetica';
-    if(fonts){
-      doc.addFileToVFS('Montserrat-Regular.ttf', fonts.regular);
+    const [uiFonts, monoFonts] = await Promise.all([
+      ensureMontserratLoaded(),
+      ensureRobotoMonoLoaded()
+    ]);
+
+    let uiFont = 'helvetica';
+    if(uiFonts){
+      doc.addFileToVFS('Montserrat-Regular.ttf', uiFonts.regular);
       doc.addFont('Montserrat-Regular.ttf', 'Montserrat', 'normal');
-      doc.addFileToVFS('Montserrat-Bold.ttf', fonts.bold);
+      doc.addFileToVFS('Montserrat-Bold.ttf', uiFonts.bold);
       doc.addFont('Montserrat-Bold.ttf', 'Montserrat', 'bold');
-      useFont = 'Montserrat';
+      uiFont = 'Montserrat';
+    }
+
+    let monoFont = 'courier';
+    if(monoFonts){
+      doc.addFileToVFS('RobotoMono-Regular.ttf', monoFonts.regular);
+      doc.addFont('RobotoMono-Regular.ttf', 'Roboto Mono', 'normal');
+      doc.addFileToVFS('RobotoMono-Bold.ttf', monoFonts.bold);
+      doc.addFont('RobotoMono-Bold.ttf', 'Roboto Mono', 'bold');
+      monoFont = 'Roboto Mono';
     }
 
     const marginX = 16, pageW = 210, pageBottom = 278; let y = 20;
     const capo = c.capo||0;
     const tomSoante = capo ? transposeKeyName(tomAtual, capo, preferFlat) : tomAtual;
-    doc.setFont(useFont,'bold'); doc.setFontSize(19); doc.setTextColor(30,30,30);
+    doc.setFont(uiFont,'bold'); doc.setFontSize(19); doc.setTextColor(30,30,30);
     doc.text(titleCase(c.titulo)||'Cifra', marginX, y); y += 7.5;
-    doc.setFont(useFont,'normal'); doc.setFontSize(11); doc.setTextColor(130,130,130);
+    doc.setFont(uiFont,'normal'); doc.setFontSize(11); doc.setTextColor(130,130,130);
     doc.text(titleCase(c.artista||'')+(c.tom?'   ·   Tom: '+tomSoante+(capo?' (com forma de '+tomAtual+')':''):''), marginX, y); y += capo ? 8 : 11;
     if(capo){
-      doc.setFont(useFont,'bold'); doc.setFontSize(10); doc.setTextColor(191,98,44);
+      doc.setFont(uiFont,'bold'); doc.setFontSize(10); doc.setTextColor(191,98,44);
       doc.text('Capotraste na '+capo+'ª casa', marginX, y); y += 9;
     }
 
-    doc.setFont(useFont,'normal'); doc.setFontSize(11.5);
+    doc.setFont(monoFont,'normal'); doc.setFontSize(10.5);
     const rawLines = dedupeEchoedLyrics(c.corpo).split('\n');
     const chordSeen = [];
-    const lineHeight = 6.2;
+    const lineHeight = 5.8;
     let pendingGap = false, wroteAny = false;
     rawLines.forEach(rawLine=>{
       const line = cleanPastedLine(rawLine);
@@ -13092,18 +13125,18 @@ async function exportPdf(){
       pendingGap = false; wroteAny = true;
       if(y > pageBottom){ doc.addPage(); y = 20; }
       if(isSectionLine(line)){
-        doc.setFont(useFont,'bold'); doc.setFontSize(10.5); doc.setTextColor(191,98,44);
+        doc.setFont(monoFont,'bold'); doc.setFontSize(10); doc.setTextColor(191,98,44);
         doc.text(line, marginX, y);
-        doc.setFont(useFont,'normal'); doc.setFontSize(11.5);
+        doc.setFont(monoFont,'normal'); doc.setFontSize(10.5);
       } else if(isChordLine(line)){
         const transposed = line.replace(/\S+/g, tok=>{
           const nt = transposeToken(tok, state.semis, preferFlat);
           const p = parseChord(tok); if(p && !chordSeen.includes(nt)) chordSeen.push(nt);
           return nt;
         });
-        doc.setFont(useFont,'bold'); doc.setTextColor(191,98,44);
+        doc.setFont(monoFont,'bold'); doc.setTextColor(191,98,44);
         doc.text(transposed, marginX, y);
-        doc.setFont(useFont,'normal');
+        doc.setFont(monoFont,'normal');
       } else {
         doc.setTextColor(30,30,30);
         doc.text(line, marginX, y);
@@ -13119,14 +13152,14 @@ async function exportPdf(){
       const startX = (pageW-contentW)/2;
       const rowH = (146 + (c.capo?15:0))*(boxW/100) + 6;
       if(y > pageBottom - rowH*0.4){ doc.addPage(); y = 20; }
-      doc.setFont(useFont,'bold'); doc.setFontSize(14); doc.setTextColor(30,30,30);
+      doc.setFont(uiFont,'bold'); doc.setFontSize(14); doc.setTextColor(30,30,30);
       doc.text('Acordes desta música', pageW/2, y, {align:'center'}); y += 9;
       let col = 0;
       chordSeen.forEach(name=>{
         if(col>=perRow){ col=0; y += rowH; }
         if(y+rowH > pageBottom){ doc.addPage(); y = 20; col = 0; }
         const x = startX + col*(boxW+gapX);
-        drawChordDiagramPdf(doc, x, y, boxW, name, state.semis, preferFlat, c.chordOverrides, useFont, c.capo||0);
+        drawChordDiagramPdf(doc, x, y, boxW, name, state.semis, preferFlat, c.chordOverrides, uiFont, c.capo||0);
         col++;
       });
     }
