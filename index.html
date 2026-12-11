@@ -887,7 +887,7 @@
     .pdf-bar-acoes{gap:4px;}
   }
   /* [Rodada 88] Leitor de PDF próprio (pdf.js em canvas) — substitui o iframe */
-  .pdf-viewer{position:relative;background:var(--bg-panel);border-radius:14px;overflow:hidden;}
+  .pdf-viewer{position:relative;width:100%;max-width:1000px;margin:0 auto 24px;background:var(--bg-panel);border-radius:14px;overflow:hidden;}
   .pdf-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 10px 8px 14px;background:var(--bg-panel);border-bottom:1px solid var(--border);}
   .pdf-info{font-size:12.5px;color:var(--muted);}
   .pdf-bar-acoes{display:flex;align-items:center;gap:6px;}
@@ -2657,8 +2657,9 @@ async function insertOrUpdate(table, knownIdsKey, id, row){
   const known = state[knownIdsKey] || (state[knownIdsKey] = new Set());
   if(known.has(id)){
     const { id: _drop, ...fields } = row;
-    const { error } = await sb.from(table).update(fields).eq('id', id);
+    const { data, error } = await sb.from(table).update(fields).eq('id', id).select('id').maybeSingle();
     if(error) throw error;
+    if(!data) throw new Error('Nenhum registro foi atualizado. Verifique sua conexão e suas permissões de edição.');
   } else {
     const { error } = await sb.from(table).insert(row);
     if(error) throw error;
@@ -13641,6 +13642,18 @@ function ceInit(){
   CE.sig0 = ceSig();
 }
 function ceTexto(){ return CE.lines.join('\n'); }
+// Antes de salvar, lê novamente as linhas editáveis do DOM. Isso evita perder
+// a última digitação quando o usuário clica em Salvar imediatamente após editar.
+function ceSincronizarDom(){
+  if(CE.draft!==state.draft) return null;
+  const body=document.getElementById('ceBody');
+  if(!body) return CE.lines.join('\n');
+  body.querySelectorAll('.ce-t').forEach(el=>{
+    const i=Number(el.dataset.i);
+    if(Number.isInteger(i) && i>=0 && i<CE.lines.length) CE.lines[i]=el.textContent.replace(/[\r\n]+/g,'');
+  });
+  return CE.lines.join('\n');
+}
 function ceSig(){ const d = state.draft || {}; return [d.titulo||'', d.artista||'', CE.lines.join('\n')].join('\u0001'); }
 function draftCorpoAtual(){
   if(CE.draft===state.draft && ceAtivo()) return ceTexto();
@@ -14652,7 +14665,9 @@ async function submitDraft(ev){
       full = {id, titulo, artista, tom:'', ritmos, criadoEm, tipo:'pdf', pdfData:d.pdfData, pdfName:d.pdfName, memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, chordOverrides: d.chordOverrides||{}, capo:0, destinatarios, youtubeUrl, criadoPorAluno};
       meta = {id, titulo, artista, tom:'', ritmos, criadoEm, tipo:'pdf', memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, capo:0, destinatarios, criadoPorAluno};
     } else {
-      const corpo = (CE.draft===state.draft && ceAtivo()) ? draftCorpoAtual() : dedupeEchoedLyrics(draftCorpoAtual());   // o editor da tela já mostra o resultado final: não reescreve
+      const corpoEditor = (CE.draft===state.draft) ? ceSincronizarDom() : null;
+      const corpo = corpoEditor!==null ? corpoEditor : dedupeEchoedLyrics(draftCorpoAtual());   // sincroniza a última edição visível antes de persistir
+      d.corpo = corpo;
       const tom = detectTomFromText(corpo);
       // O capotraste não é mais definido aqui — fica só no menu lateral da própria
       // cifra (rail-compact-row "Capotraste", chamando setCapo()), então preserva
@@ -14662,18 +14677,24 @@ async function submitDraft(ev){
       meta = {id, titulo, artista, tom, ritmos, criadoEm, tipo:'texto', memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, capo, destinatarios, criadoPorAluno};
     }
 
-    // Update the visible repertoire right away — the teacher should always see the song appear.
+    // Persiste primeiro. Só fecha o editor e atualiza a versão pronta depois que
+    // o Supabase confirmar a gravação; assim uma falha de permissão/rede não parece
+    // um salvamento concluído e o usuário não perde a edição que ainda está aberta.
+    const ok = await saveDetail(id, full);
+    if(!ok){
+      logDebug('Falha ao persistir; editor mantido aberto para nova tentativa');
+      showToast('Não foi possível gravar esta cifra no banco. Suas alterações continuam no editor; tente salvar novamente.', true);
+      return;
+    }
     if(d.isNew && state.cifPastaAberta && cifPodeGerenciar() && !criadoPorAluno && cifPastaNome(state.cifPastaAberta)){ state.config.cifrasPastaMap = state.config.cifrasPastaMap || {}; state.config.cifrasPastaMap[id] = state.cifPastaAberta; saveConfigEscola(); }
     if(d.isNew){ state.cifraIndex.push(meta); } else { const idx=state.cifraIndex.findIndex(c=>c.id===id); if(idx>=0) state.cifraIndex[idx]=meta; else state.cifraIndex.push(meta); }
     state.detailCache[id]=full;
     state.draft=null;
     logDebug('Adicionada à lista: "'+titulo+'"');
+    await saveIndex();
+    logDebug('Persistida com sucesso');
     render();
-
-    // Persist in the background; only warn (without undoing the change) if it fails.
-    const ok = await saveDetail(id, full);
-    if(ok){ await saveIndex(); logDebug('Persistida com sucesso'); showToast('"'+titulo+'" salva no repertório.'); }
-    else { logDebug('Falha ao persistir (memória apenas)'); showToast('"'+titulo+'" foi adicionada, mas não foi possível salvar de forma permanente (armazenamento indisponível). Pode se perder ao recarregar.', true); }
+    showToast('"'+titulo+'" salva no repertório.');
     // Cifra criada no banco geral do professor não notifica ninguém — ela nasce
     // privada. A notificação sai quando o professor efetivamente a envia para
     // alunos específicos (ver saveSendModal). Mas uma cifra criada já DENTRO do
@@ -15003,13 +15024,15 @@ function diagramsRowHtml(chordNames, orient, mirror, overrides, capo){
 // como memorizada) só reaproveita os canvas, sem redesenhar o PDF.
 // Só existe um leitor de PDF na tela por vez, então os ids são fixos.
 const PDFV = {src:null, pend:null, doc:null, erro:null, carregando:false, zoom:1, pagesEl:null, paginas:[], larg:0, obs:null, token:0, fsFallback:false};
-function pdfEmbedHtml(src, chave){
+function pdfEmbedHtml(src, chave, nomeArquivo){
   PDFV.pend = src;
+  PDFV.nomeArquivo = nomeArquivo || 'documento.pdf';
   PDFV.chavePend = chave || null;
   return `<div class="pdf-viewer${PDFV.pen && PDFV.pen.on?' pdf-desenhando':''}${PDFV.pen && PDFV.pen.on && PDFV.pen.ferr==='borracha'?' pdf-apagando':''}" id="pdfEmbedWrap">
     <div class="pdf-bar no-print">
       <span class="pdf-info" id="pdfInfo">${PDFV.src===src && PDFV.doc ? pdfInfoTxt() : 'Carregando…'}</span>
       <div class="pdf-bar-acoes">
+        <button type="button" class="pdf-bt" onclick="pdfBaixarAtual()" title="Baixar este PDF">${DOWNLOAD_SVG}<span>Baixar</span></button>
         <button type="button" class="pdf-bt pdf-bt-desenhar${PDFV.pen && PDFV.pen.on?' on':''}" id="pdfPenToggle" onclick="pdfToggleDesenho()" title="Desenhar em cima do PDF">${PDF_ICON.lapis}<span class="pdf-fs-txt">Desenhar</span></button>
         <button type="button" class="pdf-bt" onclick="pdfZoomBy(-0.25)" title="Diminuir zoom" aria-label="Diminuir zoom">−</button>
         <span class="pdf-zoom-val" id="pdfZoomVal">${Math.round(PDFV.zoom*100)}%</span>
@@ -15021,6 +15044,19 @@ function pdfEmbedHtml(src, chave){
     <div class="pdf-draw-bar no-print" id="pdfDrawBar">${pdfDrawBarHtml()}</div>
     <div class="pdf-scroll" id="pdfScroll"><div class="pdf-status" id="pdfStatus">Carregando o PDF…</div></div>
   </div>`;
+}
+function pdfNomeSeguro(nome){
+  const base = String(nome||'documento.pdf').replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim();
+  return (base.replace(/\.pdf$/i,'') || 'documento') + '.pdf';
+}
+function pdfBaixarAtual(){
+  const src = PDFV.pend;
+  if(!src || !/^data:application\/pdf/i.test(src)){ showToast('Este PDF não está disponível para baixar.', true); return; }
+  const blob = pdfDataUrlToBlob(src);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = pdfNomeSeguro(PDFV.nomeArquivo); a.style.display='none';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 30000);
 }
 function pdfInfoTxt(){ const n = PDFV.doc ? PDFV.doc.numPages : 0; return n + (n===1 ? ' página' : ' páginas'); }
 // Chamado no fim de cada render(): põe o PDF (já desenhado, se for o mesmo) no lugar.
@@ -16708,7 +16744,7 @@ function renderApp(){
         <button class="btn-ghost btn-small" onclick="downloadMaterial('${m.id}')"><span class="rail-icon" style="display:inline-flex;vertical-align:-3px;">${DOWNLOAD_SVG}</span> Baixar</button>
       </div>
       ${m.pdfData && m.pdfData.indexOf('data:application/pdf')===0
-        ? pdfEmbedHtml(m.pdfData, pdfAnotChaveDe('material', m.id))
+        ? pdfEmbedHtml(m.pdfData, pdfAnotChaveDe('material', m.id), (m.titulo||'Material')+'.pdf')
         : `<div class="hint">Não foi possível exibir este PDF aqui. ${m.pdfData?`(Dado salvo, mas em formato inesperado — início: "${escapeHtml(String(m.pdfData).slice(0,30))}", tamanho: ${String(m.pdfData).length} caracteres.)`:'(Nenhum dado de arquivo encontrado para este material.)'} Use o botão "Baixar" acima para abrir o arquivo, ou reenvie este material.</div>`}
     `;
     return;
@@ -16740,7 +16776,7 @@ function renderApp(){
       </div>`:''}
       ${(SOLO_EDITOR_V2 && s.tabV2 && s.fonte!=='pdf') ? '' : `<div class="te-toolbar no-print solo-vbar" id="soloVBar">${soloBarraSimplesHtml()}</div>`}
       ${s.fonte==='pdf' && s.pdfData
-        ? pdfEmbedHtml(s.pdfData, pdfAnotChaveDe('solo', s.id))
+        ? pdfEmbedHtml(s.pdfData, pdfAnotChaveDe('solo', s.id), [s.titulo, s.artista].filter(Boolean).join(' - ')+'.pdf')
         : (SOLO_EDITOR_V2 && s.tabV2) ? `<div id="teViewMount"></div>` : `<pre class="tab-display" id="tabDisplay"></pre>`}
     `;
     return;
@@ -16893,7 +16929,7 @@ function renderApp(){
           <button class="btn-ghost btn-small" onclick="openEditCifra('${c.id}')"><span class="rail-icon" style="display:inline-flex;vertical-align:-3px;">${EDIT_SVG}</span> Editar cifra</button>
         </div>
         ${mobileSongToolbarHtml(c, null)}
-        ${pdfEmbedHtml(c.pdfData, pdfAnotChaveDe('cifra', c.id))}
+        ${pdfEmbedHtml(c.pdfData, pdfAnotChaveDe('cifra', c.id), [c.titulo, c.artista].filter(Boolean).join(' - ')+'.pdf')}
         ${draftModalHtml()}
       `;
       return;
