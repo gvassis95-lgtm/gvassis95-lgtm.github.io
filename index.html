@@ -318,6 +318,13 @@
   .tool-tile-off-badge{position:absolute;top:10px;right:10px;left:10px;background:var(--danger);color:#fff;font-size:9px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;padding:3px 8px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;}
   .ctx-menu{position:fixed;z-index:400;background:var(--bg-panel);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.4);padding:6px;min-width:190px;}
   .ctx-menu button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:none;padding:9px 12px;border-radius:7px;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;font-family:'Montserrat',sans-serif;transition:background .25s,color .25s;}
+  .ctx-menu-label{padding:7px 10px 4px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
+  .ctx-colors{display:flex;align-items:center;gap:7px;padding:7px 10px 10px;flex-wrap:wrap;}
+  .ctx-colors .format-color{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.35);padding:0;cursor:pointer;}
+  .ctx-color-clear{font-size:10px!important;padding:4px 7px!important;width:auto!important;}
+  .ctx-format-row{display:flex;gap:5px;padding:5px 10px 8px;}
+  .ctx-format-row button{width:30px;height:28px;justify-content:center;padding:0;}
+  .ctx-menu button:disabled{opacity:.35;cursor:not-allowed;}
   .ctx-menu button:hover{background:var(--pill-bg);color:var(--accent);}
   .ctx-menu button svg{width:15px;height:15px;flex:0 0 auto;}
   .ctx-menu button.ctx-menu-danger:hover{color:#e05a4a;}
@@ -750,7 +757,7 @@
   .cv-body .cv-chip:active{cursor:grabbing;}
   .cv-body .cv-outro{color:var(--muted);}
   .cv-body .cv-vazia{height:.9em;overflow:hidden;}
-  .ce-acordes{min-height:1.5em;cursor:default;}
+  .ce-acordes{white-space:pre!important;min-height:1.5em;cursor:default;}
   .ce-body .cv-chip{cursor:grab;border-radius:0;touch-action:none;outline:none;background:none;user-select:none;-webkit-user-select:none;}
   .ce-body .cv-chip:hover,.ce-body .cv-chip:focus,.ce-body .cv-chip:focus-visible{background:none;box-shadow:none;}
   .ce-body .cv-chip:active{cursor:grabbing;}
@@ -768,7 +775,7 @@
   .ce-diagram-modal{max-width:720px;}
   .ce-diagram-modal .dict-draw-big svg{width:230px;max-width:100%;}
   .ce-diagram-modal .dict-draw-row{margin:16px 0;}
-  .ce-fmt{position:fixed;z-index:70;display:none;align-items:center;gap:4px;background:var(--bg-panel);border-radius:10px;padding:6px 8px;box-shadow:0 4px 14px rgba(0,0,0,.35);}
+  .ce-fmt{display:none!important;}
   .ce-fmt.on{display:flex;}
   .ce-fmt button{background:var(--pill-bg);border:none;color:var(--text);width:28px;height:28px;border-radius:6px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;padding:0;}
   .ce-fmt button.format-color{width:18px;height:18px;border-radius:50%;}
@@ -850,7 +857,7 @@
   .ritmo-add-row input{flex:1;min-width:0;font-size:13px;padding:6px 8px;}
   .ritmo-add-row .btn-small{white-space:nowrap;}
   .source-toggle{display:flex;gap:8px;margin-bottom:4px;}
-  .format-toolbar{position:absolute;top:-42px;left:0;display:none;align-items:center;gap:4px;background:var(--bg-panel);border-radius:10px;padding:6px 8px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:20;}
+  .format-toolbar{display:none!important;}
   .format-toolbar.visible{display:flex;}
   .format-toolbar button{background:var(--pill-bg);border:none;color:var(--text);width:26px;height:26px;border-radius:6px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;transition:color .25s;}
   .format-toolbar button:hover{color:var(--accent);}
@@ -2213,8 +2220,12 @@ function chordColorInfo(raw){
 }
 // Permite pontuação/parênteses ao redor do acorde sem afetar reconhecimento/click.
 function chordTokenParts(raw){
-  const info=chordColorInfo(raw), m=/^([([{]*)(.*?)([)\]},.;:]*)$/.exec(info.chord);
-  if(!m || !parseChord(m[2])) return null;
+  const info=chordColorInfo(raw), token=String(info.chord||'');
+  // Colchetes delimitam anotações/texto comum: nada dentro deles é tratado como acorde.
+  if(token.includes('[') || token.includes(']')) return null;
+  // Parênteses externos são apenas pontuação; o conteúdo interno é validado como acorde.
+  const m=/^([({]*)(.*?)([)}]*[,.;:!?]*)$/.exec(token);
+  if(!m || !m[2] || !parseChord(m[2])) return null;
   return {prefix:m[1], chord:m[2], suffix:m[3], colorIdx:info.colorIdx};
 }
 function chordModelLibrary(){
@@ -2234,7 +2245,7 @@ function chordEffectiveOverride(name, local){
 }
 function parseChord(raw){
   if(!raw) return null;
-  const tok = chordColorInfo(raw).chord.replace(/[.,;:|]+$/,'');
+  const tok = chordColorInfo(raw).chord.trim().replace(/^[([{]+/,'').replace(/[)\]}\],.;:!?|]+$/,'');
   const m = /^([A-G])(#|b)?(.*)$/.exec(tok); if(!m) return null;
   let suf = m[3], bassRoot = null, bassAcc = '';
   const bm = /\/([A-G])(#|b)?$/.exec(suf);
@@ -2243,13 +2254,18 @@ function parseChord(raw){
   return {root:m[1], acc:m[2]||'', quality:suf, bassRoot, bassAcc, info};
 }
 function chordBassPc(p){ return p && p.bassRoot ? noteIndex(p.bassRoot, p.bassAcc) : null; }
-function isChordLine(line){ const tokens=line.trim().split(/\s+/).filter(Boolean); if(tokens.length===0) return false;
-  // Parênteses e pontuação ao redor não fazem parte do acorde: reconhece o miolo.
-  return tokens.filter(t=>!!chordTokenParts(t)).length/tokens.length >= 0.6; }
+function isChordLine(line){
+  const tokens=String(line||'').trim().split(/\s+/).filter(Boolean);
+  if(!tokens.length) return false;
+  const musicais=tokens.filter(t=>!/^\[[^\]]*\]$/.test(t));
+  if(!musicais.length) return false;
+  const qtd=musicais.filter(t=>!!chordTokenParts(t)).length;
+  // Aceita linhas curtas com um único acorde entre parênteses, sem classificar anotações [] como acorde.
+  return qtd>0 && (qtd===musicais.length || qtd/musicais.length>=0.6);
+}
 function isSectionLine(line){
-  // Parênteses são texto literal, nunca uma indicação de seção/itálico.
-  // Apenas títulos entre colchetes são tratados como cabeçalhos de seção.
-  return /^\s*\[[^\]]+\]\s*$/.test(line) && line.trim().length>0;
+  // Texto entre colchetes é conteúdo comum, nunca cabeçalho/itálico automático.
+  return false;
 }
 function transposeToken(tok, semis, preferFlat){ const p=parseChord(tok); if(!p) return tok; const names=preferFlat?FLAT_NAMES:SHARP_NAMES;
   let out=names[(noteIndex(p.root,p.acc)+semis+120)%12]+p.quality; if(p.bassRoot) out+='/'+names[(noteIndex(p.bassRoot,p.bassAcc)+semis+120)%12]; return out; }
@@ -2572,12 +2588,16 @@ function detectTomFromText(corpo){
 // more consecutive blank lines (common copy-paste noise) are collapsed into a single, consistent gap.
 const FORMAT_COLORS = ['#d64545','#8e44ad','#3178c6','#3f9142','#d9822b']; // vermelho, roxo, azul, verde, laranja
 function applyInlineFormatting(text){
-  let html = escapeHtml(text);
-  html = html.replace(/\{\{c([1-5]):(.*?)\}\}/g, (m,ci,inner)=> `<span style="color:${FORMAT_COLORS[ci-1]}">${inner}</span>`);
-  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  html = html.replace(/\/\/(.+?)\/\//g, '<em>$1</em>');
-  html = html.replace(/__(.+?)__/g, '<u>$1</u>');
-  return html;
+  // Trechos entre colchetes são texto literal: não aplicar itálico/negrito/sublinhado/cor.
+  return String(text).split(/(\[[^\]]*\])/g).map((parte,idx)=>{
+    let html=escapeHtml(parte);
+    if(idx%2===1) return html;
+    html=html.replace(/\{\{c([1-5]):(.*?)\}\}/g, (m,ci,inner)=> `<span style="color:${FORMAT_COLORS[ci-1]}">${inner}</span>`);
+    html=html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    html=html.replace(/\/\/(.+?)\/\//g, '<em>$1</em>');
+    html=html.replace(/__(.+?)__/g, '<u>$1</u>');
+    return html;
+  }).join('');
 }
 function renderCifraBodyText(corpo, semis, preferFlat){
   const lines = dedupeEchoedLyrics(corpo).split('\n');
@@ -13893,8 +13913,11 @@ function cvTokens(line){
 // Comprimento realmente exibido no editor. A marcação de cor {{aN:...}} não
 // ocupa espaço visual e nunca deve entrar nos cálculos de alinhamento.
 function cvTokenVisualLen(token){
-  const info = chordColorInfo(typeof token==='string' ? token : (token && token.txt)||'');
-  const parts=chordTokenParts(token&&token.txt||info.chord); return String(parts?parts.chord:info.chord||'').length;
+  const raw=typeof token==='string' ? token : (token&&token.txt)||'';
+  const info=chordColorInfo(raw), parts=chordTokenParts(raw);
+  // Conta exatamente o que aparece na linha, incluindo parênteses/colchetes.
+  // A marcação interna de cor {{aN:...}} não ocupa espaço visual.
+  return String(parts ? parts.prefix+parts.chord+parts.suffix : info.chord||'').length;
 }
 function cvStarts(toks){
   const out=[]; let pos=0;
@@ -13927,13 +13950,20 @@ function ceSetTokens(i, toks){
   CE.lines[i] = toks.map(t=> ' '.repeat(t.gap) + t.txt).join('');
 }
 function ceRemoveChip(i, k){
-  const toks = cvTokens(CE.lines[i]||''); if(!toks[k]) return;
+  const toks=cvTokens(CE.lines[i]||''); if(!toks[k]) return;
   ceSnap();
-  const [rem] = toks.splice(k,1);
-  if(toks[k]) toks[k].gap += rem.gap + cvTokenVisualLen(rem);   // mantém a posição visual dos acordes seguintes
-  ceSetTokens(i, toks);
-  const resto = toks.length;
-  ceRender(resto ? {chip:{i, k:Math.min(k, resto-1)}} : null);
+  // Guarda a coluna visual absoluta de cada acorde antes da exclusão.
+  const starts=cvStarts(toks);
+  toks.splice(k,1);
+  // Recalcula os espaços relativos sem alterar a coluna dos acordes restantes.
+  for(let j=0;j<toks.length;j++){
+    const desejado=starts[j>=k?j+1:j];
+    const anterior=j>0 ? starts[j-1>=k?j:j-1]+cvTokenVisualLen(toks[j-1]) : 0;
+    toks[j].gap=Math.max(j===0?0:1, desejado-anterior);
+  }
+  ceSetTokens(i,toks);
+  const resto=toks.length;
+  ceRender(resto?{chip:{i,k:Math.min(k,resto-1)}}:null);
 }
 function ceRemoveLine(i){ ceSnap(); CE.lines.splice(i,1); ceRender(); }
 function ceAddChordAbove(i){
@@ -14132,23 +14162,31 @@ function ceMenuFechar(){
 function ceMenuFora(e){ if(!e.target.closest || !e.target.closest('#ceCtx')) ceMenuFechar(); }
 function ceMenuTecla(e){ if(e.key==='Escape'){ e.preventDefault(); ceMenuFechar(); } }
 function ceCtx(e){
-  const sob = document.elementFromPoint(e.clientX, e.clientY);
-  const chip = sob && sob.closest && sob.closest('.cv-chip');
-  const linha = chip && chip.closest('.ce-acordes');
-  if(!linha) return;                                   // fora de um acorde: menu normal do navegador
-  e.preventDefault();
-  const i = Number(linha.dataset.i), k = Number(chip.dataset.k);
-  ceBoxFechar(); ceMenuFechar();
-  const m = document.createElement('div'); m.className = 'ctx-menu'; m.id = 'ceCtx';
-  m.innerHTML = '<button type="button" class="ctx-menu-danger">✕ Excluir acorde</button>';
-  m.style.left = Math.max(8, Math.min(window.innerWidth - 210, e.clientX)) + 'px';
-  m.style.top = Math.max(8, Math.min(window.innerHeight - 56, e.clientY)) + 'px';
+  const sob=document.elementFromPoint(e.clientX,e.clientY);
+  const chip=sob&&sob.closest?sob.closest('.cv-chip'):null;
+  const linha=chip&&chip.closest('.ce-acordes');
+  const texto=sob&&sob.closest?sob.closest('.ce-t'):null;
+  if(!linha && !texto) return;
+  e.preventDefault(); ceBoxFechar(); ceMenuFechar();
+  const m=document.createElement('div'); m.className='ctx-menu'; m.id='ceCtx';
+  if(linha){
+    const i=Number(linha.dataset.i), k=Number(chip.dataset.k), tok=cvTokens(CE.lines[i]||'')[k];
+    const info=tok?chordColorInfo(tok.txt):{colorIdx:0};
+    m.innerHTML=`<div class="ctx-menu-label">Cor do acorde</div><div class="ctx-colors">${FORMAT_COLORS.map((c,n)=>`<button type="button" class="format-color" style="background:${c}" data-color="${n+1}" title="Aplicar cor"></button>`).join('')}<button type="button" class="ctx-color-clear" data-color="0">Padrão</button></div><button type="button" data-action="delete" class="ctx-menu-danger">✕ Excluir acorde</button>`;
+    m.querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>{const cor=Number(b.dataset.color),ts=cvTokens(CE.lines[i]||'');if(!ts[k])return;const inf=chordColorInfo(ts[k].txt);ts[k].txt=cor?`{{a${cor}:${inf.chord}}}`:inf.chord;ceSnap();CE.lines[i]=ts.map(t=>' '.repeat(t.gap)+t.txt).join('');ceMenuFechar();ceRender({chip:{i,k}});}));
+    m.querySelector('[data-action="delete"]').addEventListener('click',()=>{ceMenuFechar();ceRemoveChip(i,k);});
+  }else{
+    const sel=window.getSelection(), hasSel=!!(sel&&sel.rangeCount&&!sel.isCollapsed&&texto.contains(sel.anchorNode)&&texto.contains(sel.focusNode));
+    m.innerHTML=`<div class="ctx-menu-label">Formatação do texto${hasSel?'':' — selecione um trecho primeiro'}</div><div class="ctx-format-row"><button type="button" data-fmt="bold"><b>B</b></button><button type="button" data-fmt="italic"><i>I</i></button><button type="button" data-fmt="underline"><u>U</u></button></div><div class="ctx-menu-label">Cor do texto</div><div class="ctx-colors">${FORMAT_COLORS.map((c,n)=>`<button type="button" class="format-color" style="background:${c}" data-color="${n+1}"></button>`).join('')}<button type="button" class="ctx-color-clear" data-color="0">Padrão</button></div>`;
+    m.querySelectorAll('[data-fmt]').forEach(b=>{b.disabled=!hasSel;b.addEventListener('click',()=>{ceMenuFechar();ceFormat(b.dataset.fmt);});});
+    m.querySelectorAll('[data-color]').forEach(b=>{b.disabled=!hasSel;b.addEventListener('click',()=>{ceMenuFechar();ceFormat('color',Number(b.dataset.color));});});
+  }
+  m.querySelectorAll('button').forEach(b=>b.addEventListener('mousedown',ev=>ev.preventDefault()));
+  m.style.left=Math.max(8,Math.min(window.innerWidth-230,e.clientX))+'px';
+  m.style.top=Math.max(8,Math.min(window.innerHeight-m.offsetHeight-12,e.clientY))+'px';
   document.body.appendChild(m);
-  m.querySelector('button').addEventListener('click', ()=>{ ceMenuFechar(); ceRemoveChip(i, k); });
-  document.addEventListener('mousedown', ceMenuFora, true);
-  document.addEventListener('keydown', ceMenuTecla, true);
-  window.addEventListener('scroll', ceMenuFechar, true);
-  window.addEventListener('resize', ceMenuFechar);
+  document.addEventListener('mousedown',ceMenuFora,true);document.addEventListener('keydown',ceMenuTecla,true);
+  window.addEventListener('scroll',ceMenuFechar,true);window.addEventListener('resize',ceMenuFechar);
 }
 function ceDbl(e){
   const sob = document.elementFromPoint(e.clientX, e.clientY);     // o arraste "captura" o ponteiro na linha: o alvo do evento não é o acorde
@@ -14170,7 +14208,7 @@ function cvDown(e){
   chip.focus({preventScroll:true});
   const pushed = ceSnap();
   try{ linha.setPointerCapture(e.pointerId); }catch(er){}
-  CVDRAG = {i, k, toks, linha, x0: e.clientX, g0: toks.map(t=>t.gap), sw: cvLarguraEspaco(linha), ult: 0, id: e.pointerId, pushed, shift:!!e.shiftKey};
+  CVDRAG = {i, k, toks, linha, x0: e.clientX, g0: toks.map(t=>t.gap), sw: cvLarguraEspaco(linha), ult: 0, id: e.pointerId, pushed};
   linha.onpointermove = cvMove; linha.onpointerup = linha.onpointercancel = cvUp;
 }
 function cvMove(e){
@@ -14179,9 +14217,10 @@ function cvMove(e){
   if(delta === D.ult) return;
   D.ult = delta;
   let g;
-  if(D.shift){
+  if(e.shiftKey){
     g=D.g0.slice();
-    g[D.k]=Math.max(D.k===0?0:1, g[D.k]+delta);
+    const novo=Math.max(D.k===0?0:1, g[D.k]+delta), desloc=novo-g[D.k];
+    for(let j=D.k;j<g.length;j++) g[j]=Math.max(j===0?0:1,g[j]+desloc);
   } else g=cvMover(D.g0, D.k, delta);
   D.linha.innerHTML = cvLinhaHtml(D.toks.map((t,j)=>({gap:g[j], txt:t.txt})));
   CE.lines[D.i] = D.toks.map((t,j)=> ' '.repeat(g[j]) + t.txt).join('');
@@ -14227,6 +14266,7 @@ function ceFormat(tipo, cor){
   const tb = document.getElementById('ceFmt'); if(tb) tb.classList.remove('on');
 }
 document.addEventListener('selectionchange', ()=>{
+  return;
   const tb = document.getElementById('ceFmt'); if(!tb) return;
   const body = document.getElementById('ceBody');
   const chip = document.activeElement && document.activeElement.closest ? document.activeElement.closest('#ceBody .cv-chip') : null;
@@ -14246,6 +14286,7 @@ document.addEventListener('selectionchange', ()=>{
   tb.style.top = Math.max(64, rc.top - tb.offsetHeight - 8) + 'px';
 });
 document.addEventListener('focusin', (e)=>{
+  return;
   const chip = e.target && e.target.closest ? e.target.closest('#ceBody .cv-chip') : null;
   const tb = document.getElementById('ceFmt'); if(!chip || !tb) return;
   const rc = chip.getBoundingClientRect(); tb.classList.add('on');
@@ -14413,16 +14454,7 @@ function renderCifraEditor(app){
         ${ceDiagramSectionHtml()}
       </div>
     </div>
-    <div id="ceFmt" class="ce-fmt no-print">
-      <button type="button" onmousedown="event.preventDefault()" onclick="ceFormat('bold')" title="Negrito"><b>B</b></button>
-      <button type="button" onmousedown="event.preventDefault()" onclick="ceFormat('italic')" title="Itálico"><i>I</i></button>
-      <button type="button" onmousedown="event.preventDefault()" onclick="ceFormat('underline')" title="Sublinhado"><u>S</u></button>
-      <span class="format-divider"></span>
-      ${FORMAT_COLORS.map((cor,i)=>`<button type="button" class="format-color" style="background:${cor}" onmousedown="event.preventDefault()" onclick="ceFormat('color', ${i+1})" title="Cor do texto"></button>`).join('')}
-      <span class="format-divider"></span>
-      ${FORMAT_COLORS.map((cor,i)=>`<button type="button" class="format-color" style="background:${cor}" onmousedown="event.preventDefault()" onclick="ceFormat('chordColor', ${i+1})" title="Cor dos acordes"></button>`).join('')}
-    </div>
-  </form>`;
+</form>`;
 }
 // ==== EDITOR DA CIFRA NA PRÓPRIA TELA (fim) ====
 
@@ -14492,13 +14524,19 @@ function mdKey(e){
   const novo = linha.querySelector(`.cv-chip[data-k="${k}"]`); if(novo) novo.focus();
 }
 
-function checkFormatSelection(){
-  const ta = document.getElementById('f_texto');
-  const toolbar = document.getElementById('formatToolbar');
-  if(!ta || !toolbar) return;
-  if(ta.selectionStart !== ta.selectionEnd) toolbar.classList.add('visible');
-  else toolbar.classList.remove('visible');
+function formatCtx(e){
+  const ta=e.target&&e.target.closest?e.target.closest('#f_texto'):null; if(!ta) return;
+  if(ta.selectionStart===ta.selectionEnd) return;
+  e.preventDefault();
+  const old=document.getElementById('ceCtx'); if(old) old.remove();
+  const m=document.createElement('div');m.className='ctx-menu';m.id='ceCtx';
+  m.innerHTML=`<div class="ctx-menu-label">Formatação do texto</div><div class="ctx-format-row"><button type="button" data-fmt="bold"><b>B</b></button><button type="button" data-fmt="italic"><i>I</i></button><button type="button" data-fmt="underline"><u>U</u></button></div><div class="ctx-menu-label">Cor do texto</div><div class="ctx-colors">${FORMAT_COLORS.map((c,n)=>`<button type="button" class="format-color" style="background:${c}" data-color="${n+1}"></button>`).join('')}<button type="button" class="ctx-color-clear" data-color="0">Padrão</button></div>`;
+  m.querySelectorAll('button').forEach(b=>{b.addEventListener('mousedown',ev=>ev.preventDefault());b.addEventListener('click',()=>{const f=b.dataset.fmt,cor=b.dataset.color; m.remove(); if(f) applyFormat(f); else if(cor) applyFormat('color',Number(cor));});});
+  m.style.left=Math.max(8,Math.min(window.innerWidth-230,e.clientX))+'px';m.style.top=Math.max(8,Math.min(window.innerHeight-150,e.clientY))+'px';document.body.appendChild(m);
+  document.addEventListener('mousedown',function fechar(ev){if(!ev.target.closest||!ev.target.closest('#ceCtx')){m.remove();document.removeEventListener('mousedown',fechar,true);}},true);
 }
+function checkFormatSelection(){ const toolbar=document.getElementById('formatToolbar'); if(toolbar) toolbar.classList.remove('visible'); }
+
 function applyFormat(type, colorIdx){
   const ta = document.getElementById('f_texto'); if(!ta) return;
   const start = ta.selectionStart, end = ta.selectionEnd;
@@ -17586,7 +17624,7 @@ function draftModalHtml(){
               <span class="format-divider"></span>
               ${FORMAT_COLORS.map((color,i)=>`<button type="button" class="format-color" style="background:${color}" onmousedown="event.preventDefault()" onclick="applyFormat('chordColor', ${i+1})" title="Cor dos acordes"></button>`).join('')}
             </div>
-            <textarea id="f_texto" rows="14" onmouseup="checkFormatSelection()" onkeyup="checkFormatSelection()" onselect="checkFormatSelection()" placeholder="Cole ou digite a cifra aqui, com a linha de acordes exatamente acima da letra, como no CifraClub.">${escapeHtml(d.corpo||'')}</textarea>
+            <textarea id="f_texto" rows="14" onmouseup="checkFormatSelection()" onkeyup="checkFormatSelection()" onselect="checkFormatSelection()" oncontextmenu="formatCtx(event)" placeholder="Cole ou digite a cifra aqui, com a linha de acordes exatamente acima da letra, como no CifraClub.">${escapeHtml(d.corpo||'')}</textarea>
           </div>
           <div class="hint"${d.modoVisual?' style="display:none"':''}>A cifra aparece na tela exatamente como está escrita aqui — cada espaço na frente de um acorde é respeitado. Para mover os acordes com o mouse, use "Mover acordes" acima. Selecione um trecho da letra para negrito, itálico, sublinhado ou cor.</div>
         </div>
