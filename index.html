@@ -2244,8 +2244,13 @@ function parseChord(raw){
 }
 function chordBassPc(p){ return p && p.bassRoot ? noteIndex(p.bassRoot, p.bassAcc) : null; }
 function isChordLine(line){ const tokens=line.trim().split(/\s+/).filter(Boolean); if(tokens.length===0) return false;
-  return tokens.filter(t=>parseChord(t)).length/tokens.length >= 0.6; }
-function isSectionLine(line){ return /^\s*[\[\(].*[\]\)]\s*$/.test(line) && line.trim().length>0; }
+  // Parênteses e pontuação ao redor não fazem parte do acorde: reconhece o miolo.
+  return tokens.filter(t=>!!chordTokenParts(t)).length/tokens.length >= 0.6; }
+function isSectionLine(line){
+  // Parênteses são texto literal, nunca uma indicação de seção/itálico.
+  // Apenas títulos entre colchetes são tratados como cabeçalhos de seção.
+  return /^\s*\[[^\]]+\]\s*$/.test(line) && line.trim().length>0;
+}
 function transposeToken(tok, semis, preferFlat){ const p=parseChord(tok); if(!p) return tok; const names=preferFlat?FLAT_NAMES:SHARP_NAMES;
   let out=names[(noteIndex(p.root,p.acc)+semis+120)%12]+p.quality; if(p.bassRoot) out+='/'+names[(noteIndex(p.bassRoot,p.bassAcc)+semis+120)%12]; return out; }
 function transposeKeyName(keyName, semis, preferFlat){ const m=/^([A-G])(#|b)?(.*)$/.exec(keyName||'C'); if(!m) return keyName;
@@ -2527,7 +2532,7 @@ function dedupeEchoedLyrics(text){
     if(isSectionLine(line)){ flush(); out.push(line); i++; continue; }
     if(isChordLine(line)){
       const chords = [];
-      for(const m of line.matchAll(/\S+/g)){ const p=parseChord(m[0]); if(p) chords.push({col:m.index, nome:m[0]}); }
+      for(const m of line.matchAll(/\S+/g)){ const cp=chordTokenParts(m[0]); if(cp) chords.push({col:m.index, nome:m[0]}); }
       const next = raw[i+1];
       if(pending && next!==undefined && next.trim()===pending.texto.trim() && pending.texto.trim()!==''){
         pending.chords = pending.chords.concat(chords);
@@ -2556,7 +2561,7 @@ function detectTomFromText(corpo){
   (corpo||'').split('\n').forEach(line=>{
     const cleaned = cleanPastedLine(line);
     if(isChordLine(cleaned)){
-      for(const m of cleaned.matchAll(/\S+/g)){ const p=parseChord(m[0]); if(p){ const key=SHARP_NAMES[noteIndex(p.root,p.acc)]; counts[key]=(counts[key]||0)+1; } }
+      for(const m of cleaned.matchAll(/\S+/g)){ const cp=chordTokenParts(m[0]); const p=cp&&parseChord(cp.chord); if(p){ const key=SHARP_NAMES[noteIndex(p.root,p.acc)]; counts[key]=(counts[key]||0)+1; } }
     }
   });
   const keys = Object.keys(counts);
@@ -13173,13 +13178,15 @@ async function exportPdf(){
         for(const part of chordParts){
           const spaces = part[1], token = part[2], info = chordColorInfo(token);
           cursorX += doc.getTextWidth(spaces);
-          const nt = transposeToken(info.chord, state.semis, preferFlat);
-          const p = parseChord(token); if(p && !chordSeen.includes(nt)) chordSeen.push(nt);
+          const cp = chordTokenParts(token);
+          const nt = cp ? transposeToken(cp.chord, state.semis, preferFlat) : info.chord;
+          const p = cp ? parseChord(cp.chord) : null; if(p && !chordSeen.includes(nt)) chordSeen.push(nt);
           const rgb = info.colorIdx ? FORMAT_COLORS[info.colorIdx-1] : '#bf622c';
           const rr = parseInt(rgb.slice(1,3),16), gg = parseInt(rgb.slice(3,5),16), bb = parseInt(rgb.slice(5,7),16);
           doc.setTextColor(rr,gg,bb);
-          doc.text(nt, cursorX, y);
-          cursorX += doc.getTextWidth(nt);
+          const shown = cp ? cp.prefix + nt + cp.suffix : nt;
+          doc.text(shown, cursorX, y);
+          cursorX += doc.getTextWidth(shown);
         }
         doc.setFont(monoFont,'normal');
       } else {
