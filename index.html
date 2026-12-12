@@ -2211,6 +2211,27 @@ function chordColorInfo(raw){
   const m = /^\{\{a([1-5]):(.*)\}\}$/.exec(String(raw||''));
   return m ? {colorIdx:Number(m[1]), chord:m[2]} : {colorIdx:0, chord:String(raw||'')};
 }
+// Permite pontuação/parênteses ao redor do acorde sem afetar reconhecimento/click.
+function chordTokenParts(raw){
+  const info=chordColorInfo(raw), m=/^([([{]*)(.*?)([)\]},.;:]*)$/.exec(info.chord);
+  if(!m || !parseChord(m[2])) return null;
+  return {prefix:m[1], chord:m[2], suffix:m[3], colorIdx:info.colorIdx};
+}
+function chordModelLibrary(){
+  state.config=state.config||{};
+  state.config.chordDiagramModels=state.config.chordDiagramModels||{};
+  return state.config.chordDiagramModels;
+}
+function chordSavedModels(name){
+  const lib=chordModelLibrary(), v=lib[name];
+  return Array.isArray(v)?v:(v?[v]:[]);
+}
+function chordEffectiveOverride(name, local){
+  const own=saneiaCustom(local&&local[name]);
+  if(own) return own;
+  const saved=chordSavedModels(name);
+  return saneiaCustom(saved.length?saved[saved.length-1]:null);
+}
 function parseChord(raw){
   if(!raw) return null;
   const tok = chordColorInfo(raw).chord.replace(/[.,;:|]+$/,'');
@@ -2566,13 +2587,12 @@ function renderCifraBodyText(corpo, semis, preferFlat){
     if(isSectionLine(line)){ parts.push(`<div class="cifra-line${gapClass}"><span class="section-line">${escapeHtml(line)}</span></div>`); return; }
     if(isChordLine(line)){
       const rendered = line.replace(/\S+/g, tok=>{
-        const info = chordColorInfo(tok);
-        const p = parseChord(tok);
-        if(!p) return escapeHtml(tok);
-        const nt = transposeToken(info.chord, semis, preferFlat);
+        const info = chordColorInfo(tok), parts=chordTokenParts(tok);
+        if(!parts) return escapeHtml(tok);
+        const nt = transposeToken(parts.chord, semis, preferFlat);
         if(!chordSeen.includes(nt)) chordSeen.push(nt);
         const colorStyle = info.colorIdx ? ` style="color:${FORMAT_COLORS[info.colorIdx-1]}"` : '';
-        return `<span class="chord"${colorStyle} onclick="showChordPopup('${nt.replace(/'/g,"\\'")}')">${escapeHtml(nt)}</span>`;
+        return `${escapeHtml(parts.prefix)}<span class="chord"${colorStyle} onclick="showChordPopup('${nt.replace(/'/g,"\\'")}')">${escapeHtml(nt)}</span>${escapeHtml(parts.suffix)}`;
       });
       parts.push(`<div class="cifra-line${gapClass}">${rendered}</div>`);
       return;
@@ -10079,6 +10099,7 @@ function dictResultsHtml(){
   if(!p) return '<p class="hint">Não reconheci esse acorde. Tente algo como "G", "Am7" ou "D/F#".</p>';
   const rootSharp = SHARP_NAMES[noteIndex(p.root,p.acc)];
   const options = getVariations(rootSharp, p.quality, chordBassPc(p), true);
+  const saved = chordSavedModels(q);
   return `
     <div class="chord-fullname" style="margin-bottom:10px;">${escapeHtml(chordFullNamePt(q))}</div>
     ${dictInversoesHtml(p)}
@@ -10090,6 +10111,7 @@ function dictResultsHtml(){
           <div class="variant-label">${escapeHtml(o.label||'')}</div>
           ${dictNotasHtml(o, rootSharp, p)}
         </div>`).join('')}
+      ${saved.map((o,i)=>`<div class="variant-option plain"><div class="variant-name">${escapeHtml(q)} · Modelo salvo ${i+1}</div>${chordDiagramSVG(o.frets,o.base,o.barre,'v',false,o.fingers)}<div class="variant-label">Personalizado</div></div>`).join('')}
     </div>`;
 }
 // [Rodada 109] Linha "Inversões": o mesmo acorde com cada nota dele no baixo (Fº, Fº/D, Fº/G#…), clicável.
@@ -12936,7 +12958,7 @@ function drawChordDiagramPdf(doc, ox, oy, w, name, semis, preferFlat, overrides,
   const scale = w/100; // same 100x148 coordinate system as the on-screen SVG diagrams
   const p = parseChord(name); if(!p) return 146*scale;
   const rootSharp = SHARP_NAMES[noteIndex(p.root,p.acc)];
-  const custom = saneiaCustom(overrides && overrides[name]);
+  const custom = chordEffectiveOverride(name,overrides);
   const d = custom || getDiagram(rootSharp, p.quality, chordBassPc(p));
   const f = d.frets, fg = d.fingers||[], base=d.base, barre=d.barre;
   const showCapo = !!capo && base===1;
@@ -13865,7 +13887,7 @@ function cvTokens(line){
 // ocupa espaço visual e nunca deve entrar nos cálculos de alinhamento.
 function cvTokenVisualLen(token){
   const info = chordColorInfo(typeof token==='string' ? token : (token && token.txt)||'');
-  return String(info.chord||'').length;
+  const parts=chordTokenParts(token&&token.txt||info.chord); return String(parts?parts.chord:info.chord||'').length;
 }
 function cvStarts(toks){
   const out=[]; let pos=0;
@@ -13874,9 +13896,9 @@ function cvStarts(toks){
 }
 function cvLinhaHtml(toks){
   return toks.map((t,k)=>{
-    const info = chordColorInfo(t.txt), isChord = !!parseChord(t.txt);
+    const info = chordColorInfo(t.txt), parts=chordTokenParts(t.txt), isChord=!!parts;
     const style = isChord && info.colorIdx ? ` style="color:${FORMAT_COLORS[info.colorIdx-1]}"` : '';
-    return ' '.repeat(t.gap) + `<span class="${isChord?'chord':'cv-outro'} cv-chip"${style} data-k="${k}" tabindex="0">${escapeHtml(isChord?info.chord:t.txt)}</span>`;
+    return ' '.repeat(t.gap) + `<span class="${isChord?'chord':'cv-outro'} cv-chip"${style} data-k="${k}" tabindex="0">${escapeHtml(isChord?parts.prefix+parts.chord+parts.suffix:t.txt)}</span>`;
   }).join('');
 }
 // novos "espaços antes" de cada item ao mover o item k em delta espaços (os seguintes ficam onde estão, ou são empurrados)
@@ -13998,7 +14020,7 @@ function ceRenomear(chip){
 // Renomear pelo cabeçalho do diagrama altera todas as ocorrências desse acorde
 // na cifra e transfere seu desenho personalizado para o novo nome.
 function ceRenomearDiagrama(nomeAntigo){
-  const el=[...document.querySelectorAll('#ceDiagramSection .ce-diagram-box .name')].find(n=>n.textContent.replace('✎','').trim()===nomeAntigo);
+  const el=[...document.querySelectorAll('#ceDiagramSection .ce-diagram-box .name')].find(n=>n.textContent.trim()===nomeAntigo);
   const r=el?el.getBoundingClientRect():{left:24,top:120,bottom:145};
   ceBoxAbrir({ancora:{x:r.left,top:r.top,bottom:r.bottom},valor:nomeAntigo,onOk:(txt)=>{
     if(!txt || txt===nomeAntigo || !parseChord(txt)) return;
@@ -14007,9 +14029,10 @@ function ceRenomearDiagrama(nomeAntigo){
       if(ceKind(line)!=='c') return line;
       const toks=cvTokens(line); let mudou=false;
       toks.forEach(t=>{
-        const info=chordColorInfo(t.txt);
-        if(parseChord(info.chord) && info.chord===nomeAntigo){
-          t.txt=info.colorIdx?`{{a${info.colorIdx}:${txt}}}`:txt; mudou=true;
+        const info=chordColorInfo(t.txt), parts=chordTokenParts(t.txt);
+        if(parts && parts.chord===nomeAntigo){
+          const novo=parts.prefix+txt+parts.suffix;
+          t.txt=info.colorIdx?`{{a${info.colorIdx}:${novo}}}`:novo; mudou=true;
         }
       });
       return mudou?toks.map(t=>' '.repeat(t.gap)+t.txt).join(''):line;
@@ -14242,8 +14265,8 @@ function ceChordNames(){
   CE.lines.forEach(line=>{
     if(ceKind(line)!=='c') return;
     cvTokens(line).forEach(t=>{
-      const nm=chordColorInfo(t.txt).chord;
-      if(parseChord(nm) && !nomes.includes(nm)) nomes.push(nm);
+      const parts=chordTokenParts(t.txt), nm=parts&&parts.chord;
+      if(nm && !nomes.includes(nm)) nomes.push(nm);
     });
   });
   return nomes;
@@ -14260,7 +14283,7 @@ function ceDiagramSectionHtml(){
       const custom=saneiaCustom(overrides[name]);
       const d=custom||getDiagram(root,p.quality,chordBassPc(p));
       return `<div class="diagram-box ce-diagram-box">
-        <div class="name" title="Clique para renomear este acorde em toda a cifra" style="cursor:pointer" onclick="ceRenomearDiagrama('${name.replace(/'/g,"\\'")}')">${escapeHtml(name)} ✎</div>
+        <div class="name" title="Clique para renomear este acorde em toda a cifra" style="cursor:pointer" onclick="ceRenomearDiagrama('${name.replace(/'/g,"\\'")}')">${escapeHtml(name)}</div>
         ${chordDiagramSVG(d.frets,d.base,d.barre,'v',false,d.fingers,state.draft.capo||0)}
         ${d.approx?'<div class="approx">aprox.</div>':''}
         <div class="chord-fullname">${escapeHtml(chordFullNamePt(name))}</div>
@@ -14295,7 +14318,7 @@ function ceRestaurarModelo(name){
 function ceAbrirDesenho(name){
   const p=parseChord(name); if(!p) return;
   const root=SHARP_NAMES[noteIndex(p.root,p.acc)];
-  const cur=saneiaCustom(state.draft.chordOverrides&&state.draft.chordOverrides[name])||getDiagram(root,p.quality,chordBassPc(p));
+  const cur=chordEffectiveOverride(name,state.draft.chordOverrides)||getDiagram(root,p.quality,chordBassPc(p));
   CE.diagramModal={mode:'draw',name};
   state.dictDrawFrets=cur.frets.slice(); state.dictDrawBase=cur.base||1;
   render();
@@ -14307,13 +14330,21 @@ function ceDrawToggleMute(stringIdx){
   const f=state.dictDrawFrets.slice(); f[stringIdx]=f[stringIdx]==='x'?0:'x'; state.dictDrawFrets=f; render();
 }
 function ceDrawChangeBase(delta){ state.dictDrawBase=Math.max(1,Math.min(DICT_NECK_FRETS-4,(state.dictDrawBase||1)+delta)); render(); }
-function ceSalvarDesenho(){
+async function ceSalvarDesenho(salvarNoDicionario){
   const m=CE.diagramModal; if(!m||m.mode!=='draw') return;
   const frets=state.dictDrawFrets.slice();
   const analise=analisaDedos(frets);
   if(!analise){ showToast('Esse desenho ainda não forma uma posição válida. Ajuste as casas e tente novamente.',true); return; }
   state.draft.chordOverrides=state.draft.chordOverrides||{};
-  state.draft.chordOverrides[m.name]={frets,base:state.dictDrawBase||1,barre:analise.barre,fingers:analise.fingers,approx:false,label:'Desenho personalizado'};
+  const desenho={frets,base:state.dictDrawBase||1,barre:analise.barre,fingers:analise.fingers,approx:false,label:'Desenho personalizado'};
+  state.draft.chordOverrides[m.name]=desenho;
+  if(salvarNoDicionario){
+    const lib=chordModelLibrary(), lista=chordSavedModels(m.name);
+    lista.push(JSON.parse(JSON.stringify(desenho)));
+    lib[m.name]=lista;
+    await saveConfigEscola();
+    showToast('Novo modelo salvo no Dicionário de Acordes e disponível para futuras cifras.');
+  }
   CE.diagramModal=null; render();
 }
 function ceDrawSvg(){
@@ -14332,7 +14363,7 @@ function ceDrawSvg(){
 function ceDiagramModalHtml(){
   const m=CE.diagramModal; if(!m) return '';
   if(m.mode==='models') return `<div class="modal-bg" onclick="if(event.target===this){CE.diagramModal=null;render();}"><div class="modal ce-diagram-modal"><h3>Modelos de ${escapeHtml(m.name)}</h3><p class="hint">Escolha qual desenho será o padrão desta música.</p><div class="variant-grid">${m.options.map((o,i)=>`<div class="variant-option ${i===m.selectedIndex?'selected':''}" onclick="ceSelecionarModelo(${i})">${chordDiagramSVG(o.frets,o.base,o.barre,'v',false,o.fingers,state.draft.capo||0)}<div class="variant-label">${escapeHtml(o.label||'Opção '+(i+1))}</div></div>`).join('')}</div><div class="form-actions" style="justify-content:space-between;"><button type="button" class="btn-ghost btn-small" onclick="ceRestaurarModelo('${m.name.replace(/'/g,"\\'")}')">Restaurar padrão</button><button type="button" class="btn-ghost" onclick="CE.diagramModal=null;render()">Fechar</button></div></div></div>`;
-  return `<div class="modal-bg" onclick="if(event.target===this){CE.diagramModal=null;render();}"><div class="modal ce-diagram-modal"><h3>Desenhar ${escapeHtml(m.name)}</h3><p class="hint">Clique nas casas para posicionar os dedos. Clique nas marcações acima das cordas para alternar entre corda solta e abafada.</p><div class="dict-draw-row"><div class="dict-neck-picker"><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(-1)" ${state.dictDrawBase<=1?'disabled':''}>${ICON_CHEV_UP}</button><span class="dict-neck-label">Casa ${state.dictDrawBase}–${state.dictDrawBase+4}</span><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(1)" ${state.dictDrawBase>=DICT_NECK_FRETS-4?'disabled':''}>${ICON_CHEV_DOWN}</button></div><div class="dict-draw-big">${ceDrawSvg()}</div></div><div class="form-actions"><button type="button" class="btn-ghost" onclick="CE.diagramModal=null;render()">Cancelar</button><button type="button" class="btn" onclick="ceSalvarDesenho()">Usar este desenho</button></div></div></div>`;
+  return `<div class="modal-bg" onclick="if(event.target===this){CE.diagramModal=null;render();}"><div class="modal ce-diagram-modal"><h3>Desenhar ${escapeHtml(m.name)}</h3><p class="hint">Clique nas casas para posicionar os dedos. Clique nas marcações acima das cordas para alternar entre corda solta e abafada.</p><div class="dict-draw-row"><div class="dict-neck-picker"><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(-1)" ${state.dictDrawBase<=1?'disabled':''}>${ICON_CHEV_UP}</button><span class="dict-neck-label">Casa ${state.dictDrawBase}–${state.dictDrawBase+4}</span><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(1)" ${state.dictDrawBase>=DICT_NECK_FRETS-4?'disabled':''}>${ICON_CHEV_DOWN}</button></div><div class="dict-draw-big">${ceDrawSvg()}</div></div><div class="form-actions"><button type="button" class="btn-ghost" onclick="CE.diagramModal=null;render()">Cancelar</button><button type="button" class="btn-ghost" onclick="ceSalvarDesenho(true)">Salvar como novo modelo no Dicionário</button><button type="button" class="btn" onclick="ceSalvarDesenho(false)">Usar nesta música</button></div></div></div>`;
 }
 
 function renderCifraEditor(app){
@@ -17270,7 +17301,7 @@ function dialogsHtml(){
     if(p){
       const rootSharp = SHARP_NAMES[noteIndex(p.root,p.acc)];
       const c = state.detailCache[state.cifraSelId];
-      const custom = saneiaCustom(c && c.chordOverrides && c.chordOverrides[name]);
+      const custom = chordEffectiveOverride(name,c && c.chordOverrides);
       const d = custom || getDiagram(rootSharp, p.quality, chordBassPc(p));
       body = `
         <div class="chord-popup-svg">${chordDiagramSVG(d.frets, d.base, d.barre, 'v', false, d.fingers, c&&c.capo||0)}</div>
