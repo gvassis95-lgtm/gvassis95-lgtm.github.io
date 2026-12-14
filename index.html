@@ -733,7 +733,7 @@
   label.tvid-chk input{width:18px;height:18px;margin:0;accent-color:var(--accent);}
   .ce-modo .topbar{display:none;}
   .ce-bar{position:fixed;top:var(--prof-area-banner-h,0px);left:0;right:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--border);padding:0 16px;}
-  .ce-bar-in{max-width:1260px;min-height:48px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:5px 0;box-sizing:border-box;}
+  .ce-bar-in{max-width:1260px;min-height:48px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:6px 0;box-sizing:border-box;}
   .ce-bar-tit{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .ce-bar .btn{padding:8px 22px;}
   .ce-page{padding-top:58px;}
@@ -745,6 +745,7 @@
   .ce-detalhes{margin:0 0 14px;border:1px solid var(--border);border-radius:12px;padding:0 14px;}
   .ce-detalhes summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);padding:11px 0;}
   .ce-det-corpo{padding:4px 0 14px;}
+  .ce-detalhes-atalho{margin:8px 0 14px;} .ce-detalhes-modal{width:min(680px,calc(100vw - 28px));max-height:85vh;overflow:auto;} .ce-detalhes-bg{z-index:700;}
   .ce-dica{font-size:12.5px;line-height:1.5;color:var(--muted);margin:0 0 10px;}
   .ce-body{position:relative;padding:6px 4px 40px 4px;min-height:200px;}
   .ce-row{position:relative;}
@@ -757,7 +758,7 @@
   .cv-body .cv-chip:active{cursor:grabbing;}
   .cv-body .cv-outro{color:var(--muted);}
   .cv-body .cv-vazia{height:.9em;overflow:hidden;}
-  .ce-acordes{white-space:pre!important;min-height:1.5em;cursor:default;}
+  .ce-acordes{position:relative;display:block;white-space:pre!important;min-height:1.5em;cursor:default;}
   .ce-body .cv-chip{cursor:default!important;border-radius:0;touch-action:none;outline:none;background:none;user-select:none;-webkit-user-select:none;}
   .ce-body .cv-chip:hover,.ce-body .cv-chip:focus,.ce-body .cv-chip:focus-visible{cursor:default!important;background:none;box-shadow:none;}
   .ce-body .cv-chip:active{cursor:default!important;}
@@ -780,7 +781,7 @@
   .ce-fmt button{background:var(--pill-bg);border:none;color:var(--text);width:28px;height:28px;border-radius:6px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;padding:0;}
   .ce-fmt button.format-color{width:18px;height:18px;border-radius:50%;}
   .ce-ur:disabled{opacity:.4;cursor:default;}
-  @media(max-width:640px){ .ce-ur span,.ce-bar-tit{display:none;} .ce-ur{font-size:17px;padding:6px 12px;} .ce-bar-in{gap:8px;} .ce-bar .ce-bar-in .btn-ghost:first-child{margin-right:auto;} .ce-bar{padding:8px 12px;} .ce-bar .btn{padding:8px 16px;} }
+  @media(max-width:640px){ .ce-ur span,.ce-bar-tit{display:none;} .ce-ur{font-size:17px;padding:6px 12px;} .ce-bar-in{gap:8px;} .ce-bar .ce-bar-in .btn-ghost:first-child{margin-right:auto;} .ce-bar{padding:0 12px;} .ce-bar-in{padding:6px 0;} .ce-page{padding-top:60px;} .ce-bar .btn{padding:8px 16px;} }
   .tvid-modo{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;}
   .tvid-modo .seg-toggle{display:flex;}.tvid-modo .seg-toggle button{flex:1;}
   .tvid-modo small{font-size:11.5px;font-weight:500;color:var(--muted);line-height:1.4;}
@@ -2513,66 +2514,9 @@ function linhasToText(linhas){
 // instead of the standard "C        G" / "line". This detects that pattern and rebuilds the clean,
 // single-chord-line-above-lyric format, placing every chord back at its own original column.
 function dedupeEchoedLyrics(text){
-  const raw = (text||'').split('\n').map(cleanPastedLine);
-  const out = [];
-  let pending = null; // {texto, chords:[{col,nome}]}
-  function distributeAcrossWords(texto, names){
-    const words = [...texto.matchAll(/\S+/g)];
-    if(words.length===0) return names.map(n=>({col:0, nome:n}));
-    const n = names.length;
-    return names.map((nome, idx)=>{
-      const wordIdx = n<=1 ? 0 : Math.round(idx*(words.length-1)/(n-1));
-      return {col: words[Math.min(wordIdx, words.length-1)].index, nome};
-    });
-  }
-  function flush(){
-    if(!pending) return;
-    let chords = pending.chords;
-    // Only redistribute when chords were merged from separate standalone echoed lines (a real
-    // detected artifact) — a normal single chord line already has trustworthy exact columns,
-    // including ones the user carefully hand-positioned, and must be preserved exactly.
-    if(pending.merged && chords.length>=2){
-      chords = distributeAcrossWords(pending.texto, chords.map(c=>c.nome));
-    }
-    let chordLine = '';
-    chords.slice().sort((a,b)=>a.col-b.col).forEach(a=>{
-      while(chordLine.length < a.col) chordLine += ' ';
-      chordLine = chordLine.slice(0,a.col) + a.nome + chordLine.slice(a.col+a.nome.length);
-    });
-    if(chordLine.trim()) out.push(chordLine.replace(/\s+$/,''));
-    out.push(pending.texto);
-    pending = null;
-  }
-  let i = 0;
-  while(i < raw.length){
-    const line = raw[i];
-    if(line.trim()===''){ flush(); out.push(''); i++; continue; }
-    if(isSectionLine(line)){ flush(); out.push(line); i++; continue; }
-    if(isChordLine(line)){
-      const chords = [];
-      for(const m of line.matchAll(/\S+/g)){ const cp=chordTokenParts(m[0]); if(cp) chords.push({col:m.index, nome:m[0]}); }
-      const next = raw[i+1];
-      if(pending && next!==undefined && next.trim()===pending.texto.trim() && pending.texto.trim()!==''){
-        pending.chords = pending.chords.concat(chords);
-        pending.merged = true;
-        i += 2; continue;
-      }
-      if(next!==undefined && next.trim()!=='' && !isChordLine(next) && !isSectionLine(next)){
-        flush();
-        pending = {texto: next, chords};
-        i += 2; continue;
-      }
-      flush();
-      out.push(line); // standalone chord line (e.g. an intro list) with nothing to attach to
-      i++; continue;
-    }
-    if(pending && line.trim()===pending.texto.trim() && pending.texto.trim()!==''){ i++; continue; } // redundant echo of the same lyric — drop it
-    flush();
-    pending = {texto: line, chords: []};
-    i++;
-  }
-  flush();
-  return out.join('\n');
+  // Nunca eliminar ou fundir linhas automaticamente. Repetições podem ser
+  // estrofes legítimas (inclusive com a mesma letra e acordes diferentes).
+  return String(text||'').replace(/\r\n?/g,'\n');
 }
 function detectTomFromText(corpo){
   const counts = {};
@@ -13747,13 +13691,13 @@ document.addEventListener('touchstart', function(e){
 // dedo), duplo clique renomeia/cria. Por baixo continua sendo o mesmo texto de sempre (linha de
 // acordes em cima da letra, posição = espaços), guardado em CE.lines e salvo por submitDraft().
 const CE_EDIT = (()=>{ try{ const d = document.createElement('div'); d.contentEditable = 'plaintext-only'; return d.contentEditable==='plaintext-only' ? 'plaintext-only' : 'true'; }catch(e){ return 'true'; } })();
-const CE = {draft:null, lines:[], hist:[], redo:[], sig0:'', digitando:false, tDig:null, diagramModal:null};
+const CE = {draft:null, lines:[], hist:[], redo:[], sig0:'', digitando:false, tDig:null, diagramModal:null, detailsOpen:false, fixedStarts:{}};
 function ceAtivo(){ return !!(state.draft && !state.draft.isNew && state.draft.fonte==='texto' && state.loaded && state.view!=='login'); }
 function ceInit(){
   if(CE.draft === state.draft) return;
   CE.draft = state.draft;
   CE.lines = String(state.draft.corpo||'').replace(/\r\n?/g,'\n').split('\n');
-  CE.hist = []; CE.redo = []; CE.diagramModal = null;
+  CE.hist = []; CE.redo = []; CE.diagramModal = null; CE.detailsOpen = false; CE.fixedStarts = {};
   CE.sig0 = ceSig();
 }
 function ceTexto(){ return CE.lines.join('\n'); }
@@ -13820,7 +13764,7 @@ function ceKind(l){
 function ceBodyHtml(){
   return CE.lines.map((l,i)=>{
     const k = ceKind(l);
-    if(k==='c') return `<div class="ce-row"><div class="cifra-line ce-acordes" data-i="${i}" data-kind="c">${cvLinhaHtml(cvTokens(l))}</div></div>`;
+    if(k==='c') return `<div class="ce-row"><div class="cifra-line ce-acordes" data-i="${i}" data-kind="c">${cvLinhaHtml(cvTokens(l),CE.fixedStarts[i])}</div></div>`;
     return `<div class="ce-row"><div class="cifra-line ce-t${k==='s'?' section-line':''}${k==='v'?' ce-vazia':''}" data-i="${i}" data-kind="${k}" contenteditable="${CE_EDIT}" spellcheck="false">${escapeHtml(l)}</div></div>`;
   }).join('');
 }
@@ -13891,7 +13835,7 @@ function cePaste(e){
   e.preventDefault();
   let t = ((e.clipboardData||window.clipboardData).getData('text/plain')||'').replace(/\r\n?/g,'\n').replace(/\t/g,'    ');
   if(!t) return;
-  if(t.includes('\n')) t = dedupeEchoedLyrics(t);              // cifras coladas com a letra repetida a cada acorde
+  // Preserva integralmente as linhas recebidas da área de transferência.
   const i = Number(el.dataset.i), so = ceSelOffsets(el), txt = CE.lines[i]||'';
   const a = txt.slice(0, so.s), b = txt.slice(so.e), partes = t.split('\n');
   ceSnap();
@@ -13983,11 +13927,18 @@ function cvStarts(toks){
   toks.forEach((t,i)=>{ pos += Math.max(0, Number(t.gap)||0); out.push(pos); pos += cvTokenVisualLen(t); });
   return out;
 }
-function cvLinhaHtml(toks){
+function cvLinhaHtml(toks, startsFixos){
+  // Cada acorde é ancorado na coluna original em vez de participar do fluxo
+  // horizontal. Assim, aumentar/diminuir o nome de um acorde nunca empurra os
+  // acordes seguintes para outra sílaba.
+  let coluna=0;
   return toks.map((t,k)=>{
+    coluna = startsFixos && Number.isFinite(startsFixos[k]) ? startsFixos[k] : coluna + Math.max(0,Number(t.gap)||0);
     const info = chordColorInfo(t.txt), parts=chordTokenParts(t.txt), isChord=!!parts;
-    const style = isChord && info.colorIdx ? ` style="color:${FORMAT_COLORS[info.colorIdx-1]}"` : '';
-    return ' '.repeat(t.gap) + `<span class="${isChord?'chord':'cv-outro'} cv-chip"${style} data-k="${k}" tabindex="0">${escapeHtml(isChord?parts.prefix+parts.chord+parts.suffix:t.txt)}</span>`;
+    const style = `position:absolute;left:${coluna}ch;top:0;white-space:pre;${isChord && info.colorIdx ? `color:${FORMAT_COLORS[info.colorIdx-1]};` : ''}`;
+    const html=`<span class="${isChord?'chord':'cv-outro'} cv-chip" style="${style}" data-k="${k}" tabindex="0">${escapeHtml(isChord?parts.prefix+parts.chord+parts.suffix:t.txt)}</span>`;
+    coluna += cvTokenVisualLen(t);
+    return html;
   }).join('');
 }
 // novos "espaços antes" de cada item ao mover o item k em delta espaços (os seguintes ficam onde estão, ou são empurrados)
@@ -14027,6 +13978,7 @@ function ceRemoveChip(i, k){
   // Mantém a linha mesmo quando o acorde removido era o primeiro; os outros
   // acordes continuam nas mesmas posições absolutas da string original.
   CE.lines[i]=reconstruida;
+  if(CE.fixedStarts[i]){ const fs=CE.fixedStarts[i].slice(); fs.splice(k,1); CE.fixedStarts[i]=fs; }
   ceRender();
 }
 function ceRemoveLine(i){ ceSnap(); CE.lines.splice(i,1); ceRender(); }
@@ -14104,8 +14056,10 @@ function ceRenomear(chip){
     const atuais=cvTokens(CE.lines[i]||'');
     if(!atuais[k] || !txt || txt===chordColorInfo(atuais[k].txt).chord || !parseChord(txt)){ volta(); return; }
     ceSnap();
+    const startsAntes=CE.fixedStarts[i] ? CE.fixedStarts[i].slice() : cvStarts(atuais);
     const anterior=chordColorInfo(atuais[k].txt);
     atuais[k].txt=anterior.colorIdx ? `{{a${anterior.colorIdx}:${txt}}}` : txt;
+    CE.fixedStarts[i]=startsAntes; // mantém cada acorde seguinte na coluna anterior, mesmo se o nome crescer
     CE.lines[i]=atuais.map(t=>' '.repeat(t.gap)+t.txt).join('');
     // Se havia um desenho personalizado para o acorde anterior, oferece o mesmo
     // desenho ao novo acorde sem alterar as demais ocorrências do acorde antigo.
@@ -14126,9 +14080,9 @@ function ceRenomearDiagrama(nomeAntigo){
   ceBoxAbrir({ancora:{x:r.left,top:r.top,bottom:r.bottom},valor:nomeAntigo,onOk:(txt)=>{
     if(!txt || txt===nomeAntigo || !parseChord(txt)) return;
     ceSnap();
-    CE.lines=CE.lines.map(line=>{
+    CE.lines=CE.lines.map((line,li)=>{
       if(ceKind(line)!=='c') return line;
-      const toks=cvTokens(line); let mudou=false;
+      const toks=cvTokens(line); const startsAntes=CE.fixedStarts[li] ? CE.fixedStarts[li].slice() : cvStarts(toks); let mudou=false;
       toks.forEach(t=>{
         const info=chordColorInfo(t.txt), parts=chordTokenParts(t.txt);
         if(parts && parts.chord===nomeAntigo){
@@ -14136,6 +14090,7 @@ function ceRenomearDiagrama(nomeAntigo){
           t.txt=info.colorIdx?`{{a${info.colorIdx}:${novo}}}`:novo; mudou=true;
         }
       });
+      if(mudou) CE.fixedStarts[li]=startsAntes;
       return mudou?toks.map(t=>' '.repeat(t.gap)+t.txt).join(''):line;
     });
     if(state.draft){
@@ -14479,6 +14434,27 @@ function ceDiagramModalHtml(){
   return `<div class="modal-bg" onclick="if(event.target===this){CE.diagramModal=null;render();}"><div class="modal ce-diagram-modal"><h3>Desenhar ${escapeHtml(m.name)}</h3><p class="hint">Clique nas casas para posicionar os dedos. Clique nas marcações acima das cordas para alternar entre corda solta e abafada.</p><div class="dict-draw-row"><div class="dict-neck-picker"><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(-1)" ${state.dictDrawBase<=1?'disabled':''}>${ICON_CHEV_UP}</button><span class="dict-neck-label">Casa ${state.dictDrawBase}–${state.dictDrawBase+4}</span><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(1)" ${state.dictDrawBase>=DICT_NECK_FRETS-4?'disabled':''}>${ICON_CHEV_DOWN}</button></div><div class="dict-draw-big">${ceDrawSvg()}</div></div><div class="form-actions"><button type="button" class="btn-ghost" onclick="CE.diagramModal=null;render()">Cancelar</button><button type="button" class="btn-ghost" onclick="ceSalvarDesenho(true)">Salvar como novo modelo no Dicionário</button><button type="button" class="btn" onclick="ceSalvarDesenho(false)">Usar nesta música</button></div></div></div>`;
 }
 
+function ceAbrirDetalhes(){
+  // Sincroniza título/artista antes de redesenhar o editor com a janela aberta.
+  const t=document.getElementById('f_titulo'), a=document.getElementById('f_artista');
+  if(t) state.draft.titulo=t.value; if(a) state.draft.artista=a.value;
+  CE.detailsOpen=true; render();
+}
+function ceFecharDetalhes(){
+  const t=document.getElementById('f_titulo'), a=document.getElementById('f_artista');
+  if(t) state.draft.titulo=t.value; if(a) state.draft.artista=a.value;
+  const yt=document.getElementById('f_youtube'); if(yt) state.draft.youtubeUrl=yt.value;
+  const other=document.getElementById('ritmoOutroInput'), chk=document.getElementById('ritmoOutroChk');
+  if(other) state.draft.ritmoOutro=other.value; if(chk) state.draft.ritmoOutroChecked=chk.checked;
+  state.draft.ritmos=Array.from(document.querySelectorAll('.ritmo-chk:checked')).map(x=>x.value);
+  CE.detailsOpen=false; render();
+}
+function ceDetalhesModalHtml(){
+  if(!CE.detailsOpen || !state.draft) return '';
+  const d=state.draft;
+  return `<div class="modal-bg ce-detalhes-bg" onclick="if(event.target===this)ceFecharDetalhes()"><div class="modal ce-detalhes-modal"><h3 style="margin-top:0">Detalhes da música</h3>${draftRitmosHtml(d)}${draftYoutubeHtml(d)}<div class="field"><label>Importar de um PDF</label><div class="file-drop ${d.pdfData?'has-file':''}" onclick="document.getElementById('f_pdf').click()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handlePdfDrop(event,this)">${d.pdfLoading?ICON_HOURGLASS+' Carregando arquivo…':'Clique para escolher ou arraste um PDF — o texto dele vira a cifra'}</div><input type="file" id="f_pdf" accept="application/pdf" style="display:none" onchange="handlePdfFile(this)"></div><div class="form-actions"><button type="button" class="btn" onclick="ceFecharDetalhes()">Aplicar alterações</button></div></div></div>`;
+}
+
 function renderCifraEditor(app){
   ceInit();
   const d = state.draft;
@@ -14500,25 +14476,13 @@ function renderCifraEditor(app){
           <input id="f_titulo" class="ce-in ce-in-tit" placeholder="Nome da música" value="${escapeHtml(d.titulo||'')}" oninput="state.draft.titulo=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('f_artista').focus();}">
           <input id="f_artista" class="ce-in ce-in-art" placeholder="Artista ou banda" value="${escapeHtml(d.artista||'')}" oninput="state.draft.artista=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();}">
         </div>
-        <details class="ce-detalhes" ${d.detAberto?'open':''} ontoggle="if(state.draft) state.draft.detAberto=this.open">
-          <summary>Detalhes da música (ritmos, vídeo, importar PDF)</summary>
-          <div class="ce-det-corpo">
-            ${draftRitmosHtml(d)}
-            ${draftYoutubeHtml(d)}
-            <div class="field">
-              <label>Importar de um PDF</label>
-              <div class="file-drop ${d.pdfData?'has-file':''}" onclick="document.getElementById('f_pdf').click()" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handlePdfDrop(event, this)">
-                ${d.pdfLoading? ICON_HOURGLASS+' Carregando arquivo…' : 'Clique para escolher ou arraste um PDF — o texto dele vira a cifra'}
-              </div>
-              <input type="file" id="f_pdf" accept="application/pdf" style="display:none" onchange="handlePdfFile(this)">
-            </div>
-          </div>
-        </details>
+        <div class="ce-detalhes-atalho"><button type="button" class="btn-ghost btn-small" onclick="ceAbrirDetalhes()">Detalhes da música (ritmos, vídeo, importar PDF)</button></div>
         <div class="ce-dica no-print">Clique no texto para editar a letra. <b>Arraste os acordes</b> para os lados; com <b>Shift + arrastar</b>, mova também todos os acordes à direita. Duplo clique num acorde renomeia todas as ocorrências dele; numa área vazia da linha de acordes cria um novo. Botão direito num acorde: excluir. Os diagramas ficam abaixo da cifra; use os botões para escolher modelos ou desenhar posições personalizadas. Para criar acordes numa linha de letra, clique nela e use <b>Ctrl+Enter</b>.</div>
         <div class="cifra-body ce-body" id="ceBody" style="font-size:${fontSizePx}px" oninput="ceInput(event)" onkeydown="ceKeydown(event)" onpaste="cePaste(event)" onfocusout="ceFocusOut(event)" onpointerdown="cvDown(event)" ondblclick="ceDbl(event)" oncontextmenu="ceCtx(event)">${ceBodyHtml()}</div>
         ${ceDiagramSectionHtml()}
       </div>
     </div>
+    ${ceDetalhesModalHtml()}
 </form>`;
 }
 // ==== EDITOR DA CIFRA NA PRÓPRIA TELA (fim) ====
@@ -16255,10 +16219,13 @@ function updateProfessorAreaBanner(){
   banner.classList.toggle('show', active);
   document.body.classList.toggle('prof-area-mode', active);
   if(active){
-    // Mede a altura real do banner (em vez de cravar um número fixo no CSS) pra
-    // #app começar exatamente onde ele termina, sem sobra nem sobreposição.
+    // A barra de edição deve começar exatamente após a faixa laranja.
     const h = banner.offsetHeight;
-    if(h) document.body.style.setProperty('--prof-area-banner-h', h+'px');
+    document.body.style.setProperty('--prof-area-banner-h', (h || 0)+'px');
+  }else{
+    // Evita reaproveitar a altura antiga da faixa depois de sair da Área do Professor:
+    // esse valor obsoleto criava um espaço vazio acima dos botões Salvar/Desfazer.
+    document.body.style.setProperty('--prof-area-banner-h', '0px');
   }
 }
 async function exitProfessorMode(){
