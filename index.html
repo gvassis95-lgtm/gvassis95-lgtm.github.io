@@ -758,9 +758,9 @@
   .cv-body .cv-outro{color:var(--muted);}
   .cv-body .cv-vazia{height:.9em;overflow:hidden;}
   .ce-acordes{white-space:pre!important;min-height:1.5em;cursor:default;}
-  .ce-body .cv-chip{cursor:grab;border-radius:0;touch-action:none;outline:none;background:none;user-select:none;-webkit-user-select:none;}
-  .ce-body .cv-chip:hover,.ce-body .cv-chip:focus,.ce-body .cv-chip:focus-visible{background:none;box-shadow:none;}
-  .ce-body .cv-chip:active{cursor:grabbing;}
+  .ce-body .cv-chip{cursor:default!important;border-radius:0;touch-action:none;outline:none;background:none;user-select:none;-webkit-user-select:none;}
+  .ce-body .cv-chip:hover,.ce-body .cv-chip:focus,.ce-body .cv-chip:focus-visible{cursor:default!important;background:none;box-shadow:none;}
+  .ce-body .cv-chip:active{cursor:default!important;}
   .ce-cbox{position:fixed;z-index:500;}
   .ce-cbox-in{width:100%;box-sizing:border-box;padding:8px 11px;border-radius:10px;border:2px solid var(--accent);background:var(--bg-panel);color:var(--text);font:600 14px 'Montserrat',sans-serif;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.3);}
   .ce-cbox .dict-suggest{max-height:230px;}
@@ -13954,13 +13954,17 @@ function ceRemoveChip(i, k){
   ceSnap();
   // Guarda a coluna visual absoluta de cada acorde antes da exclusão.
   const starts=cvStarts(toks);
-  toks.splice(k,1);
-  // Recalcula os espaços relativos sem alterar a coluna dos acordes restantes.
-  for(let j=0;j<toks.length;j++){
-    const desejado=starts[j>=k?j+1:j];
-    const anterior=j>0 ? starts[j-1>=k?j:j-1]+cvTokenVisualLen(toks[j-1]) : 0;
-    toks[j].gap=Math.max(j===0?0:1, desejado-anterior);
-  }
+  // Guarda a coluna absoluta de cada token sobrevivente antes de remover o alvo.
+  const sobreviventes=toks.filter((_,idx)=>idx!==k).map((t,idx)=>({txt:t.txt,start:starts[idx>=k?idx+1:idx]}));
+  // Recria os gaps a partir das colunas absolutas. Gap zero é válido: não
+  // podemos impor um espaço mínimo, pois isso deslocaria os acordes seguintes.
+  let fimAnterior=0;
+  toks=sobreviventes.map((item,idx)=>{
+    const gap=Math.max(0,item.start-fimAnterior);
+    const t={txt:item.txt,gap};
+    fimAnterior=item.start+cvTokenVisualLen(t);
+    return t;
+  });
   ceSetTokens(i,toks);
   const resto=toks.length;
   ceRender(resto?{chip:{i,k:Math.min(k,resto-1)}}:null);
@@ -14218,9 +14222,10 @@ function cvMove(e){
   D.ult = delta;
   let g;
   if(e.shiftKey){
+    // Ao deslocar o acorde e todos os seguintes como um bloco, só o gap
+    // anterior ao primeiro acorde do bloco muda. Os gaps internos ficam idênticos.
     g=D.g0.slice();
-    const novo=Math.max(D.k===0?0:1, g[D.k]+delta), desloc=novo-g[D.k];
-    for(let j=D.k;j<g.length;j++) g[j]=Math.max(j===0?0:1,g[j]+desloc);
+    g[D.k]=Math.max(D.k===0?0:0, g[D.k]+delta);
   } else g=cvMover(D.g0, D.k, delta);
   D.linha.innerHTML = cvLinhaHtml(D.toks.map((t,j)=>({gap:g[j], txt:t.txt})));
   CE.lines[D.i] = D.toks.map((t,j)=> ' '.repeat(g[j]) + t.txt).join('');
