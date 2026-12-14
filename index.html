@@ -732,11 +732,11 @@
   label.tvid-chk{text-transform:none;letter-spacing:0;color:var(--text);font-size:13px;font-weight:600;cursor:pointer;}
   label.tvid-chk input{width:18px;height:18px;margin:0;accent-color:var(--accent);}
   .ce-modo .topbar{display:none;}
-  .ce-bar{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--border);padding:0 16px;}
-  .ce-bar-in{max-width:1260px;margin:0 auto;display:flex;align-items:center;gap:10px;}
+  .ce-bar{position:fixed;top:var(--prof-area-banner-h,0px);left:0;right:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--border);padding:0 16px;}
+  .ce-bar-in{max-width:1260px;min-height:48px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:5px 0;box-sizing:border-box;}
   .ce-bar-tit{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .ce-bar .btn{padding:8px 22px;}
-  .ce-page{padding-top:52px;}
+  .ce-page{padding-top:58px;}
   .ce-title{margin-bottom:14px;}
   .viewer-title input.ce-in{display:block;width:100%;box-sizing:border-box;background:transparent;border:none;border-bottom:1px dashed var(--border);border-radius:0;padding:3px 0;color:var(--text);font-family:'Montserrat',sans-serif;outline:none;transition:border-color .2s;}
   .viewer-title input.ce-in:hover,.viewer-title input.ce-in:focus{border-bottom-color:var(--accent);}
@@ -1212,8 +1212,8 @@
   #storageMeter .sm-bar i{display:block;height:100%;background:var(--accent);}
   #storageMeter.alto .sm-bar i{background:var(--danger);}
   #storageMeter.alto{color:var(--danger);opacity:.9;}
-  #debugPanel{position:fixed;left:12px;bottom:43px;width:290px;max-height:0;overflow:hidden;background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;font-size:11px;color:var(--muted);line-height:1.6;z-index:69;transition:max-height .2s,padding .2s;padding:0 12px;box-shadow:0 5px 18px rgba(0,0,0,.18);}
-  #debugPanel.open{max-height:240px;padding:10px 12px;overflow-y:auto;}
+  #debugPanel{position:fixed;left:12px;bottom:43px;width:290px;max-height:0;overflow:hidden;background:transparent;border:0!important;border-radius:10px;font-size:11px;color:var(--muted);line-height:1.6;z-index:69;transition:max-height .2s,padding .2s;padding:0 12px;box-shadow:none!important;pointer-events:none;}
+  #debugPanel.open{max-height:240px;padding:10px 12px;overflow-y:auto;background:var(--bg-panel);border:1px solid var(--border)!important;box-shadow:0 5px 18px rgba(0,0,0,.18)!important;pointer-events:auto;}
   #debugVersion{display:block;font-weight:700;margin-bottom:5px;color:var(--text);}
   .wa-fab{position:fixed;right:20px;bottom:20px;width:50px;height:50px;border-radius:50%;background:var(--pill-bg);color:var(--muted);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:60;text-decoration:none;transition:background .25s,color .25s,transform .25s;}
   .autoscroll-fab{position:fixed;right:84px;bottom:20px;left:auto;width:50px;height:50px;border-radius:50%;background:var(--accent);color:#fff;border:none;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:61;cursor:pointer;}
@@ -14011,29 +14011,23 @@ function ceSetTokens(i, toks){
 function ceRemoveChip(i, k){
   const linhaOriginal=CE.lines[i]||'';
   const toks=cvTokens(linhaOriginal); if(!toks[k]) return;
-  // Não recompacta a linha: substitui somente os caracteres do acorde removido
-  // por espaços. Assim, todos os itens seguintes conservam exatamente a mesma
-  // coluna/caractere de origem, sem depender de medições em pixels ou transforms.
-  const re=/(\s*)(\S+)/g; let m, indice=0, reconstruida='', cursor=0, removido=false;
-  while((m=re.exec(linhaOriginal))){
-    reconstruida+=linhaOriginal.slice(cursor,m.index);
-    if(indice===k){
-      reconstruida+=' '.repeat(m[2].length);
-      removido=true;
-    }else{
-      reconstruida+=m[0];
-    }
-    cursor=m.index+m[0].length;
-    indice++;
+  // Preserva a coluna textual exata: troca somente os caracteres do acorde
+  // por espaços, sem reconstruir gaps nem recalcular posições dos demais.
+  // Os offsets são calculados no texto-fonte (não na largura visual/renderizada).
+  let cursor=0, inicio=-1, fim=-1;
+  for(let n=0;n<toks.length;n++){
+    cursor += toks[n].gap;
+    if(n===k){ inicio=cursor; fim=cursor+toks[n].txt.length; break; }
+    cursor += toks[n].txt.length;
   }
-  if(!removido) return;
-  reconstruida+=linhaOriginal.slice(cursor);
+  if(inicio<0 || fim<inicio) return;
   ceSnap();
-  // Se a linha não contém mais nenhum token, remove-a por completo.
-  if(!cvTokens(reconstruida).length) CE.lines.splice(i,1);
-  else CE.lines[i]=reconstruida;
-  const restantes=cvTokens(CE.lines[i]||'');
-  ceRender(restantes.length?{chip:{i,k:Math.min(k,restantes.length-1)}}:null);
+  const substituicao=' '.repeat(fim-inicio);
+  const reconstruida=linhaOriginal.slice(0,inicio)+substituicao+linhaOriginal.slice(fim);
+  // Mantém a linha mesmo quando o acorde removido era o primeiro; os outros
+  // acordes continuam nas mesmas posições absolutas da string original.
+  CE.lines[i]=reconstruida;
+  ceRender();
 }
 function ceRemoveLine(i){ ceSnap(); CE.lines.splice(i,1); ceRender(); }
 function ceAddChordAbove(i){
