@@ -1202,17 +1202,18 @@
   .chord-popup-svg .chord-svg{width:210px;height:311px;}
   .mini-modal p{margin:0 0 16px;font-size:14px;line-height:1.5;}
   .mini-modal input{margin-bottom:6px;}
-  #debugToggle{position:fixed;left:10px;bottom:10px;font-size:11px;color:var(--muted);background:var(--bg-panel);border-radius:8px;padding:4px 9px;cursor:pointer;z-index:5;opacity:.6;transition:opacity .25s;}
-  #debugToggle:hover{opacity:1;}
-  #storageMeter{position:fixed;left:128px;bottom:10px;font-size:11px;color:var(--muted);background:var(--bg-panel);border-radius:8px;padding:4px 9px;cursor:pointer;z-index:5;opacity:.6;transition:opacity .25s;display:none;white-space:nowrap;}
+  #debugToggle{position:fixed;left:12px;bottom:12px;width:23px;height:23px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;font-family:Georgia,serif;color:var(--muted);background:transparent;border:1px solid var(--muted);border-radius:50%;padding:0;cursor:pointer;z-index:70;opacity:.42;transition:opacity .2s,background .2s;}
+  #debugToggle:hover{opacity:.85;background:var(--bg-panel);}
+  #storageMeter{position:static;font-size:11px;color:var(--muted);background:transparent;border-radius:6px;padding:5px 0;cursor:pointer;z-index:auto;opacity:.8;transition:opacity .25s;display:none;white-space:nowrap;}
   #storageMeter.show{display:block;}
   #storageMeter:hover{opacity:1;}
   #storageMeter .sm-bar{display:inline-block;vertical-align:middle;width:44px;height:3px;border-radius:2px;background:var(--border);margin-left:7px;overflow:hidden;}
   #storageMeter .sm-bar i{display:block;height:100%;background:var(--accent);}
   #storageMeter.alto .sm-bar i{background:var(--danger);}
   #storageMeter.alto{color:var(--danger);opacity:.9;}
-  #debugPanel{position:fixed;left:10px;bottom:38px;width:280px;max-height:0;overflow:hidden;background:var(--bg-panel);border-radius:10px;font-size:11px;color:var(--muted);line-height:1.6;z-index:5;transition:max-height .2s,padding .2s;padding:0 12px;}
-  #debugPanel.open{max-height:200px;padding:10px 12px;overflow-y:auto;}
+  #debugPanel{position:fixed;left:12px;bottom:43px;width:290px;max-height:0;overflow:hidden;background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;font-size:11px;color:var(--muted);line-height:1.6;z-index:69;transition:max-height .2s,padding .2s;padding:0 12px;box-shadow:0 5px 18px rgba(0,0,0,.18);}
+  #debugPanel.open{max-height:240px;padding:10px 12px;overflow-y:auto;}
+  #debugVersion{display:block;font-weight:700;margin-bottom:5px;color:var(--text);}
   .wa-fab{position:fixed;right:20px;bottom:20px;width:50px;height:50px;border-radius:50%;background:var(--pill-bg);color:var(--muted);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:60;text-decoration:none;transition:background .25s,color .25s,transform .25s;}
   .autoscroll-fab{position:fixed;right:84px;bottom:20px;left:auto;width:50px;height:50px;border-radius:50%;background:var(--accent);color:#fff;border:none;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:61;cursor:pointer;}
   .autoscroll-fab svg{width:20px;height:20px;}
@@ -1609,7 +1610,8 @@
     .modal{padding:20px;}
     .diagram-box{min-width:96px;}
 
-    #debugToggle,#debugPanel,#storageMeter{display:none;}
+    #debugToggle{display:flex;}
+    #debugPanel{left:10px;bottom:42px;width:min(290px,calc(100vw - 20px));}
     .wa-fab{width:44px;height:44px;right:14px;bottom:14px;}
     .wa-fab svg{width:21px;height:21px;}
 
@@ -1850,9 +1852,8 @@
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<div id="debugToggle" onclick="document.getElementById('debugPanel').classList.toggle('open')"><span id="debugIcon"></span> <span id="debugVersion"></span></div>
-<div id="storageMeter" title="" onclick="storageMedir(true)"></div>
-<div id="debugPanel"></div>
+<button type="button" id="debugToggle" aria-label="Informações do app" title="Informações" onclick="document.getElementById('debugPanel').classList.toggle('open')">i</button>
+<div id="debugPanel"><span id="debugVersion"></span><div id="debugLogContent"></div><div id="storageMeter" title="" onclick="storageMedir(true)"></div></div>
 <a id="whatsappBtn" class="wa-fab" href="https://wa.me/5532991610300" target="_blank" rel="noopener">
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.15-1.7-.85-2-.95-.27-.1-.46-.15-.66.15-.2.3-.76.95-.93 1.15-.17.2-.34.22-.63.07-.3-.15-1.24-.46-2.36-1.46-.87-.78-1.46-1.74-1.63-2.03-.17-.3-.02-.46.13-.6.13-.13.3-.35.44-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.66-1.6-.9-2.18-.24-.58-.48-.5-.66-.5-.17-.01-.37-.01-.56-.01a1.08 1.08 0 0 0-.78.37c-.27.3-1.03 1-1.03 2.45s1.06 2.85 1.2 3.05c.15.2 2.1 3.2 5.08 4.5.71.3 1.26.49 1.7.62.71.23 1.36.2 1.87.12.57-.09 1.75-.72 2-1.4.24-.7.24-1.3.17-1.4-.07-.12-.26-.19-.56-.34z"/><path d="M12 2a10 10 0 0 0-8.62 15.03L2 22l5.1-1.34A10 10 0 1 0 12 2zm0 18.1a8.06 8.06 0 0 1-4.13-1.13l-.3-.18-3.03.8.81-2.95-.2-.3A8.1 8.1 0 1 1 12 20.1z"/></svg>
   <span class="wa-tooltip">Alguma dúvida? Fale com o professor...</span>
@@ -3156,7 +3157,7 @@ let debugLog = [];
 function logDebug(msg){
   debugLog.unshift(new Date().toLocaleTimeString()+' — '+msg);
   debugLog = debugLog.slice(0,6);
-  const el = document.getElementById('debugPanel');
+  const el = document.getElementById('debugLogContent');
   if(el) el.innerHTML = debugLog.map(l=>escapeHtml(l)).join('<br>');
 }
 let toastTimer=null;
@@ -3335,7 +3336,62 @@ async function loadData(){
   if(state.config.accent){ applyAccentColor(); }
   try{ const waBtn = document.getElementById('whatsappBtn'); if(waBtn) waBtn.href = 'https://wa.me/'+getWhatsappNumber(); }catch(e){}
   state.loaded = true;
+  startRealtimeSync();
 }
+
+// Atualização automática entre professor e aluno: o Supabase Realtime avisa
+// quando uma cifra, solo ou material é criado/alterado/enviado. Assim o aluno
+// vê o conteúdo sem precisar recarregar a página manualmente.
+let _appRealtimeChannel = null;
+let _appRealtimeRefresh = null;
+let _appRealtimePoll = null;
+function startRealtimeSync(){
+  if(!sb || _appRealtimeChannel) return;
+  try{
+    _appRealtimeChannel = sb.channel('app-conteudo-em-tempo-real')
+      .on('postgres_changes',{event:'*',schema:'public',table:'cifras'},payload=>realtimeConteudoMudou('cifra',payload))
+      .on('postgres_changes',{event:'*',schema:'public',table:'solos'},payload=>realtimeConteudoMudou('solo',payload))
+      .on('postgres_changes',{event:'*',schema:'public',table:'materiais'},payload=>realtimeConteudoMudou('material',payload))
+      .on('postgres_changes',{event:'*',schema:'public',table:'notificacoes'},()=>realtimeConteudoMudou('notificacao',null))
+      .subscribe(status=>{ if(status==='CHANNEL_ERROR') console.warn('Realtime indisponível; a atualização automática poderá não funcionar neste momento.'); });
+  }catch(e){ console.warn('Não foi possível iniciar atualização em tempo real',e); _appRealtimeChannel=null; }
+  // Rede de segurança caso o projeto Supabase não esteja com alguma tabela
+  // habilitada na publicação Realtime. A consulta roda apenas com a página
+  // visível e em uma sessão de aluno/perfil de aluno; não exige F5.
+  if(!_appRealtimePoll) _appRealtimePoll=setInterval(async()=>{
+    if(document.visibilityState==='hidden' || (!state.session && !(state.professorMode && state.professorMode.email))) return;
+    try{
+      await Promise.all([loadCifraIndex(),loadSolosIndex(),loadMateriaisIndex(),loadNotifications()]);
+      if(!ceAtivo() && state.loaded) render();
+    }catch(e){ console.warn('Falha na atualização automática de conteúdo',e); }
+  },20000);
+}
+function realtimeConteudoMudou(tipo,payload){
+  clearTimeout(_appRealtimeRefresh);
+  _appRealtimeRefresh=setTimeout(async()=>{
+    try{
+      const row=(payload&&(payload.new&&Object.keys(payload.new).length?payload.new:payload.old))||{};
+      const id=row.id;
+      if(tipo==='cifra'){
+        if(id) delete state.detailCache[id];
+        await loadCifraIndex();
+        if(id && state.view==='cifraViewer' && state.cifraSelId===id) await openCifraViewer(id);
+      }else if(tipo==='solo'){
+        if(id) delete state.solosDetailCache[id];
+        await loadSolosIndex();
+        if(id && state.view==='solo-viewer' && state.soloViewId===id) await openSoloViewer(id);
+      }else if(tipo==='material'){
+        if(id) delete state.materiaisDetailCache[id];
+        await loadMateriaisIndex();
+        if(id && state.view==='material-viewer' && state.materialViewId===id) await openMaterialViewer(id);
+      }else if(tipo==='notificacao'){
+        await loadNotifications();
+      }
+      if(!ceAtivo() && state.loaded) render();
+    }catch(e){ console.error('Falha ao atualizar conteúdo recebido em tempo real',e); }
+  },180);
+}
+
 // Carrega perfil + tarefas + notificações-lidas de UM aluno específico — chamado
 // depois de login de aluno de verdade, e quando o professor "entra como aluno".
 async function loadAlunoContextData(email){
@@ -13846,9 +13902,11 @@ function cePaste(e){
 function ceKeydown(e){
   const t = e.target;
   // --- acordes
-  if(t.classList && t.classList.contains('cv-chip')){
-    const linha = t.closest('.ce-acordes'); if(!linha) return;
-    const i = Number(linha.dataset.i), k = Number(t.dataset.k);
+  const chipTarget = t.closest && t.closest('.cv-chip');
+  if(chipTarget){
+    const chip = chipTarget;
+    const linha = chip.closest('.ce-acordes'); if(!linha) return;
+    const i = Number(linha.dataset.i), k = Number(chip.dataset.k);
     if(e.key==='ArrowLeft' || e.key==='ArrowRight'){
       e.preventDefault();
       const toks = cvTokens(CE.lines[i]||''); if(!toks[k]) return;
@@ -13860,7 +13918,7 @@ function ceKeydown(e){
     } else if(e.key==='Delete' || e.key==='Backspace'){
       e.preventDefault(); ceRemoveChip(i, k);
     } else if(e.key==='Enter' || e.key==='F2'){
-      e.preventDefault(); ceRenomear(t);
+      e.preventDefault(); ceRenomear(chip);
     }
     return;
   }
@@ -13950,23 +14008,23 @@ function ceSetTokens(i, toks){
   CE.lines[i] = toks.map(t=> ' '.repeat(t.gap) + t.txt).join('');
 }
 function ceRemoveChip(i, k){
-  const toks=cvTokens(CE.lines[i]||''); if(!toks[k]) return;
+  const orig=cvTokens(CE.lines[i]||''); if(!orig[k]) return;
+  // Sincroniza o conteúdo da linha antes de alterar e memoriza a coluna visual
+  // de cada acorde sobrevivente usando o índice ORIGINAL (não o índice filtrado).
+  const starts=cvStarts(orig);
+  const sobreviventes=orig.map((t,idx)=>({txt:t.txt,start:starts[idx],originalIndex:idx})).filter(x=>x.originalIndex!==k);
   ceSnap();
-  // Guarda a coluna visual absoluta de cada acorde antes da exclusão.
-  const starts=cvStarts(toks);
-  // Guarda a coluna absoluta de cada token sobrevivente antes de remover o alvo.
-  const sobreviventes=toks.filter((_,idx)=>idx!==k).map((t,idx)=>({txt:t.txt,start:starts[idx>=k?idx+1:idx]}));
-  // Recria os gaps a partir das colunas absolutas. Gap zero é válido: não
-  // podemos impor um espaço mínimo, pois isso deslocaria os acordes seguintes.
   let fimAnterior=0;
-  toks=sobreviventes.map((item,idx)=>{
+  const novos=sobreviventes.map(item=>{
     const gap=Math.max(0,item.start-fimAnterior);
-    const t={txt:item.txt,gap};
-    fimAnterior=item.start+cvTokenVisualLen(t);
-    return t;
+    const token={txt:item.txt,gap};
+    fimAnterior=item.start+cvTokenVisualLen(item.txt);
+    return token;
   });
-  ceSetTokens(i,toks);
-  const resto=toks.length;
+  // A remoção não redistribui espaços: todos os acordes restantes preservam
+  // exatamente a coluna horizontal que ocupavam antes da exclusão.
+  ceSetTokens(i,novos);
+  const resto=novos.length;
   ceRender(resto?{chip:{i,k:Math.min(k,resto-1)}}:null);
 }
 function ceRemoveLine(i){ ceSnap(); CE.lines.splice(i,1); ceRender(); }
@@ -16631,8 +16689,11 @@ function renderApp(){
       (!f.artista||c.artista===f.artista) &&
       (!f.ritmos || !f.ritmos.length || (c.ritmos&&c.ritmos.some(r=>f.ritmos.includes(r)))) &&
       (!f.busca || (c.titulo+c.artista).toLowerCase().includes(f.busca.toLowerCase())));
-    const filtradasNivel = cifNivel(filtradas, f);
-    const pastasAqui = cifPastasNaRaiz(meusVisiveis, f);
+    const ehAreaProfessorRaiz = !!(state.professorMode && !state.professorMode.email);
+    const filtradasNivel = ehAreaProfessorRaiz ? cifNivel(filtradas, f) : filtradas;
+    // Pastas pertencem à organização do professor. Ao aluno é enviada apenas
+    // a cifra; ele pode criar sua própria pasta depois, se quiser.
+    const pastasAqui = ehAreaProfessorRaiz ? cifPastasNaRaiz(meusVisiveis, f) : [];
     const groups = buildDisplayGroups(filtradasNivel, state.sortMode, state.sortDir);
     app.innerHTML = `
       <div class="topbar">
@@ -16671,7 +16732,7 @@ function renderApp(){
         </div>
         <span class="total-count no-print" style="margin-left:auto;">Total de músicas no repertório: ${state.professorMode && !state.professorMode.email?state.cifraIndex.length:meusVisiveis.length}</span>
       </div>
-      ${cifBreadcrumbHtml()}
+      ${(state.professorMode && !state.professorMode.email)?cifBreadcrumbHtml():''}
       ${pastasAqui.length?`<div class="cifra-list" style="margin-bottom:10px;">${pastasAqui.map(p=>cifPastaRowHtml(p, cifContagemRec(p.id, meusVisiveis), cifPodeGerenciar(), cifFilhas(p.id).filter(f=>cifPodeGerenciar()||cifContagemRec(f.id, meusVisiveis)>0).length)).join('')}</div>`:''}
       ${(filtradasNivel.length===0 && !pastasAqui.length)?`<div class="empty"><span class="big">${ICON_NOTE}</span>${meusVisiveis.length===0?(state.professorMode?'Nenhuma cifra cadastrada ainda. Clique em "Nova cifra" para começar.':'Seu professor ainda não enviou nenhuma música para você.'):'Nenhuma música encontrada com esse filtro.'}</div>`:
       groups.map(group=>`
@@ -17655,7 +17716,7 @@ function draftModalHtml(){
   </div>`;
 }
 
-document.getElementById('debugIcon').innerHTML = ICON_BUG_SMALL;
+
 document.getElementById('debugVersion').textContent = APP_VERSION;
 logDebug('App iniciado ('+APP_VERSION+') — storage: '+(HAS_CLAUDE_STORAGE?'Claude':HAS_IDB?'IndexedDB':'localStorage'));
 // [Rodada 78] Barra de espaço dá play/pause na Bateria Virtual. Só quando a
