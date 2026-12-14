@@ -732,7 +732,7 @@
   label.tvid-chk{text-transform:none;letter-spacing:0;color:var(--text);font-size:13px;font-weight:600;cursor:pointer;}
   label.tvid-chk input{width:18px;height:18px;margin:0;accent-color:var(--accent);}
   .ce-modo .topbar{display:none;}
-  .ce-bar{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 16px;}
+  .ce-bar{position:fixed;top:var(--prof-area-banner-h, 0px);left:0;right:0;z-index:301;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 16px;}
   .ce-bar-in{max-width:1260px;margin:0 auto;display:flex;align-items:center;gap:10px;}
   .ce-bar-tit{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .ce-bar .btn{padding:8px 22px;}
@@ -1202,7 +1202,7 @@
   .chord-popup-svg .chord-svg{width:210px;height:311px;}
   .mini-modal p{margin:0 0 16px;font-size:14px;line-height:1.5;}
   .mini-modal input{margin-bottom:6px;}
-  #debugToggle{position:fixed;left:12px;bottom:12px;width:23px;height:23px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;font-family:Georgia,serif;color:var(--muted);background:transparent;border:1px solid var(--muted);border-radius:50%;padding:0;cursor:pointer;z-index:70;opacity:.42;transition:opacity .2s,background .2s;}
+  #debugToggle{position:fixed;left:12px;bottom:12px;width:15px;height:15px;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;font-weight:600;font-family:Georgia,serif;color:var(--muted);background:transparent;border:0;border-radius:0;padding:0;cursor:pointer;z-index:70;opacity:.42;transition:opacity .2s;}
   #debugToggle:hover{opacity:.85;background:var(--bg-panel);}
   #storageMeter{position:static;font-size:11px;color:var(--muted);background:transparent;border-radius:6px;padding:5px 0;cursor:pointer;z-index:auto;opacity:.8;transition:opacity .25s;display:none;white-space:nowrap;}
   #storageMeter.show{display:block;}
@@ -14008,24 +14008,34 @@ function ceSetTokens(i, toks){
   CE.lines[i] = toks.map(t=> ' '.repeat(t.gap) + t.txt).join('');
 }
 function ceRemoveChip(i, k){
+  const linhaAntes=document.querySelector(`#ceBody .ce-acordes[data-i="${i}"]`);
   const orig=cvTokens(CE.lines[i]||''); if(!orig[k]) return;
-  // Sincroniza o conteúdo da linha antes de alterar e memoriza a coluna visual
-  // de cada acorde sobrevivente usando o índice ORIGINAL (não o índice filtrado).
-  const starts=cvStarts(orig);
-  const sobreviventes=orig.map((t,idx)=>({txt:t.txt,start:starts[idx],originalIndex:idx})).filter(x=>x.originalIndex!==k);
+  // Guarda a posição real em pixels de cada acorde sobrevivente antes da exclusão.
+  // A contagem de caracteres não é suficiente aqui: a fonte é proporcional e
+  // acordes de comprimentos diferentes não ocupam a mesma largura visual.
+  const posicoes=new Map();
+  if(linhaAntes){
+    linhaAntes.querySelectorAll('.cv-chip').forEach((el,idx)=>{
+      if(idx!==k) posicoes.set(idx,el.getBoundingClientRect().left);
+    });
+  }
   ceSnap();
-  let fimAnterior=0;
-  const novos=sobreviventes.map(item=>{
-    const gap=Math.max(0,item.start-fimAnterior);
-    const token={txt:item.txt,gap};
-    fimAnterior=item.start+cvTokenVisualLen(item.txt);
-    return token;
-  });
-  // A remoção não redistribui espaços: todos os acordes restantes preservam
-  // exatamente a coluna horizontal que ocupavam antes da exclusão.
+  const novos=orig.filter((_,idx)=>idx!==k);
   ceSetTokens(i,novos);
-  const resto=novos.length;
-  ceRender(resto?{chip:{i,k:Math.min(k,resto-1)}}:null);
+  ceRender(novos.length?{chip:{i,k:Math.min(k,novos.length-1)}}:null);
+  // Corrige somente a posição visual dos acordes restantes, em pixels exatos,
+  // sem alterar o texto nem redistribuir os espaços gravados na cifra.
+  const linhaDepois=document.querySelector(`#ceBody .ce-acordes[data-i="${i}"]`);
+  if(linhaDepois){
+    linhaDepois.querySelectorAll('.cv-chip').forEach((el,novoIdx)=>{
+      const indiceOriginal=novoIdx<k?novoIdx:novoIdx+1;
+      const leftOriginal=posicoes.get(indiceOriginal);
+      if(leftOriginal==null) return;
+      const leftAtual=el.getBoundingClientRect().left;
+      const delta=leftOriginal-leftAtual;
+      if(Math.abs(delta)>0.001) el.style.transform=`translateX(${delta}px)`;
+    });
+  }
 }
 function ceRemoveLine(i){ ceSnap(); CE.lines.splice(i,1); ceRender(); }
 function ceAddChordAbove(i){
