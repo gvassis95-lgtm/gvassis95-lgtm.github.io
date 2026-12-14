@@ -732,11 +732,11 @@
   label.tvid-chk{text-transform:none;letter-spacing:0;color:var(--text);font-size:13px;font-weight:600;cursor:pointer;}
   label.tvid-chk input{width:18px;height:18px;margin:0;accent-color:var(--accent);}
   .ce-modo .topbar{display:none;}
-  .ce-bar{position:fixed;top:var(--prof-area-banner-h, 0px);left:0;right:0;z-index:301;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 16px;}
+  .ce-bar{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--border);padding:0 16px;}
   .ce-bar-in{max-width:1260px;margin:0 auto;display:flex;align-items:center;gap:10px;}
   .ce-bar-tit{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .ce-bar .btn{padding:8px 22px;}
-  .ce-page{padding-top:62px;}
+  .ce-page{padding-top:52px;}
   .ce-title{margin-bottom:14px;}
   .viewer-title input.ce-in{display:block;width:100%;box-sizing:border-box;background:transparent;border:none;border-bottom:1px dashed var(--border);border-radius:0;padding:3px 0;color:var(--text);font-family:'Montserrat',sans-serif;outline:none;transition:border-color .2s;}
   .viewer-title input.ce-in:hover,.viewer-title input.ce-in:focus{border-bottom-color:var(--accent);}
@@ -1202,8 +1202,9 @@
   .chord-popup-svg .chord-svg{width:210px;height:311px;}
   .mini-modal p{margin:0 0 16px;font-size:14px;line-height:1.5;}
   .mini-modal input{margin-bottom:6px;}
-  #debugToggle{position:fixed;left:12px;bottom:12px;width:15px;height:15px;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;font-weight:600;font-family:Georgia,serif;color:var(--muted);background:transparent;border:0;border-radius:0;padding:0;cursor:pointer;z-index:70;opacity:.42;transition:opacity .2s;}
-  #debugToggle:hover{opacity:.85;background:var(--bg-panel);}
+  #debugToggle{position:fixed;left:12px;bottom:12px;width:12px;height:12px;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1;font-weight:600;font-family:Georgia,serif;color:var(--muted);background:none!important;background-image:none!important;border:0!important;border-top:0!important;border-bottom:0!important;border-radius:0;padding:0;margin:0;box-shadow:none!important;text-decoration:none;appearance:none;-webkit-appearance:none;cursor:pointer;z-index:70;opacity:.42;transition:opacity .2s;}
+  #debugToggle::before,#debugToggle::after{content:none!important;display:none!important;border:0!important;box-shadow:none!important;}
+  #debugToggle:hover{opacity:.85;}
   #storageMeter{position:static;font-size:11px;color:var(--muted);background:transparent;border-radius:6px;padding:5px 0;cursor:pointer;z-index:auto;opacity:.8;transition:opacity .25s;display:none;white-space:nowrap;}
   #storageMeter.show{display:block;}
   #storageMeter:hover{opacity:1;}
@@ -1362,7 +1363,7 @@
      letras que descem abaixo da linha, então com padding igual ele ficava ~1px
      acima do centro. Medido por pixels: corpo das letras centralizado (±0,5px),
      e com o acento do "Á" incluído também fica praticamente no meio. */
-  .prof-area-banner{display:none;position:fixed;top:0;left:0;right:0;z-index:300;background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, #000) 0%, var(--accent) 50%, color-mix(in srgb, var(--accent) 70%, #fff) 100%);color:#fff;padding:10px 16px 8px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.2);line-height:1.3;align-items:center;justify-content:center;}
+  .prof-area-banner{display:none;position:fixed;top:0;left:0;right:0;z-index:20;background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, #000) 0%, var(--accent) 50%, color-mix(in srgb, var(--accent) 70%, #fff) 100%);color:#fff;padding:10px 16px 8px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.2);line-height:1.3;align-items:center;justify-content:center;}
   .prof-area-banner.show{display:flex;}
   /* A altura do banner é medida em JS (updateProfessorAreaBanner) e gravada em
      --prof-area-banner-h, pra #app começar exatamente onde o banner termina —
@@ -14008,34 +14009,31 @@ function ceSetTokens(i, toks){
   CE.lines[i] = toks.map(t=> ' '.repeat(t.gap) + t.txt).join('');
 }
 function ceRemoveChip(i, k){
-  const linhaAntes=document.querySelector(`#ceBody .ce-acordes[data-i="${i}"]`);
-  const orig=cvTokens(CE.lines[i]||''); if(!orig[k]) return;
-  // Guarda a posição real em pixels de cada acorde sobrevivente antes da exclusão.
-  // A contagem de caracteres não é suficiente aqui: a fonte é proporcional e
-  // acordes de comprimentos diferentes não ocupam a mesma largura visual.
-  const posicoes=new Map();
-  if(linhaAntes){
-    linhaAntes.querySelectorAll('.cv-chip').forEach((el,idx)=>{
-      if(idx!==k) posicoes.set(idx,el.getBoundingClientRect().left);
-    });
+  const linhaOriginal=CE.lines[i]||'';
+  const toks=cvTokens(linhaOriginal); if(!toks[k]) return;
+  // Não recompacta a linha: substitui somente os caracteres do acorde removido
+  // por espaços. Assim, todos os itens seguintes conservam exatamente a mesma
+  // coluna/caractere de origem, sem depender de medições em pixels ou transforms.
+  const re=/(\s*)(\S+)/g; let m, indice=0, reconstruida='', cursor=0, removido=false;
+  while((m=re.exec(linhaOriginal))){
+    reconstruida+=linhaOriginal.slice(cursor,m.index);
+    if(indice===k){
+      reconstruida+=' '.repeat(m[2].length);
+      removido=true;
+    }else{
+      reconstruida+=m[0];
+    }
+    cursor=m.index+m[0].length;
+    indice++;
   }
+  if(!removido) return;
+  reconstruida+=linhaOriginal.slice(cursor);
   ceSnap();
-  const novos=orig.filter((_,idx)=>idx!==k);
-  ceSetTokens(i,novos);
-  ceRender(novos.length?{chip:{i,k:Math.min(k,novos.length-1)}}:null);
-  // Corrige somente a posição visual dos acordes restantes, em pixels exatos,
-  // sem alterar o texto nem redistribuir os espaços gravados na cifra.
-  const linhaDepois=document.querySelector(`#ceBody .ce-acordes[data-i="${i}"]`);
-  if(linhaDepois){
-    linhaDepois.querySelectorAll('.cv-chip').forEach((el,novoIdx)=>{
-      const indiceOriginal=novoIdx<k?novoIdx:novoIdx+1;
-      const leftOriginal=posicoes.get(indiceOriginal);
-      if(leftOriginal==null) return;
-      const leftAtual=el.getBoundingClientRect().left;
-      const delta=leftOriginal-leftAtual;
-      if(Math.abs(delta)>0.001) el.style.transform=`translateX(${delta}px)`;
-    });
-  }
+  // Se a linha não contém mais nenhum token, remove-a por completo.
+  if(!cvTokens(reconstruida).length) CE.lines.splice(i,1);
+  else CE.lines[i]=reconstruida;
+  const restantes=cvTokens(CE.lines[i]||'');
+  ceRender(restantes.length?{chip:{i,k:Math.min(k,restantes.length-1)}}:null);
 }
 function ceRemoveLine(i){ ceSnap(); CE.lines.splice(i,1); ceRender(); }
 function ceAddChordAbove(i){
