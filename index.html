@@ -688,6 +688,7 @@
   .chord{color:var(--accent);font-weight:700;cursor:pointer;border-radius:4px;padding:0 1px;transition:background .25s;}
   .chord:hover{background:rgba(191,98,44,.18);}
   .section-line{color:var(--accent);font-weight:700;font-style:italic;}
+  .cifra-line .obs,.cv-body .obs{color:var(--muted);}
   .cifra-nav{display:flex;justify-content:space-between;margin-top:20px;margin-left:228px;padding-top:16px;border-top:1px solid var(--border);}
   .cifra-nav a{color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;transition:color .25s;}
   .cifra-nav a:hover{color:var(--accent);}
@@ -701,6 +702,8 @@
   .pdf-opts-modal{max-width:920px;width:100%;max-height:94vh;overflow:auto;}
   .pdf-opts-grid{display:flex;gap:28px;align-items:flex-start;}
   .pdf-opts-col{flex:1 1 0;min-width:0;}
+  .pdf-opts-acoes{display:flex;gap:10px;margin-top:22px;}
+  .pdf-opts-acoes button{flex:1 1 0;min-width:0;padding-left:10px;padding-right:10px;white-space:nowrap;}
   .pdf-prev-col{flex:0 0 auto;width:min(33vw,440px,calc((100vh - 190px)/1.4142));min-width:210px;}
   .pdf-prev-page{width:100%;aspect-ratio:210/297;background:#fff;border-radius:6px;box-shadow:0 6px 22px rgba(0,0,0,.45);overflow:hidden;display:flex;align-items:center;justify-content:center;}
   .pdf-prev-msg{color:#777;font-size:12px;text-align:center;padding:12px;}
@@ -791,11 +794,15 @@
   .ce-body{position:relative;padding:6px 4px 40px 4px;min-height:200px;}
   .ce-row{position:relative;display:flex;align-items:flex-start;}
   .ce-row>.cifra-line{flex:1 1 auto;min-width:0;}
-  .ce-tools{flex:0 0 auto;width:82px;display:flex;align-items:center;justify-content:flex-start;gap:3px;padding:2px 8px 0 0;box-sizing:border-box;opacity:.28;transition:opacity .15s;user-select:none;-webkit-user-select:none;height:1.5em;}
+  .ce-tools{flex:0 0 auto;width:82px;display:flex;align-items:center;justify-content:flex-start;gap:3px;padding:2px 8px 0 0;box-sizing:border-box;opacity:0;transition:opacity .15s;user-select:none;-webkit-user-select:none;height:1.5em;}
   .ce-row:hover>.ce-tools,.ce-row:focus-within>.ce-tools,.ce-tools.aberto{opacity:1;}
+  @media (hover:none){ .ce-tools{opacity:.35;} }
   .ce-tool{width:17px;height:17px;padding:0;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;}
-  .ce-tool svg{width:12px;height:12px;display:block;pointer-events:none;}
+  .ce-tool svg{width:13px;height:11px;display:block;pointer-events:none;}
   .ce-tool:hover{color:var(--accent);border-color:var(--accent);}
+  /* prévia de onde a linha nova vai entrar */
+  .ce-row:has(.ce-tool-up:hover){box-shadow:inset 0 2px 0 0 var(--accent);}
+  .ce-row:has(.ce-tool-down:hover){box-shadow:inset 0 -2px 0 0 var(--accent);}
   .ce-tool.ce-tool-x:hover{color:#e05a4a;border-color:#e05a4a;}
   @media (max-width:600px){ .ce-tools{width:68px;gap:2px;padding-right:5px;} .ce-tool{width:15px;height:15px;} .ce-tool svg{width:10px;height:10px;} }
   .ce-t{outline:none;min-height:1.5em;caret-color:var(--accent);border-radius:4px;}
@@ -2289,8 +2296,12 @@ function chordTokenParts(raw){
   if(token.includes('[') || token.includes(']')) return null;
   // Parênteses externos são apenas pontuação; o conteúdo interno é validado como acorde.
   const m=/^([({|]*)(.*?)([)}|:]*[,.;:!?*]*)$/.exec(token);
-  if(!m || !m[2] || !parseChord(m[2])) return null;
-  return {prefix:m[1], chord:m[2], suffix:m[3], colorIdx:info.colorIdx};
+  if(!m || !m[2]) return null;
+  let chord = m[2], suffix = m[3];
+  // "D(#5)": o ")" que fecha a alteração pertence ao acorde, não é pontuação solta
+  if(chord.indexOf('(')>0 && chord.indexOf(')')<0 && suffix.charAt(0)===')'){ chord += ')'; suffix = suffix.slice(1); }
+  if(!parseChord(chord)) return null;
+  return {prefix:m[1], chord, suffix, colorIdx:info.colorIdx};
 }
 function chordModelLibrary(){
   state.config=state.config||{};
@@ -2305,28 +2316,83 @@ function chordSavedModels(name){
 // Fica em state.config.chordPreferido[nome] (guardado na config da escola). {padrao:true} = forçar o modelo padrão.
 function chordPrefs(){ state.config=state.config||{}; state.config.chordPreferido=state.config.chordPreferido||{}; return state.config.chordPreferido; }
 function souProfessor(){ return !!state.professorMode; }
-function chordEffectiveOverride(name, local){
-  const pref=chordPrefs()[name];
-  if(pref){ if(pref.padrao) return null; const g=saneiaCustom(pref); if(g) return g; }
-  const own=saneiaCustom(local&&local[name]);
-  if(own) return own;
-  const saved=chordSavedModels(name);
-  return saneiaCustom(saved.length?saved[saved.length-1]:null);
+// [Rodada 160] A ESCOLHA do modelo de cada acorde é de cada cifra (state.detailCache[id].chordOverrides[nome]; {padrao:true} = modelo padrão).
+// O BANCO de modelos (Dicionário) é de todos: state.config.chordDiagramModels[nome] = desenhos salvos,
+// state.config.chordExcluidos[nome] = casas dos modelos excluídos (somem do banco e de todas as cifras).
+function chordKey(m){ return JSON.stringify((m&&m.frets)||[]); }
+function chordExcluidosSet(name){ const e=(state.config&&state.config.chordExcluidos&&state.config.chordExcluidos[name])||[]; return new Set(e); }
+function chordEhExcluido(name, m){ return !!(m && m.frets && chordExcluidosSet(name).has(chordKey(m))); }
+function chordBancoModelos(name, todas){
+  // Lista única do banco: os modelos do app (menos os excluídos), com os desenhos salvos no lugar dos de mesmas casas, e os salvos extras.
+  const p=parseChord(name); if(!p) return [];
+  const root=SHARP_NAMES[noteIndex(p.root,p.acc)];
+  const exc=chordExcluidosSet(name), salvos=chordSavedModels(name).filter(o=>o&&o.frets&&!exc.has(chordKey(o)));
+  const porChave={}; salvos.forEach(o=>{ porChave[chordKey(o)]=o; });
+  const usados=new Set();
+  const lista=getVariations(root,p.quality,chordBassPc(p),!!todas).filter(o=>!exc.has(chordKey(o))).map(o=>{
+    const k=chordKey(o); if(porChave[k]){ usados.add(k); return {...porChave[k], label:o.label||porChave[k].label||'Desenho personalizado', _banco:true}; }
+    return o;
+  });
+  salvos.forEach(o=>{ if(!usados.has(chordKey(o))) lista.push({...o, label:o.label||'Desenho personalizado', _banco:true}); });
+  return lista;
 }
-// Aplica uma escolha (diagrama, ou null = voltar ao padrão) a TODO o banco e grava na config da escola. Só o professor.
-async function setChordGlobal(name, diag){
-  if(!souProfessor()) { showToast('Só o professor pode alterar os acordes.', true); return false; }
-  const prefs=chordPrefs();
-  prefs[name] = diag ? JSON.parse(JSON.stringify(diag)) : {padrao:true};
-  // tira a escolha antiga, só desta música, que ficaria escondida atrás da global
+function chordEffectiveOverride(name, local){
+  const ok=m=>{ const g=(m && m.frets) ? saneiaCustom(m) : null; return (g && !chordEhExcluido(name,g)) ? g : null; };
+  const own=local && local[name];
+  if(own && own.padrao) return chordPadraoDe(name);
+  const o=ok(own); if(o) return o;
+  const pref=chordPrefs()[name];                                   // escolha global antiga (rodada 153): só vale se a cifra não escolheu
+  if(pref){ if(pref.padrao) return chordPadraoDe(name); const g=ok(pref); if(g) return g; }
+  return chordPadraoDe(name);          // quem não escolheu nada usa o modelo padrão (o banco só oferece modelos; não os impõe)
+}
+// null = o modelo padrão do app; se ele foi excluído do banco, vale o primeiro modelo que sobrou
+function chordPadraoDe(name){
+  const p=parseChord(name); if(!p) return null;
+  const root=SHARP_NAMES[noteIndex(p.root,p.acc)];
+  const def=getDiagram(root,p.quality,chordBassPc(p));
+  if(!chordEhExcluido(name,def)) return null;
+  const resto=chordBancoModelos(name,false);
+  return resto.length?resto[0]:null;
+}
+// Define a escolha DESTA cifra (a do editor aberto ou a do leitor). diag=null: volta ao modelo padrão. Só o professor.
+async function setChordLocal(name, diag){
+  if(!souProfessor()){ showToast('Só o professor pode alterar os acordes.', true); return false; }
   const c = state.draft || state.detailCache[state.cifraSelId];
-  let tinhaLocal=false;
-  if(c && c.chordOverrides && c.chordOverrides[name]){ delete c.chordOverrides[name]; tinhaLocal=true; }
-  return {tinhaLocal};
+  if(!c) return false;
+  c.chordOverrides = c.chordOverrides || {};
+  c.chordOverrides[name] = diag ? JSON.parse(JSON.stringify(diag)) : {padrao:true};
+  return {c, rascunho: !!state.draft};
+}
+async function chordSalvaCifra(r){ if(r && r.c && !r.rascunho) return await saveDetail(r.c.id, r.c); return true; }
+// Edição/exclusão de modelo valem para o banco INTEIRO: atualiza a escolha guardada em cada cifra que usava o modelo antigo.
+async function chordVarreCifras(name, chaveAntiga, novo){
+  let n=0;
+  const troca=(ov)=>{ if(ov && ov[name] && ov[name].frets && chordKey(ov[name])===chaveAntiga){ ov[name]=JSON.parse(JSON.stringify(novo)); return true; } return false; };
+  Object.keys(state.detailCache||{}).forEach(id=>{ const d=state.detailCache[id]; if(d && troca(d.chordOverrides)) n++; });
+  if(state.draft && troca(state.draft.chordOverrides)) n++;
+  if(!sb) return n;
+  try{
+    const { data, error } = await sb.from('cifras').select('id, ov:dados->chordOverrides');
+    if(error) throw error;
+    for(const row of (data||[])){
+      const ov=row.ov; if(!ov || !ov[name] || !ov[name].frets || chordKey(ov[name])!==chaveAntiga) continue;
+      if(state.detailCache[row.id]) continue;                       // já tratada acima (e será salva abaixo)
+      const g = await sb.from('cifras').select('dados').eq('id', row.id).single(); if(g.error) continue;
+      const dados=g.data.dados||{}; dados.chordOverrides=dados.chordOverrides||{};
+      if(!troca(dados.chordOverrides)) continue;
+      const up = await sb.from('cifras').update({dados}).eq('id', row.id); if(!up.error) n++;
+    }
+  }catch(e){ console.error('Varredura dos modelos de acorde falhou', e); }
+  for(const id of Object.keys(state.detailCache||{})){ const d=state.detailCache[id]; if(d && d.chordOverrides && d.chordOverrides[name] && chordKey(d.chordOverrides[name])===chordKey(novo) && !(state.draft&&state.draft.id===id)){ try{ await saveDetail(id,d); }catch(e){} } }
+  return n;
 }
 function parseChord(raw){
   if(!raw) return null;
-  const tok = chordColorInfo(raw).chord.trim().replace(/♯/g,'#').replace(/♭/g,'b').replace(/^[([{|]+/,'').replace(/[)\]}\],.;:!?|*]+$/,'');
+  let tok = chordColorInfo(raw).chord.trim().replace(/♯/g,'#').replace(/♭/g,'b').replace(/^[([{|]+/,'');
+  { const sem = tok.replace(/[)\]}\],.;:!?|*]+$/,'');
+    // "D(#5)", "C7(b9)": o parêntese que FECHA uma alteração do próprio acorde faz parte dele
+    if(/\(/.test(sem) && !/\)/.test(sem) && tok.charAt(sem.length)===')') tok = sem + ')';
+    else tok = sem; }
   const m = /^([A-G])(#|b)?(.*)$/.exec(tok); if(!m) return null;
   let suf = m[3], bassRoot = null, bassAcc = '';
   const bm = /\/([A-G])(#|b)?$/.exec(suf);
@@ -2339,13 +2405,16 @@ function chordBassPc(p){ return p && p.bassRoot ? noteIndex(p.bassRoot, p.bassAc
 // "| |: :|", traços/setas, marcas de repetição "(2x)", "x2", "bis" e "N.C." (sem acorde). Não contam contra a linha.
 const CHORD_NEUTRO = /^(?:[|:.\-–—~*>\/\\<_=+,;!?]+|\(?\d+x\)?|\(?x\d+\)?|\(?bis\)?|\(?repete\)?|\(?repetir\)?|n\.?c\.?)$/i;
 function _linhaTemAcordes(texto){
-  const tokens = String(texto||'').trim().split(/\s+/).filter(Boolean);
+  const tokens = String(texto||'').replace(/\[[^\]\n]*\]/g,' ').trim().split(/\s+/).filter(Boolean);   // [observação] não conta, nem com espaços dentro
   const musicais = tokens.filter(t=> !/^\[[^\]]*\]$/.test(t) && !CHORD_NEUTRO.test(t));
   if(!musicais.length) return false;
   const qtd = musicais.filter(t=>!!chordTokenParts(t)).length;
   return qtd>0 && (qtd===musicais.length || qtd/musicais.length>=0.6);
 }
+// Marcador invisível (WORD JOINER) no começo da linha = "esta linha é TEXTO", mesmo que as palavras pareçam acordes.
+const MARCA_TEXTO = '\u2060';
 function isChordLine(line){
+  if(String(line||'').charAt(0)===MARCA_TEXTO) return false;
   const s = String(line||'').trim();
   if(!s) return false;
   if(_linhaTemAcordes(s)) return true;
@@ -2649,18 +2718,19 @@ function renderCifraBodyText(corpo, semis, preferFlat){
     pendingGap = false;
     if(isSectionLine(line)){ parts.push(`<div class="cifra-line${gapClass}"><span class="section-line">${escapeHtml(line)}</span></div>`); return; }
     if(isChordLine(line)){
-      const rendered = line.replace(/\S+/g, tok=>{
+      const obs = t=>`<span class="obs">${escapeHtml(t)}</span>`;
+      const rendered = line.split(/(\[[^\]\n]*\])/).map((seg,si)=> si%2 ? obs(seg) : seg.replace(/\S+/g, tok=>{
         const info = chordColorInfo(tok), parts=chordTokenParts(tok);
         if(!parts) return escapeHtml(tok);
         const nt = semis===0 ? parts.chord : transposeToken(parts.chord, semis, preferFlat);   // sem transposição: o acorde aparece EXATAMENTE como foi escrito (Bb continua Bb)
         if(!chordSeen.includes(nt)) chordSeen.push(nt);
         const colorStyle = info.colorIdx ? ` style="color:${FORMAT_COLORS[info.colorIdx-1]}"` : '';
         return `${escapeHtml(parts.prefix)}<span class="chord"${colorStyle} onclick="showChordPopup('${nt.replace(/'/g,"\\'")}')">${escapeHtml(nt)}</span>${escapeHtml(parts.suffix)}`;
-      });
+      })).join('');
       parts.push(`<div class="cifra-line${gapClass}">${rendered}</div>`);
       return;
     }
-    parts.push(`<div class="cifra-line${gapClass}">${applyInlineFormatting(line)}</div>`);
+    parts.push(`<div class="cifra-line${gapClass}">${applyInlineFormatting(line).replace(/\[[^\[\]<>\n]*\]/g, m=>'<span class="obs">'+m+'</span>')}</div>`);
   });
   return {html: parts.join(''), parts, chords: chordSeen};
 }
@@ -2874,7 +2944,12 @@ function checaDedos(frets, fingers){
   for(const p of pres) for(const q of pres) if(p.v<q.v && !(p.f<q.f)) return null;
   // --- sem "pinça": dois dedos diferentes na mesma casa com outro dedo, numa casa mais alta, passando entre eles (ex.: F9 com 1 e 2 na casa 1 e o 3 no meio)
   for(const p of pres) for(const q of pres){
-    if(p.i<q.i && p.v===q.v && p.f!==q.f && pres.some(r=>r.i>p.i && r.i<q.i && r.v>p.v)) return null;
+    if(p.i<q.i && p.v===q.v && p.f!==q.f && pres.some(r=>r.i>p.i && r.i<q.i && r.v>p.v)){
+      // exceção: o "triângulo" do D (1 e 2 na mesma casa, com uma corda entre eles, e o 3 ou 4 na casa SEGUINTE, nessa corda do meio)
+      const meio = pres.filter(r=>r.i>p.i && r.i<q.i);
+      const triangulo = q.i-p.i===2 && meio.length===1 && meio[0].v===p.v+1 && meio[0].f>Math.max(p.f,q.f);
+      if(!triangulo) return null;
+    }
   }
   // --- sem "vão vazio": entre duas casas pressionadas seguidas, no máximo 2 casas de diferença
   const casas = [...new Set(pres.map(o=>o.v))].sort((a,b)=>a-b);
@@ -3210,56 +3285,86 @@ function customConfirm(msg){
 }
 function resolveConfirm(val){ const c=state.confirmDialog; state.confirmDialog=null; render(); if(c) c.resolve(val); }
 
-function openVariantModal(chordName){
+function chordCifraAtual(){ return state.draft || state.detailCache[state.cifraSelId]; }
+function openVariantModal(chordName, manterSel){
   if(!souProfessor()) return;
   const p = parseChord(chordName); if(!p) return;
-  const rootSharp = SHARP_NAMES[noteIndex(p.root,p.acc)];
-  const options = getVariations(rootSharp, p.quality, chordBassPc(p));
-  const c = state.detailCache[state.cifraSelId];
-  const currentOverride = chordEffectiveOverride(chordName, c && c.chordOverrides);
+  const c = chordCifraAtual();
+  const options = chordBancoModelos(chordName, false);
+  const atual = chordEffectiveOverride(chordName, c && c.chordOverrides);
   let selectedIndex = 0;
-  if(currentOverride){
-    const idx = options.findIndex(o=>JSON.stringify(o.frets)===JSON.stringify(currentOverride.frets));
+  if(atual){
+    let idx = options.findIndex(o=>chordKey(o)===chordKey(atual) && JSON.stringify(o.fingers)===JSON.stringify(atual.fingers));
+    if(idx<0) idx = options.findIndex(o=>chordKey(o)===chordKey(atual));
     if(idx>=0) selectedIndex = idx;
+    else { options.unshift({...atual, label: atual.label||'Desenho personalizado'}); selectedIndex = 0; }   // escolha desta cifra que não está no banco
   }
-  state.variantModal = {chordName, options, selectedIndex, hasOverride: !!currentOverride};
+  state.variantModal = {chordName, options, selectedIndex, hasOverride: !!(c&&c.chordOverrides&&c.chordOverrides[chordName]&&!c.chordOverrides[chordName].padrao)};
   render();
 }
 function selectVariantOption(idx){ state.variantModal.selectedIndex = idx; render(); }
 function closeVariantModal(){ state.variantModal=null; render(); }
 async function confirmVariant(){
   const m = state.variantModal; if(!m) return;
-  const c = state.detailCache[state.cifraSelId];
-  const r = await setChordGlobal(m.chordName, m.options[m.selectedIndex]);
+  const r = await setChordLocal(m.chordName, m.options[m.selectedIndex]);
   state.variantModal = null; render();
   if(!r) return;
-  if(r.tinhaLocal && c) await saveDetail(c.id, c);
-  const ok = await saveConfigEscola();
-  showToast(ok ? 'Modelo de "'+m.chordName+'" atualizado em todas as músicas.' : 'O modelo já aparece aqui, mas não consegui gravar para todos agora (sem conexão ou sem permissão). Tente de novo.', !ok);
+  const ok = await chordSalvaCifra(r);
+  showToast(ok ? 'Modelo de "'+m.chordName+'" atualizado nesta cifra.' : 'O modelo já aparece aqui, mas não consegui gravar agora. Tente de novo.', !ok);
 }
 async function revertVariant(){
   const m = state.variantModal; if(!m) return;
-  const c = state.detailCache[state.cifraSelId];
-  const r = await setChordGlobal(m.chordName, null);
+  const r = await setChordLocal(m.chordName, null);
   state.variantModal = null; render();
   if(!r) return;
-  if(r.tinhaLocal && c) await saveDetail(c.id, c);
-  const ok = await saveConfigEscola();
-  showToast(ok ? 'Voltou ao modelo original em todas as músicas.' : 'Voltou ao original aqui, mas não consegui gravar para todos agora. Tente de novo.', !ok);
+  const ok = await chordSalvaCifra(r);
+  showToast(ok ? 'Voltou ao modelo original nesta cifra.' : 'Voltou ao original aqui, mas não consegui gravar agora. Tente de novo.', !ok);
 }
 async function clearAllChordOverrides(){
   if(!souProfessor()) return;
-  const c = state.detailCache[state.cifraSelId]; if(!c) return;
-  const ok = await customConfirm('Voltar todos os acordes desta música ao modelo padrão? Isso vale para todas as músicas e alunos que usam esses acordes.');
+  const c = chordCifraAtual(); if(!c) return;
+  const ok = await customConfirm('Voltar todos os acordes desta música ao modelo padrão?');
   if(!ok) return;
   const nomes = new Set([...(extraiAcordesDoCorpo(c.corpo)), ...Object.keys(c.chordOverrides||{})]);
-  const prefs = chordPrefs();
-  nomes.forEach(n=>{ prefs[n] = {padrao:true}; });
   c.chordOverrides = {};
+  nomes.forEach(n=>{ c.chordOverrides[n] = {padrao:true}; });
   render();
-  await saveDetail(c.id, c);
-  const g = await saveConfigEscola();
-  showToast(g ? 'Todos os acordes voltaram ao padrão.' : 'Voltaram ao padrão aqui, mas não consegui gravar para todos agora. Tente de novo.', !g);
+  const g = state.draft ? true : await saveDetail(c.id, c);
+  showToast(g ? 'Todos os acordes desta música voltaram ao padrão.' : 'Voltaram ao padrão aqui, mas não consegui gravar agora. Tente de novo.', !g);
+}
+// ---- botão direito num modelo do banco: editar / excluir (valem para o banco inteiro e para as cifras que o usam) ----
+function variantCtx(ev, i){
+  const m = state.variantModal; if(!m || !m.options[i] || !souProfessor()) return;
+  ev.preventDefault(); ev.stopPropagation();
+  ceMenuFechar();
+  const menu = document.createElement('div'); menu.className = 'ctx-menu'; menu.id = 'ceCtx'; menu.style.minWidth = '170px';
+  menu.innerHTML = '<div class="ctx-menu-label">Modelo '+escapeHtml(m.chordName)+'</div><button type="button" data-a="editar">✎ Editar modelo</button><button type="button" data-a="excluir" class="ctx-menu-danger">🗑 Excluir modelo</button>';
+  menu.querySelectorAll('button').forEach(b=>{ b.addEventListener('mousedown', e=>e.preventDefault()); b.addEventListener('click', ()=>{ ceMenuFechar(); if(b.dataset.a==='editar') variantEditar(i); else variantExcluir(i); }); });
+  document.body.appendChild(menu);
+  menu.style.left = Math.max(8, Math.min(window.innerWidth-menu.offsetWidth-8, ev.clientX))+'px';
+  menu.style.top = Math.max(8, Math.min(window.innerHeight-menu.offsetHeight-8, ev.clientY))+'px';
+  document.addEventListener('mousedown', ceMenuFora, true); document.addEventListener('keydown', ceMenuTecla, true);
+  window.addEventListener('scroll', ceMenuFechar, true); window.addEventListener('resize', ceMenuFechar);
+}
+function variantEditar(i){
+  const m = state.variantModal; if(!m || !m.options[i]) return;
+  const nome = m.chordName, o = m.options[i];
+  state.variantModal = null;
+  ceAbrirDesenho(nome, o);
+}
+async function variantExcluir(i){
+  const m = state.variantModal; if(!m || !m.options[i]) return;
+  const nome = m.chordName, o = m.options[i];
+  if(m.options.length<=1){ showToast('Esse é o único modelo deste acorde: crie outro antes de excluí-lo.', true); return; }
+  if(!(await customConfirm('Excluir este modelo de "'+nome+'"? Ele some do banco de acordes e das cifras que o usam (elas passam a usar o modelo padrão).'))) return;
+  state.config = state.config || {}; state.config.chordExcluidos = state.config.chordExcluidos || {};
+  const lista = state.config.chordExcluidos[nome] = state.config.chordExcluidos[nome] || [];
+  if(!lista.includes(chordKey(o))) lista.push(chordKey(o));
+  const lib = chordModelLibrary(); lib[nome] = chordSavedModels(nome).filter(x=>chordKey(x)!==chordKey(o));
+  const pf = chordPrefs()[nome]; if(pf && pf.frets && chordKey(pf)===chordKey(o)) delete chordPrefs()[nome];
+  openVariantModal(nome);
+  const ok = await saveConfigEscola();
+  showToast(ok ? 'Modelo excluído do banco de acordes.' : 'Excluído aqui, mas não consegui gravar agora (sem conexão ou sem permissão). Tente de novo.', !ok);
 }
 // nomes (como escritos) dos acordes que aparecem no corpo da cifra
 function extraiAcordesDoCorpo(corpo){
@@ -10231,8 +10336,8 @@ function dictResultsHtml(){
   const p = parseChord(q);
   if(!p) return '<p class="hint">Não reconheci esse acorde. Tente algo como "G", "Am7" ou "D/F#".</p>';
   const rootSharp = SHARP_NAMES[noteIndex(p.root,p.acc)];
-  const options = getVariations(rootSharp, p.quality, chordBassPc(p), true);
-  const saved = chordSavedModels(q);
+  const options = chordBancoModelos(q, true);
+  const saved = [];
   return `
     <div class="chord-fullname" style="margin-bottom:10px;">${escapeHtml(chordFullNamePt(q))}</div>
     ${dictInversoesHtml(p)}
@@ -13380,11 +13485,10 @@ function abrirOpcoesPdf(){
         </div>
         <div class="pdf-opt">
           <label class="pdf-chk"><input type="checkbox" id="pdfOptCols" ${o.cols===2?'checked':''} onchange="pdfOptSet('cols', this.checked?2:1)"> Cifra em 2 colunas</label>
-          <div class="hint" id="pdfOptHint" style="margin-top:6px;">Em 2 colunas, a fonte pode diminuir sozinha para as linhas caberem.</div>
         </div>
-        <div class="modal-actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:22px;">
+        <div class="modal-actions pdf-opts-acoes">
           <button type="button" class="btn-ghost" onclick="fechaOpcoesPdf()">Cancelar</button>
-          <button type="button" class="btn" id="pdfOptGo" onclick="confirmaOpcoesPdf()">Baixar PDF</button>
+          <button type="button" class="btn" id="pdfOptGo" onclick="confirmaOpcoesPdf()">Baixar</button>
         </div>
       </div>
       <div class="pdf-prev-col">
@@ -13480,15 +13584,20 @@ async function pdfLogoPreparada(){
   }catch(e){ console.error('logo do PDF', e); return null; }
 }
 // Troca só os poucos símbolos que a Roboto Mono embutida não tem (♯ ♭ Δ setas), pra não saírem como quadradinhos no PDF.
-function pdfTxt(t){ return String(t).replace(/\u266F/g,'#').replace(/\u266D/g,'b').replace(/\u0394/g,'7M').replace(/\u2192/g,'->').replace(/\u2190/g,'<-').replace(/[\u266A\u266B]/g,''); }
+function pdfTxt(t){ return String(t).replace(/\u2060/g,'').replace(/\u266F/g,'#').replace(/\u266D/g,'b').replace(/\u0394/g,'7M').replace(/\u2192/g,'->').replace(/\u2190/g,'<-').replace(/[\u266A\u266B]/g,''); }
 function pdfRodape(doc, n, logo, fonte, marginX, pageW){
   const H = 297, hasGS = typeof doc.GState==='function';
   const op = v=>{ if(hasGS) doc.setGState(new doc.GState({opacity:v})); };
   const A = [70,70,70], B = [150,150,150];
-  // véu cinza suave de baixo pra cima (retângulos empilhados até a borda: sem emendas visíveis)
-  const strips = 24, y0 = H-17, hs = 17/strips;
-  if(hasGS){ doc.setFillColor(A[0],A[1],A[2]); op(0.016); for(let i=0;i<strips;i++){ doc.rect(0, y0+i*hs, pageW, H-(y0+i*hs), 'F'); } }
-  else{ doc.setFillColor(228,228,228); doc.rect(0, H-10, pageW, 10, 'F'); }
+  // degradê de baixo pra cima: do cinza (borda inferior) até o branco total, bem gradual (faixas opacas finas, curva suave)
+  const gH = 30, bandas = 90, y0 = H-gH, hb = gH/bandas, cinza = 172;
+  for(let i=0;i<bandas;i++){
+    const t = (i+1)/bandas;                       // 0 (topo, branco) → 1 (borda inferior, cinza)
+    const e = t*t*(3-2*t);                        // smoothstep: começa suave no branco e chega ao cinza na borda
+    const v = Math.round(255 - (255-cinza)*e);
+    doc.setFillColor(v,v,v);
+    doc.rect(0, y0+i*hb, pageW, hb+0.15, 'F');
+  }
   // faixa fina com gradiente horizontal (cinza escuro → claro)
   const seg = 60, sw = pageW/seg;
   for(let i=0;i<seg;i++){
@@ -13539,13 +13648,22 @@ async function construirPdfCifra(o){
       monoFont = 'Roboto Mono';
     }
 
-    const marginX = 16, pageW = 210, pageBottom = 278; let y = 20;
+    const marginX = 16, pageW = 210, pageBottom = 261; let y = 20;
     const capo = c.capo||0;
     const tomSoante = capo ? transposeKeyName(tomAtual, capo, preferFlat) : tomAtual;
     doc.setFont(uiFont,'bold'); doc.setFontSize(19); doc.setTextColor(30,30,30);
     doc.text(titleCase(c.titulo)||'Cifra', marginX, y); y += 7.5;
-    doc.setFont(uiFont,'normal'); doc.setFontSize(11); doc.setTextColor(130,130,130);
-    doc.text(titleCase(c.artista||'')+(c.tom?'   ·   Tom: '+tomSoante+(capo?' (com forma de '+tomAtual+')':''):''), marginX, y); y += capo ? 8 : 11;
+    {
+      // artista: maior, em negrito e na cor dos acordes (como na tela de edição); tom ao lado, discreto
+      const hx = /^#[0-9a-f]{6}$/i.test(opts.cor||'') ? opts.cor : '#bf622c';
+      const art = titleCase(c.artista||'');
+      doc.setFont(uiFont,'bold'); doc.setFontSize(13.5); doc.setTextColor(parseInt(hx.slice(1,3),16), parseInt(hx.slice(3,5),16), parseInt(hx.slice(5,7),16));
+      let xa = marginX;
+      if(art){ doc.text(art, marginX, y); xa += doc.getTextWidth(art); }
+      const tomTxt = c.tom ? 'Tom: '+tomSoante+(capo?' (com forma de '+tomAtual+')':'') : '';
+      if(tomTxt){ doc.setFont(uiFont,'normal'); doc.setFontSize(11); doc.setTextColor(130,130,130); doc.text((art?'   ·   ':'')+tomTxt, xa, y); }
+      y += capo ? 8 : 11;
+    }
     if(capo){
       doc.setFont(uiFont,'bold'); doc.setFontSize(10); doc.setTextColor(191,98,44);
       doc.text('Capotraste na '+capo+'ª casa', marginX, y); y += 9;
@@ -13641,9 +13759,9 @@ async function construirPdfCifra(o){
       const rowH = diagPdfAltura(!!c.capo, boxW/145) + 8;
       // [Rodada 147] Se os diagramas não cabem inteiros no que resta da página, vão TODOS juntos pra uma página nova.
       const nRows = Math.ceil(chordSeen.length/perRow);
-      if(y + 9 + nRows*rowH > pageBottom){ doc.addPage(); y = 20; }   // mesma conta do laço abaixo: se não cabe TUDO, todos vão juntos para a página nova
-      doc.setFont(uiFont,'bold'); doc.setFontSize(14); doc.setTextColor(30,30,30);
-      doc.text('Acordes desta música', pageW/2, y, {align:'center'}); y += 9;
+      if(y + 11 + nRows*rowH > pageBottom){ doc.addPage(); y = 20; }   // mesma conta do laço abaixo: se não cabe TUDO, todos vão juntos para a página nova
+      doc.setFont(uiFont,'bold'); doc.setFontSize(19); doc.setTextColor(30,30,30);
+      doc.text('Acordes desta música', pageW/2, y, {align:'center'}); y += 11;
       let col = 0;
       for(const name of chordSeen){
         if(col>=perRow){ col=0; y += rowH; }
@@ -14198,16 +14316,16 @@ function ceKind(l){
 }
 const CE_ICO = {
   mais:'<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5 2.2v5.6M2.2 5h5.6"/></svg>',
-  cima:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1.4v3M4.4 2.9 6 1.3l1.6 1.6"/><path d="M6 6.2v4.4M3.8 8.4h4.4"/></svg>',
-  baixo:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1.4v4.4M3.8 3.6h4.4"/><path d="M6 8.6v3M4.4 9.1 6 10.7l1.6-1.6"/></svg>',
+  cima:'<svg viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4.4 3v6M1.4 6h6"/><path d="M11 3.4 13 7.4H9z" fill="currentColor" stroke-width=".6" stroke-linejoin="round"/></svg>',
+  baixo:'<svg viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4.4 3v6M1.4 6h6"/><path d="M11 8.6 13 4.6H9z" fill="currentColor" stroke-width=".6" stroke-linejoin="round"/></svg>',
   x:'<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.6 2.6l4.8 4.8M7.4 2.6 2.6 7.4"/></svg>',
   tipo:'<svg viewBox="0 0 10 10" fill="currentColor"><circle cx="2" cy="5" r="1"/><circle cx="5" cy="5" r="1"/><circle cx="8" cy="5" r="1"/></svg>'
 };
 function ceToolsHtml(i){
   return `<div class="ce-tools" contenteditable="false">`
     + `<button type="button" class="ce-tool" title="Tipo da linha: acorde, texto ou espaço" onclick="ceTipoMenu(${i}, this)">${CE_ICO.tipo}</button>`
-    + `<button type="button" class="ce-tool" title="Adicionar linha em branco acima" onclick="ceAddLinha(${i}, -1)">${CE_ICO.cima}</button>`
-    + `<button type="button" class="ce-tool" title="Adicionar linha em branco abaixo" onclick="ceAddLinha(${i}, 1)">${CE_ICO.baixo}</button>`
+    + `<button type="button" class="ce-tool ce-tool-up" title="Inserir linha em branco ACIMA desta" onclick="ceAddLinha(${i}, -1)">${CE_ICO.cima}</button>`
+    + `<button type="button" class="ce-tool ce-tool-down" title="Inserir linha em branco ABAIXO desta" onclick="ceAddLinha(${i}, 1)">${CE_ICO.baixo}</button>`
     + `<button type="button" class="ce-tool ce-tool-x" title="Excluir esta linha" onclick="ceExcluiLinha(${i})">${CE_ICO.x}</button>`
     + `</div>`;
 }
@@ -14264,17 +14382,22 @@ async function ceMudaTipo(i, tipo){
   const txt = CE.lines[i]||'', atual = ceKind(txt), tem = txt.trim()!=='';
   if(tipo==='v'){
     if(!tem) return ceFocaLetra(i);
-    if(!(await customConfirm('Transformar esta linha em espaço apaga o conteúdo dela. (dá pra desfazer com Ctrl+Z) Continuar?'))) return;
     ceSnap(); CE.lines[i] = ''; delete CE.fixedStarts[i]; ceRender({focus:i, off:0}); return;
   }
   if(tipo==='t'){
-    if(atual!=='c'){ if(atual==='v') ceFocaLetra(i); else ceFocaLetra(i); return; }   // já é texto: só leva o cursor
-    // o app decide "acorde" pelo conteúdo; a linha de acordes vira uma linha vazia pra escrever texto
-    if(!(await customConfirm('Transformar esta linha de acordes em texto apaga os acordes dela. (dá pra desfazer com Ctrl+Z) Continuar?'))) return;
-    ceSnap(); CE.lines[i] = ''; delete CE.fixedStarts[i]; ceRender({focus:i, off:0}); return;
+    if(atual!=='c'){ ceFocaLetra(i); return; }
+    // os acordes continuam na linha, só que escritos como texto (o marcador invisível no começo diz "isto é texto")
+    ceSnap();
+    CE.lines[i] = MARCA_TEXTO + txt.replace(/\{\{a\d:([^}]*)\}\}/g, '$1');
+    delete CE.fixedStarts[i];
+    ceRender({focus:i, off:CE.lines[i].length}); return;
   }
   // acorde
   if(atual==='c') return;
+  const semMarca = txt.replace(/\u2060/g,'');
+  if(txt!==semMarca && isChordLine(semMarca)){          // era uma linha de acordes virada em texto: volta a ser acordes
+    ceSnap(); CE.lines[i] = semMarca; ceRender({chip:{i, k:0}}); return;
+  }
   const el = document.querySelector(`#ceBody .ce-t[data-i="${i}"]`); if(!el) return;
   const r = el.getBoundingClientRect();
   ceBoxAbrir({ancora:{x:r.left, top:r.top, bottom:r.bottom}, valor:'', onOk:(nome)=>{
@@ -14427,7 +14550,7 @@ function ceSnapUmaVez(){ if(!CE.digitando) ceSnap(); CE.digitando = true; clearT
 
 // ---- acordes: mover, renomear, criar, remover ----
 function cvTokens(line){
-  const toks = [], re = /(\s*)(\S+)/g; let m;
+  const toks = [], re = /(\s*)((?:\[[^\]\n]*\]|\S)+)/g; let m;      // "[Solo rápido]" é UM item só
   while((m = re.exec(line))) toks.push({gap: m[1].length, txt: m[2]});
   return toks;
 }
@@ -14917,38 +15040,30 @@ function ceDiagramSectionHtml(){
     ${ceDiagramModalHtml()}
   </section>`;
 }
-function ceAbrirModelos(name){
-  const p=parseChord(name); if(!p) return;
-  const root=SHARP_NAMES[noteIndex(p.root,p.acc)];
-  const options=getVariations(root,p.quality,chordBassPc(p),true);
-  const atual=chordEffectiveOverride(name,state.draft.chordOverrides);
-  let selectedIndex=0;
-  if(atual){ const ix=options.findIndex(o=>JSON.stringify(o.frets)===JSON.stringify(atual.frets)); if(ix>=0) selectedIndex=ix; }
-  CE.diagramModal={mode:'models',name,options,selectedIndex}; render();
-}
+function ceAbrirModelos(name){ openVariantModal(name); }
 async function ceSelecionarModelo(idx){
   const m=CE.diagramModal; if(!m||m.mode!=='models'||!m.options[idx]) return;
-  const r=await setChordGlobal(m.name, m.options[idx]);
+  const r=await setChordLocal(m.name, m.options[idx]);
   CE.diagramModal=null; render();
   if(!r) return;
-  const ok=await saveConfigEscola();
-  showToast(ok ? 'Modelo de "'+m.name+'" atualizado em todas as músicas.' : 'O modelo já aparece aqui, mas não consegui gravar para todos agora. Tente de novo.', !ok);
+  const ok=await chordSalvaCifra(r);
+  showToast(ok ? 'Modelo de "'+m.name+'" atualizado nesta cifra.' : 'O modelo já aparece aqui, mas não consegui gravar agora. Tente de novo.', !ok);
 }
 async function ceRestaurarModelo(name){
-  const r=await setChordGlobal(name, null);
+  const r=await setChordLocal(name, null);
   CE.diagramModal=null; render();
   if(!r) return;
-  const ok=await saveConfigEscola();
-  showToast(ok ? 'Voltou ao modelo original em todas as músicas.' : 'Voltou ao original aqui, mas não consegui gravar para todos agora. Tente de novo.', !ok);
+  const ok=await chordSalvaCifra(r);
+  showToast(ok ? 'Voltou ao modelo original nesta cifra.' : 'Voltou ao original aqui, mas não consegui gravar agora. Tente de novo.', !ok);
 }
 // Abre o desenho de acorde direto do leitor (sem entrar no editor)
 function leitorAbrirDesenho(name){ state.variantModal=null; ceAbrirDesenho(name); }
-function ceAbrirDesenho(name){
+function ceAbrirDesenho(name, editar){
   const p=parseChord(name); if(!p) return;
   const root=SHARP_NAMES[noteIndex(p.root,p.acc)];
-  const localOv = state.draft ? state.draft.chordOverrides : ((state.detailCache[state.cifraSelId]||{}).chordOverrides);
-  const cur=chordEffectiveOverride(name,localOv)||getDiagram(root,p.quality,chordBassPc(p));
-  CE.diagramModal={mode:'draw',name};
+  const c = state.draft || state.detailCache[state.cifraSelId];
+  const cur = editar || chordEffectiveOverride(name, c && c.chordOverrides) || getDiagram(root,p.quality,chordBassPc(p));
+  CE.diagramModal={mode:'draw',name,editar: editar ? {frets:cur.frets.slice(), fingers:(cur.fingers||[]).slice(), base:cur.base||1} : null};
   state.dictDrawFrets=cur.frets.slice(); state.dictDrawBase=cur.base||1;
   const fg0 = (cur.fingers && cur.fingers.length===6) ? cur.fingers : assignFingersHeuristic(cur.frets);
   state.dictDrawFingers = cur.frets.map((v,i)=> (v!=='x' && v>0) ? (Number(fg0[i])||1) : 0);
@@ -14982,18 +15097,27 @@ async function ceSalvarDesenho(){
   if(!dedosValidos(frets, fingers)){ fingers=analise.fingers.slice(); avisoDedos=true; }
   const barre = barreDe(frets, fingers);
   const desenho={frets,base:state.dictDrawBase||1,barre,fingers,approx:false,label:'Desenho personalizado'};
-  const r=await setChordGlobal(m.name, desenho);      // vale para todo o banco, não só esta música
-  if(!r){ CE.diagramModal=null; render(); return; }
-  // também fica guardado no Dicionário de Acordes (sem duplicar o mesmo desenho)
-  const lib=chordModelLibrary(), lista=chordSavedModels(m.name);
-  const jaTem=lista.some(o=>JSON.stringify(o.frets)===JSON.stringify(frets) && JSON.stringify(o.fingers)===JSON.stringify(fingers));
-  if(!jaTem){ lista.push(JSON.parse(JSON.stringify(desenho))); lib[m.name]=lista; }
-  // aplica na tela na hora (não depende da rede) e só depois grava
+  const nome=m.name, ed=m.editar, chaveNova=chordKey(desenho);
+  // 1) banco de acordes (Dicionário): o desenho novo SUBSTITUI o que tinha as mesmas casas (ou o que está sendo editado)
+  state.config = state.config || {}; state.config.chordExcluidos = state.config.chordExcluidos || {};
+  const exc = state.config.chordExcluidos[nome] = (state.config.chordExcluidos[nome]||[]).filter(k=>k!==chaveNova);   // desenhar de novo um modelo excluído o traz de volta
+  const chaveAntiga = ed ? chordKey(ed) : null;
+  const lib=chordModelLibrary();
+  lib[nome] = chordSavedModels(nome).filter(o=>chordKey(o)!==chaveNova && (!ed || chordKey(o)!==chaveAntiga)).concat([JSON.parse(JSON.stringify(desenho))]);
+  if(ed && chaveAntiga!==chaveNova && !exc.includes(chaveAntiga)) exc.push(chaveAntiga);          // o modelo antigo sai do banco
+  // 2) a escolha DESTA cifra (criando um desenho novo: passa a usá-lo; editando: só se ela usava o antigo)
+  const c = state.draft || state.detailCache[state.cifraSelId];
+  let r = {c, rascunho: !!state.draft};
+  if(!ed){ r = await setChordLocal(nome, desenho); if(!r){ CE.diagramModal=null; render(); return; } }
   CE.diagramModal=null; render();
   const gravou = await saveConfigEscola();
-  if(!gravou) showToast('O modelo já aparece aqui, mas não consegui gravar para todos agora (sem conexão ou sem permissão). Tente de novo.', true);
-  else showToast(avisoDedos ? 'Modelo aplicado a todas as músicas e salvo no Dicionário. Os números dos dedos não formavam uma posição possível, então usei os sugeridos.' : 'Modelo aplicado a todas as músicas e salvo no Dicionário de Acordes.');
-  if(r.tinhaLocal && !state.draft){ const c=state.detailCache[state.cifraSelId]; if(c) await saveDetail(c.id, c); }
+  let atualizadas = 0;
+  if(ed){ atualizadas = await chordVarreCifras(nome, chaveAntiga, desenho);          // 3) todas as cifras que usavam o modelo antigo
+          const pf=chordPrefs()[nome]; if(pf && pf.frets && chordKey(pf)===chaveAntiga) chordPrefs()[nome]=JSON.parse(JSON.stringify(desenho)); }
+  else await chordSalvaCifra(r);
+  if(ed) openVariantModal(nome);
+  if(!gravou) showToast('O modelo já aparece aqui, mas não consegui gravar o banco de acordes agora (sem conexão ou sem permissão). Tente de novo.', true);
+  else showToast(ed ? 'Modelo editado no banco de acordes'+(atualizadas?' e em '+atualizadas+' cifra(s) que o usavam.':'.') : (avisoDedos ? 'Modelo salvo no banco e aplicado a esta cifra. Os números dos dedos não formavam uma posição possível, então usei os sugeridos.' : 'Modelo salvo no banco de acordes e aplicado a esta cifra.'));
 }
 function ceDrawSvg(){
   const frets=state.dictDrawFrets||[0,0,0,0,0,0],base=state.dictDrawBase||1;
@@ -15011,7 +15135,7 @@ function ceDrawSvg(){
 function ceDiagramModalHtml(){
   const m=CE.diagramModal; if(!m) return '';
   if(m.mode==='models') return `<div class="modal-bg" onclick="if(event.target===this){CE.diagramModal=null;render();}"><div class="modal ce-diagram-modal"><h3>Modelos de ${escapeHtml(m.name)}</h3><p class="hint">Escolha qual desenho será o padrão desta música.</p><div class="variant-grid">${m.options.map((o,i)=>`<div class="variant-option ${i===m.selectedIndex?'selected':''}" onclick="ceSelecionarModelo(${i})">${chordDiagramSVG(o.frets,o.base,o.barre,'v',false,o.fingers,state.draft.capo||0)}<div class="variant-label">${escapeHtml(o.label||'Opção '+(i+1))}</div></div>`).join('')}</div><div class="form-actions" style="justify-content:space-between;"><button type="button" class="btn-ghost btn-small" onclick="ceRestaurarModelo('${m.name.replace(/'/g,"\\'")}')">Restaurar padrão</button><button type="button" class="btn-ghost" onclick="CE.diagramModal=null;render()">Fechar</button></div></div></div>`;
-  return `<div class="modal-bg" onclick="if(event.target===this){CE.diagramModal=null;render();}"><div class="modal ce-diagram-modal ce-draw-modal"><h3>Desenhar ${escapeHtml(m.name)}</h3><p class="hint">Clique nas casas para posicionar os dedos. Clique de novo na mesma bolinha para trocar o dedo (1, 2, 3, 4) e, depois do 4, ela some. Clique nas marcações acima das cordas para alternar entre corda solta e abafada.</p><div class="dict-draw-row"><div class="dict-neck-picker"><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(-1)" ${state.dictDrawBase<=1?'disabled':''}>${ICON_CHEV_UP}</button><span class="dict-neck-label">Casa ${state.dictDrawBase}–${state.dictDrawBase+4}</span><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(1)" ${state.dictDrawBase>=DICT_NECK_FRETS-4?'disabled':''}>${ICON_CHEV_DOWN}</button></div><div class="dict-draw-big">${ceDrawSvg()}</div></div><div class="form-actions"><button type="button" class="btn-ghost" onclick="CE.diagramModal=null;render()">Cancelar</button><button type="button" class="btn" onclick="ceSalvarDesenho()">Selecionar modelo</button></div></div></div>`;
+  return `<div class="modal-bg" onclick="if(event.target===this){CE.diagramModal=null;render();}"><div class="modal ce-diagram-modal ce-draw-modal"><h3>${m.editar?'Editar modelo de':'Desenhar'} ${escapeHtml(m.name)}</h3><p class="hint">Clique nas casas para posicionar os dedos. Clique de novo na mesma bolinha para trocar o dedo (1, 2, 3, 4) e, depois do 4, ela some. Clique nas marcações acima das cordas para alternar entre corda solta e abafada.</p><div class="dict-draw-row"><div class="dict-neck-picker"><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(-1)" ${state.dictDrawBase<=1?'disabled':''}>${ICON_CHEV_UP}</button><span class="dict-neck-label">Casa ${state.dictDrawBase}–${state.dictDrawBase+4}</span><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(1)" ${state.dictDrawBase>=DICT_NECK_FRETS-4?'disabled':''}>${ICON_CHEV_DOWN}</button></div><div class="dict-draw-big">${ceDrawSvg()}</div></div><div class="form-actions"><button type="button" class="btn-ghost" onclick="CE.diagramModal=null;render()">Cancelar</button><button type="button" class="btn" onclick="ceSalvarDesenho()">Selecionar modelo</button></div></div></div>`;
 }
 
 function ceAbrirDetalhes(){
@@ -18010,22 +18134,22 @@ function dialogsHtml(){
     <div class="modal-bg" onclick="if(event.target===this) closeVariantModal()">
       <div class="modal" style="max-width:520px;">
         <h3 style="margin-top:0;">Variações de ${escapeHtml(m.chordName)}</h3>
-        <p class="hint" style="margin-top:-6px;">Escolha outra forma de tocar esse acorde. A escolha vale para <b>todas as músicas e todos os alunos</b>.</p>
+        <p class="hint" style="margin-top:-6px;">Escolha a forma de tocar esse acorde <b>nesta cifra</b>. Botão direito num modelo: editar ou excluir (vale para o banco de acordes).</p>
         <div class="variant-grid">
           ${m.options.map((o,i)=>`
-            <div class="variant-option ${i===m.selectedIndex?'selected':''}" onclick="selectVariantOption(${i})">
+            <div class="variant-option ${i===m.selectedIndex?'selected':''}" onclick="selectVariantOption(${i})" oncontextmenu="variantCtx(event,${i})" title="Clique com o botão direito para editar ou excluir este modelo">
               ${chordDiagramSVG(o.frets, o.base, o.barre, 'v', false, o.fingers, (state.detailCache[state.cifraSelId]&&state.detailCache[state.cifraSelId].capo)||0)}
               <div class="variant-label">${escapeHtml(o.label||'Opção '+(i+1))}</div>
             </div>`).join('')}
         </div>
-        <div class="form-actions" style="justify-content:space-between;">
+        <div class="form-actions" style="justify-content:space-between;align-items:center;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn-ghost btn-small" onclick="revertVariant()">↺ Voltar ao original</button>
             <button type="button" class="btn-ghost btn-small" onclick="leitorAbrirDesenho('${m.chordName.replace(/'/g,"\\'")}')">✎ Desenhar acorde</button>
           </div>
           <div style="display:flex;gap:10px;">
-            <button type="button" class="btn-ghost" onclick="closeVariantModal()">Cancelar</button>
-            <button type="button" class="btn" onclick="confirmVariant()">Selecionar modelo</button>
+            <button type="button" class="btn-ghost btn-small" onclick="closeVariantModal()">Cancelar</button>
+            <button type="button" class="btn btn-small" onclick="confirmVariant()">Selecionar</button>
           </div>
         </div>
       </div>
@@ -18334,6 +18458,7 @@ function draftFormBodyHtml(d){
 function limpaCifraTexto(txt){
   let ocultos = 0, marcas = 0, acima = 0, repet = 0, parens = 0, recuos = 0;
   let t = String(txt||'').replace(/\r\n?/g, '\n');
+  t = t.replace(/^\u2060/gm, '\uE001');       // marcador de "linha de texto" (não é lixo): protege durante a limpeza
   // espaços especiais → espaço comum (preserva o alinhamento dos acordes)
   t = t.replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, ()=>{ ocultos++; return ' '; });
   // invisíveis: largura zero, marcas de direção, hífen suave, BOM, seletores de variação, preenchimentos, controles
@@ -18396,7 +18521,7 @@ function limpaCifraTexto(txt){
       fim[i-1] = sh>=0 ? ' '.repeat(sh) + semTab : semTab.slice(-sh);
     }
   }
-  return {texto: fim.join('\n'), ocultos, marcas, acima, repet, parens, recuos};
+  return {texto: fim.join('\n').replace(/\uE001/g, '\u2060'), ocultos, marcas, acima, repet, parens, recuos};
 }
 function limparCifra(){
   const d = state.draft; if(!d) return;
