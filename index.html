@@ -771,11 +771,22 @@
   body:has(.nc-form) #whatsappBtn, body:has(.nc-form) #teHelpBtn{display:none !important;}
   /* Tela de nova cifra / editar detalhes: mesmas proporções do resto do app, só com mais respiro e um campo de texto alto. */
   .nc-col{max-width:880px;margin:0 auto;padding:20px 20px 90px;box-sizing:border-box;}
-  .nc-h{font-size:22px;font-weight:700;margin:4px 0 14px;}
+  .nc-h{font-size:22px;font-weight:700;margin:0;}
+  .ce-page.nc-page{padding-top:0 !important;}
+  .nc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px;}
+  .fonte-switch{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--muted);}
+  .fonte-switch span{cursor:pointer;transition:color .15s;}
+  .fonte-switch span.on{color:var(--text);}
+  .nc-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 10px;}
+  .nc-tools .nc-ritmo{margin:0;width:200px;flex:0 0 auto;}
+  .nc-tools .nc-ritmo .ritmo-panel{min-width:300px;right:auto;}
+  .nc-tools .seg-toggle button{height:var(--ctl-h);}
+  .nc-tools-dir{margin-left:auto;display:flex;align-items:center;gap:6px;}
+  .nc-ritmo{max-width:240px;}
   .nc-col .field{margin-bottom:16px;}
   .nc-col input:not([type=checkbox]):not([type=radio]){font-size:14px;padding:11px 14px;border-radius:10px;font-weight:400;}
-  .nc-col #f_texto{font-size:13.5px;line-height:1.65;min-height:52vh;padding:14px 16px;border-radius:10px;}
-  .nc-col .cv-body{min-height:52vh;padding:14px 16px;font-size:13.5px;}
+  .nc-col #f_texto{font-size:13.5px;line-height:1.65;min-height:clamp(440px,80vh,800px);padding:14px 16px;border-radius:10px;}
+  .nc-col .cv-body{min-height:clamp(440px,80vh,800px);padding:14px 16px;font-size:13.5px;}
   .nc-col .file-drop{padding:36px 20px;}
   .nc-col input:not([type=checkbox]):not([type=radio]):not([type=range]),.nc-col textarea{background:#fff;}
   .nc-col .cv-modos{margin:2px 0 8px;}
@@ -18740,10 +18751,10 @@ function sectionEditModalHtml(){
     </div>
   </div>`;
 }
-function draftRitmosHtml(d){
+function draftRitmosHtml(d, compacto){
   return `
-        <div class="field">
-          <label>Ritmo(s)</label>
+        <div class="field${compacto?' nc-ritmo':''}">
+          ${compacto?'':'<label>Ritmo(s)</label>'}
           <div class="ritmo-dropdown">
             <button type="button" class="ritmo-toggle" onclick="toggleRitmoPanel(event)">
               <span id="ritmoSummary">${(()=>{ const vals=[...(d.ritmos||[])]; if(d.ritmoOutroChecked && (d.ritmoOutro||'').trim()) vals.push(d.ritmoOutro.trim()); return vals.length?escapeHtml(vals.join(', ')):'Selecionar ritmo(s)'; })()}</span>
@@ -18771,7 +18782,6 @@ function draftYoutubeHtml(d){
         <div class="field">
           <label>Vídeo do YouTube (opcional)</label>
           <input id="f_youtube" type="url" placeholder="Cole aqui o link do vídeo no YouTube" value="${escapeHtml(d.youtubeUrl||'')}" oninput="updateYoutubePreview(this.value)">
-          <div class="hint">Se você adicionar um link, o vídeo aparece de forma flutuante para o aluno enquanto ele estuda essa música. Deixe em branco para não mostrar nenhum vídeo.</div>
           <div class="yt-preview-box" id="ytPreviewBox">${ytPreviewBoxHtml(d.youtubeUrl)}</div>
         </div>` : ''}
   `;
@@ -18783,23 +18793,21 @@ function draftFormBodyHtml(d){
           <div class="field"><label>Artista ou banda</label><input id="f_artista" value="${escapeHtml(d.artista||'')}" oninput="state.draft.artista=this.value"></div>
         </div>
 
-        ${draftRitmosHtml(d)}
-
-                <label>Fonte da cifra</label>
-        <div class="source-toggle">
-          <button type="button" class="${d.fonte==='texto'?'active':''}" onclick="setFonte('texto')">✎ Texto (com diagramas e tom)</button>
-          <button type="button" class="${d.fonte==='pdf'?'active':''}" onclick="setFonte('pdf')">${ICON_FILE} Upload de PDF</button>
-        </div>
+        ${d.fonte==='texto' ? '' : draftRitmosHtml(d, true)}
 
         ${d.fonte==='texto' ? `
         <div class="field">
-          <label>Cifra (letra + acordes)</label>
-          <div class="cv-modos"><div class="seg-toggle">
-            <button type="button" class="${d.modoVisual?'':'active'}" onclick="setCifraModo(false)">Texto</button>
-            <button type="button" class="${d.modoVisual?'active':''}" onclick="setCifraModo(true)">↔ Arrastar acordes</button>
+          <div class="cv-modos nc-tools">
+            ${draftRitmosHtml(d, true)}
+            <div class="seg-toggle">
+              <button type="button" class="${d.modoVisual?'':'active'}" onclick="setCifraModo(false)">Texto</button>
+              <button type="button" class="${d.modoVisual?'active':''}" onclick="setCifraModo(true)">↔ Arrastar acordes</button>
+            </div>
+            <div class="nc-tools-dir">
+              <button type="button" class="btn-ghost btn-small cv-limpar" onclick="limparCifra()" title="Remove marcações como [Refrão] e [Primeira Parte] (mantém [Intro] e [2x]) e TODOS os caracteres ocultos ou invisíveis da cifra inteira">Limpar cifra</button>
+              <button type="button" class="btn-ghost btn-small cv-limpar" onclick="moverAcordesAlternando()" title="Move cada acorde da cifra 1 caractere: o 1º para a esquerda, o 2º para a direita, o 3º para a esquerda… alternando em toda a cifra">Mover acordes</button>
+            </div>
           </div>
-          <button type="button" class="btn-ghost btn-small cv-limpar" onclick="limparCifra()" title="Remove marcações como [Refrão] e [Primeira Parte] (mantém [Intro] e [2x]) e TODOS os caracteres ocultos ou invisíveis da cifra inteira">Limpar cifra</button>
-          <button type="button" class="btn-ghost btn-small cv-limpar" onclick="moverAcordesAlternando()" title="Move cada acorde da cifra 1 caractere: o 1º para a esquerda, o 2º para a direita, o 3º para a esquerda… alternando em toda a cifra">Mover acordes</button></div>
           ${d.modoVisual ? `<div class="cifra-body cv-body" id="cvBody" onpointerdown="mdDown(event)" onkeydown="mdKey(event)">${cifraVisualHtml(d.corpo||'')}</div>
           <div class="hint">Clique num acorde e arraste para os lados — ele anda sobre a letra, sem precisar digitar espaços. Com o acorde selecionado (clique ou Tab), as setas ← → também movem. Para editar a letra, volte para "Texto".</div>` : ''}
           <div style="position:relative;${d.modoVisual?'display:none;':''}">
@@ -18814,7 +18822,6 @@ function draftFormBodyHtml(d){
             </div>
             <textarea id="f_texto" rows="14" onmouseup="checkFormatSelection()" onkeyup="checkFormatSelection()" onselect="checkFormatSelection()" oncontextmenu="formatCtx(event)" placeholder="Cole ou digite a cifra aqui, com a linha de acordes exatamente acima da letra, como no CifraClub.">${escapeHtml(d.corpo||'')}</textarea>
           </div>
-          <div class="hint"${d.modoVisual?' style="display:none"':''}>A cifra aparece na tela exatamente como está escrita aqui — cada espaço na frente de um acorde é respeitado. Para mover os acordes com o mouse, use "Mover acordes" acima. Selecione um trecho da letra para negrito, itálico, sublinhado ou cor.</div>
         </div>
         ` : `
         <div class="field">
@@ -18834,13 +18841,15 @@ function draftFormBodyHtml(d){
 // e caracteres invisíveis/ocultos. O espaço comum é mantido; espaços "exóticos" (ex.: espaço sem quebra) viram espaço comum.
 function limpaCifraTexto(txt){
   let ocultos = 0, marcas = 0, acima = 0, repet = 0, parens = 0, recuos = 0;
+  const achados = {};                                   // código Unicode → quantas vezes apareceu (para o aviso dizer o que era)
+  const anota = ch=>{ const k = 'U+'+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'); achados[k] = (achados[k]||0)+1; };
   let t = String(txt||'').replace(/\r\n?/g, '\n');
   t = t.replace(/^\u2060/gm, '\uE001');       // marcador de "linha de texto" (não é lixo): protege durante a limpeza
   // espaços especiais → espaço comum (preserva o alinhamento dos acordes)
-  t = t.replace(/[\u2028\u2029]/g, ()=>{ ocultos++; return '\n'; });           // separadores de linha/parágrafo Unicode viram quebra normal
-  t = t.replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u2800\u3000]/g, ()=>{ ocultos++; return ' '; });   // espaços "especiais" e braille em branco
+  t = t.replace(/[\u2028\u2029]/g, m=>{ ocultos++; anota(m); return '\n'; });           // separadores de linha/parágrafo Unicode viram quebra normal
+  t = t.replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u2800\u3000]/g, m=>{ ocultos++; anota(m); return ' '; });   // espaços "especiais" e braille em branco
   // invisíveis: largura zero, marcas de direção, hífen suave, BOM, seletores de variação, preenchimentos, controles
-  t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180E\u0600-\u0605\u06DD\u070F\u0890\u0891\u08E2\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF9-\uFFFC\uFFFE\uFFFF]|\uDB40[\uDC00-\uDFFF]|\uD834[\uDD73-\uDD7A]|\uD804\uDCBD|\uD82F[\uDCA0-\uDCA3]/g, ()=>{ ocultos++; return ''; });
+  t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180E\u0600-\u0605\u06DD\u070F\u0890\u0891\u08E2\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF9-\uFFFC\uFFFE\uFFFF]|\uDB40[\uDC00-\uDFFF]|\uD834[\uDD73-\uDD7A]|\uD804\uDCBD|\uD82F[\uDCA0-\uDCA3]/g, m=>{ ocultos++; anota(m); return ''; });
   const repeticao = c => /^\s*(x\s*\d+|\d+\s*(x|vezes|vez)?|bis)\s*$/i.test(c);
   const soAcordes = c => { const tk = c.trim().split(/[\s|]+/).filter(Boolean); return tk.length>0 && tk.every(w=>{ try{ return !!parseChord(w.replace(/^[({]+|[)}:,.]+$/g,'')); }catch(e){ return false; } }); };
   let linhas = t.split('\n');
@@ -18899,7 +18908,7 @@ function limpaCifraTexto(txt){
       fim[i-1] = sh>=0 ? ' '.repeat(sh) + semTab : semTab.slice(-sh);
     }
   }
-  return {texto: fim.join('\n').replace(/\uE001/g, '\u2060'), ocultos, marcas, acima, repet, parens, recuos};
+  return {texto: fim.join('\n').replace(/\uE001/g, '\u2060'), ocultos, achados, marcas, acima, repet, parens, recuos};
 }
 // "Mover acordes": cada acorde da cifra anda 1 caractere, alternando em toda a cifra
 // (1º para a esquerda, 2º para a direita, 3º para a esquerda…). Nunca cola um acorde no outro nem passa da margem.
@@ -18953,7 +18962,12 @@ function limparCifra(){
   if(r.repet) partes.push(r.repet+(r.repet===1?' sequência repetida agrupada':' sequências repetidas agrupadas'));
   if(r.parens) partes.push('parênteses retirados de '+r.parens+(r.parens===1?' linha':' linhas'));
   if(r.recuos) partes.push(r.recuos+(r.recuos===1?' linha de letra com recuo padronizado em 3 espaços':' linhas de letra com recuo padronizado em 3 espaços'));
-  if(r.ocultos) partes.push(r.ocultos+(r.ocultos===1?' caractere oculto tratado':' caracteres ocultos tratados'));
+  if(r.ocultos){
+    const NOMES = {'U+00A0':'espaço sem quebra','U+200B':'espaço de largura zero','U+200C':'não-juntor','U+200D':'juntor','U+FEFF':'BOM','U+00AD':'hífen suave','U+2060':'junção de palavras','U+200E':'marca esq→dir','U+200F':'marca dir→esq','U+2028':'separador de linha','U+2029':'separador de parágrafo','U+2800':'braille em branco','U+3000':'espaço ideográfico','U+202F':'espaço fino sem quebra'};
+    const det = Object.entries(r.achados||{}).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>v+'× '+k+(NOMES[k]?' ('+NOMES[k]+')':'')).join(', ');
+    partes.push(r.ocultos+(r.ocultos===1?' caractere oculto removido':' caracteres ocultos removidos')+(det?' — '+det:''));
+    console.info('[Limpar cifra] caracteres ocultos removidos:', r.achados);
+  }
   showToast('Cifra limpa: '+partes.join('; ')+'.');
 }
 
@@ -18981,18 +18995,17 @@ function renderNovaCifra(app){
   const det = !!d.telaDetalhes;                         // veio do editor visual ("Editar detalhes")
   const titulo = d.isNew ? 'Nova cifra' : (det ? 'Editar detalhes' : 'Editar cifra');
   const esq = det ? `<button type="button" class="btn-ghost btn-small" onclick="ncVoltarAoEditor()">← Voltar ao editor</button>` : `<button type="button" class="btn-ghost btn-small" onclick="ncCancelar()">Cancelar</button>`;
+  const pdf = d.fonte==='pdf';
+  const chave = `<div class="fonte-switch" title="De onde vem a cifra">
+          <span class="${pdf?'':'on'}" onclick="setFonte('texto')">Texto</span>
+          <div class="switch ${pdf?'on':''}" onclick="setFonte('${pdf?'texto':'pdf'}')"><div class="dot"></div></div>
+          <span class="${pdf?'on':''}" onclick="setFonte('pdf')">PDF</span>
+        </div>`;
   app.innerHTML = `
   <form id="ncForm" class="nc-form" onsubmit="submitDraft(event)">
-    <div class="ce-bar no-print">
-      <div class="ce-bar-in">
-        ${esq}
-        <span class="ce-bar-tit">${titulo}</span>
-        <button type="submit" class="btn">Salvar cifra</button>
-      </div>
-    </div>
     <div class="ce-page nc-page">
       <div class="nc-col">
-        <h2 class="nc-h">${titulo}</h2>
+        <div class="nc-head"><h2 class="nc-h">${titulo}</h2>${chave}</div>
         ${draftFormBodyHtml(d)}
         <div class="form-actions nc-acoes">
           ${det ? `<button type="button" class="btn-ghost" onclick="ncVoltarAoEditor()">← Voltar ao editor</button>` : `<button type="button" class="btn-ghost" onclick="ncCancelar()">Cancelar</button>`}
