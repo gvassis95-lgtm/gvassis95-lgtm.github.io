@@ -698,7 +698,16 @@
   .seg-toggle{display:inline-flex;border:none;background:var(--pill-bg);border-radius:999px;overflow:hidden;}
   .seg-toggle button{background:transparent;color:var(--muted);border:none;padding:8px 15px;font-size:12px;font-weight:600;}
   .seg-toggle button.active{background:var(--accent);color:#fff;}
-  .pdf-opts-modal{max-width:460px;width:100%;}
+  .pdf-opts-modal{max-width:920px;width:100%;max-height:94vh;overflow:auto;}
+  .pdf-opts-grid{display:flex;gap:28px;align-items:flex-start;}
+  .pdf-opts-col{flex:1 1 0;min-width:0;}
+  .pdf-prev-col{flex:0 0 auto;width:min(33vw,440px,calc((100vh - 190px)/1.4142));min-width:210px;}
+  .pdf-prev-page{width:100%;aspect-ratio:210/297;background:#fff;border-radius:6px;box-shadow:0 6px 22px rgba(0,0,0,.45);overflow:hidden;display:flex;align-items:center;justify-content:center;}
+  .pdf-prev-msg{color:#777;font-size:12px;text-align:center;padding:12px;}
+  .pdf-prev-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;font-size:12px;color:var(--muted);}
+  .pdf-pg-btn{background:var(--pill-bg);color:var(--text);border:none;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer;}
+  .pdf-pg-btn:disabled{opacity:.35;cursor:default;}
+  @media(max-width:720px){ .pdf-opts-grid{flex-direction:column;} .pdf-prev-col{width:min(62vw,300px);align-self:center;} }
   .pdf-opt{margin:14px 0;}
   .pdf-opt>label{display:block;font-size:13px;font-weight:600;margin-bottom:8px;color:var(--text);}
   .pdf-opt input[type=range]{width:100%;accent-color:var(--accent);}
@@ -709,7 +718,6 @@
   .pdf-sw span{width:16px;height:16px;border-radius:50%;display:block;border:1px solid rgba(128,128,128,.4);}
   .pdf-sw em{font-style:normal;}
   .pdf-sw.on{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 14%, transparent);font-weight:700;}
-  .pdf-prev{background:#fff;color:#1e1e1e;border-radius:10px;padding:12px 14px;border:1px solid var(--border);}
 
   .btn-ghost.mirror-on{background:var(--accent);color:#fff;border-color:var(--accent);}
   .chk-mini{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-weight:500;}
@@ -717,7 +725,7 @@
   .diagram-box{flex:0 0 auto;background:transparent;border:none;padding:8px 10px 4px;text-align:center;min-width:112px;}
   /* [Rodada 46] Cifra do acorde (A, E, G…) acima do diagrama maior, a pedido
      do usuário — era 15px, quase do tamanho do nome por extenso embaixo. */
-  .diagram-box .name{font-weight:800;color:var(--text);font-size:22px;line-height:1.1;margin-bottom:4px;font-family:'Montserrat',sans-serif;}
+  .diagram-box .name{font-weight:800;color:var(--text);font-size:22px;line-height:1.1;margin-bottom:10px;font-family:'Montserrat',sans-serif;}
   .diagram-box .approx{font-size:10px;color:var(--muted);margin-top:4px;}
   .chord-fullname{font-size:10px;color:var(--muted);margin-top:8px;text-transform:capitalize;line-height:1.3;min-height:13px;}
   .variant-btn{margin-top:5px;background:var(--pill-bg);border:none;color:var(--muted);font-size:10.5px;padding:5px 13px;border-radius:999px;cursor:pointer;font-family:'Montserrat',sans-serif;transition:filter .25s,color .25s;}
@@ -754,24 +762,17 @@
   /* [Rodada 144] tela "Nova cifra": mesmos campos do antigo popup, em tamanho grande */
   .nc-modo .topbar{display:none;}
   body:has(.nc-form) #whatsappBtn, body:has(.nc-form) #teHelpBtn{display:none !important;}
-  .nc-col{max-width:1000px;margin:0 auto;padding:22px 20px 90px;box-sizing:border-box;}
-  .nc-h{font-size:28px;font-weight:800;margin:6px 0 20px;}
-  .nc-col .field{margin-bottom:20px;}
-  .nc-col label{font-size:13.5px;}
-  .nc-col input:not([type=checkbox]):not([type=radio]){font-size:18px;padding:15px 18px;border-radius:12px;}
-  .nc-col #f_titulo,.nc-col #f_artista{font-size:20px;min-height:58px;box-sizing:border-box;}
-  .nc-col #f_titulo{font-weight:700;}
-  .nc-col .source-toggle button{padding:15px;font-size:14.5px;}
-  .nc-col .seg-toggle button{padding:10px 20px;font-size:13.5px;}
-  .nc-col #f_texto{font-size:15.5px;line-height:1.7;min-height:58vh;padding:18px 20px;border-radius:12px;}
-  .nc-col .cv-body{min-height:58vh;padding:18px 20px;font-size:15.5px;}
-  .nc-col .hint{font-size:13px;}
-  .nc-col .file-drop{padding:50px 20px;font-size:15px;}
-  .nc-col .ritmo-toggle{font-size:16px;padding:15px 18px;}
-  @media(max-width:640px){ .nc-col{padding:16px 14px 80px;} .nc-col .source-toggle button{font-size:12.5px;padding:12px 8px;} .nc-h{font-size:24px;} }
-  .nc-acoes{margin-top:28px;}
-  .nc-acoes .btn{padding:13px 34px;font-size:15px;}
-  .nc-acoes .btn-ghost{padding:13px 26px;font-size:15px;}
+  /* Tela de nova cifra / editar detalhes: mesmas proporções do resto do app, só com mais respiro e um campo de texto alto. */
+  .nc-col{max-width:880px;margin:0 auto;padding:20px 20px 90px;box-sizing:border-box;}
+  .nc-h{font-size:22px;font-weight:700;margin:4px 0 14px;}
+  .nc-col .field{margin-bottom:16px;}
+  .nc-col input:not([type=checkbox]):not([type=radio]){font-size:14px;padding:11px 14px;border-radius:10px;font-weight:400;}
+  .nc-col #f_texto{font-size:13.5px;line-height:1.65;min-height:52vh;padding:14px 16px;border-radius:10px;}
+  .nc-col .cv-body{min-height:52vh;padding:14px 16px;font-size:13.5px;}
+  .nc-col .file-drop{padding:36px 20px;}
+  .nc-col .cv-modos{margin:2px 0 8px;}
+  .nc-acoes{margin-top:22px;}
+  @media(max-width:640px){ .nc-col{padding:14px 14px 80px;} .nc-h{font-size:20px;} }
   .ce-title{margin-bottom:14px;}
   .viewer-title input.ce-in{display:block;width:100%;box-sizing:border-box;background:transparent;border:none;border-bottom:1px dashed var(--border);border-radius:0;padding:3px 0;color:var(--text);font-family:'Montserrat',sans-serif;outline:none;transition:border-color .2s;}
   .viewer-title input.ce-in:hover,.viewer-title input.ce-in:focus{border-bottom-color:var(--accent);}
@@ -832,7 +833,7 @@
   .tvid-btns{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
   .variant-notes{font-size:10.5px;color:var(--muted);margin-top:3px;opacity:.85;}
   .variant-notes.aviso{color:var(--accent);opacity:1;}
-  .chord-svg{width:136px;height:auto;display:block;margin:0 auto;}
+  .chord-svg{width:145px;height:auto;display:block;margin:0 auto;}
   .dict-draw-name{font-size:44px;font-weight:800;color:var(--accent);line-height:1.1;}
   .dict-draw-row{display:flex;align-items:center;justify-content:center;gap:26px;flex-wrap:wrap;}
   .dict-neck-picker{display:flex;flex-direction:column;align-items:center;gap:8px;}
@@ -862,8 +863,8 @@
   .dict-suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;max-height:300px;overflow-y:auto;background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.28);padding:6px;display:flex;flex-direction:column;}
   .dict-suggest-item{background:none;border:none;text-align:left;padding:9px 12px;border-radius:8px;font-size:14.5px;font-weight:600;color:var(--text);}
   .dict-suggest-item:hover,.dict-suggest-item.active{background:color-mix(in srgb, var(--accent) 16%, transparent);color:var(--accent);}
-  /* [Rodada 146] Horizontal na MESMA escala da vertical (≈1,17px por unidade), sem achatar. */
-  .chord-svg.chord-svg-h{width:173px;height:auto;margin:15px auto;}
+  /* Horizontal = vertical girado 90°, mesma escala (tamanho definido inline no SVG). */
+  .chord-svg.chord-svg-h{max-width:none;}
   .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6;}
   .modal-bg{position:fixed;inset:0;background:rgba(20,15,10,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;}
   /* Fundo mais escuro/desfocado usado especificamente no modal de "Editar
@@ -975,7 +976,7 @@
   .yt-preview-empty{color:var(--muted);font-size:12.5px;padding:20px;text-align:center;}
 
   /* ===== Painel flutuante de vídeo (YouTube) na página da cifra ===== */
-  .yt-video-panel{position:fixed;top:88px;right:24px;width:300px;z-index:58;background:var(--bg-panel);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden;border:1px solid var(--border);}
+  .yt-video-panel{position:fixed;top:88px;right:24px;width:300px;z-index:49;background:var(--bg-panel);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden;border:1px solid var(--border);}
   .yt-video-drag{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 10px;background:var(--bg-panel-2);cursor:grab;user-select:none;touch-action:none;}
   .yt-video-drag:active{cursor:grabbing;}
   .yt-drag-dots{color:var(--muted);font-size:14px;letter-spacing:1px;line-height:1;pointer-events:none;}
@@ -2542,7 +2543,8 @@ function expandTabs(line, tabSize){
 function cleanPastedLine(line){
   line = expandTabs(line);
   // Strips copy-paste leftovers seen from some sites/apps, e.g. `">F#m` or `'>C7`, leaving just the chord line.
-  return line.replace(/^[\s"'\u2018\u2019\u201c\u201d]*>+\s*/, '');
+  // [Rodada 150] Só remove o resíduo quando há ASPAS antes do ">" (o caso real); um ">" solto faz parte do texto e é preservado.
+  return line.replace(/^\s*["'\u2018\u2019\u201c\u201d]+\s*>+\s*/, '');
 }
 // Kept only to migrate cifras saved by older versions of this app (which stored a structured
 // "linhas" format instead of plain text) into the current plain-text "corpo" format.
@@ -2588,9 +2590,12 @@ function applyInlineFormatting(text){
     let html=escapeHtml(parte);
     if(idx%2===1) return html;
     html=html.replace(/\{\{c([1-5]):(.*?)\}\}/g, (m,ci,inner)=> `<span style="color:${FORMAT_COLORS[ci-1]}">${inner}</span>`);
-    html=html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-    html=html.replace(/\/\/(.+?)\/\//g, '<em>$1</em>');
-    html=html.replace(/__(.+?)__/g, '<u>$1</u>');
+    // [Rodada 150] Marcadores só valem quando bem formados: colados no texto (sem espaço logo depois de abrir / antes de fechar),
+    // sem outro marcador igual encostado e, no "//", nunca dentro de endereços (http://…). Assim texto colado como
+    // "Solo // Riff // fim", "http://site//x" ou "____" aparece exatamente como foi colado.
+    html=html.replace(/(?<![*\\w])\*\*(?=[^\s*])(.+?)(?<=[^\s*])\*\*(?![*\w])/g, '<strong>$1</strong>');
+    html=html.replace(/(?<![\/:\w])\/\/(?=[^\s\/])(.+?)(?<=[^\s\/])\/\/(?![\/\w])/g, '<em>$1</em>');
+    html=html.replace(/(?<![_\w])__(?=[^\s_])(.+?)(?<=[^\s_])__(?![_\w])/g, '<u>$1</u>');
     return html;
   }).join('');
 }
@@ -2609,7 +2614,7 @@ function renderCifraBodyText(corpo, semis, preferFlat){
       const rendered = line.replace(/\S+/g, tok=>{
         const info = chordColorInfo(tok), parts=chordTokenParts(tok);
         if(!parts) return escapeHtml(tok);
-        const nt = transposeToken(parts.chord, semis, preferFlat);
+        const nt = semis===0 ? parts.chord : transposeToken(parts.chord, semis, preferFlat);   // sem transposição: o acorde aparece EXATAMENTE como foi escrito (Bb continua Bb)
         if(!chordSeen.includes(nt)) chordSeen.push(nt);
         const colorStyle = info.colorIdx ? ` style="color:${FORMAT_COLORS[info.colorIdx-1]}"` : '';
         return `${escapeHtml(parts.prefix)}<span class="chord"${colorStyle} onclick="showChordPopup('${nt.replace(/'/g,"\\'")}')">${escapeHtml(nt)}</span>${escapeHtml(parts.suffix)}`;
@@ -3076,76 +3081,67 @@ function getDiagram(rootSharpName, quality, bassPc){
 const STRING_THICKNESS = [2.3,1.95,1.6,1.3,1.05,0.85]; // low E (thick) -> high e (thin)
 function chordDiagramSVG(frets, base, barre, orientation, mirror, fingers, capo){
   fingers = fingers || assignFingersHeuristic(frets);
-  let f = mirror ? frets.slice().reverse() : frets;
-  let fg = mirror ? fingers.slice().reverse() : fingers;
-  let thick = mirror ? STRING_THICKNESS.slice().reverse() : STRING_THICKNESS;
+  const horiz = orientation==='h';
+  // Vertical: espelhar inverte a ordem das cordas. Horizontal = o vertical "deitado" (girado 90°, idêntico);
+  // nele, espelhar inverte esquerda/direita (a pestana/nut vai pra direita).
+  let f = (mirror && !horiz) ? frets.slice().reverse() : frets;
+  let fg = (mirror && !horiz) ? fingers.slice().reverse() : fingers;
+  let thick = (mirror && !horiz) ? STRING_THICKNESS.slice().reverse() : STRING_THICKNESS;
   const nf=5, text=getComputedStyle(document.body).getPropertyValue('--text').trim()||'#f3efe6';
   const accent=getComputedStyle(document.body).getPropertyValue('--accent').trim()||'#bf622c';
-  const danger=getComputedStyle(document.body).getPropertyValue('--danger').trim()||'#c15b3f';
   const showCapo = !!capo && base===1;
-  // find the lowest (leftmost, low-E-ward) non-muted string; if it's open, it's the chord's bass note
   let bassIdx=-1; for(let i=0;i<f.length;i++){ if(f[i]!=='x'){ bassIdx=i; break; } }
-  if(orientation==='h'){
-    // [Rodada 146] Espelhar na horizontal = inverter esquerda/direita (pestana/nut vai pra direita).
-    // As cordas mantêm a ordem; só o braço é espelhado.
-    const ys=[10,26,42,58,74,90], fx=36, gap=17, W=gap*nf;
-    const hm = !!mirror;
-    f = frets; fg = fingers; thick = STRING_THICKNESS;
-    bassIdx=-1; for(let i=0;i<f.length;i++){ if(f[i]!=='x'){ bassIdx=i; break; } }
-    const X = v => hm ? (fx+W)-(v-fx) : v;
-    const yOff = showCapo ? 18 : 0;
-    const hTop = showCapo ? 0 : (base>1 ? -10 : 2), hBot = 100+yOff;
-    let s=`<svg viewBox="0 ${hTop} 148 ${hBot-hTop}" class="chord-svg chord-svg-h" xmlns="http://www.w3.org/2000/svg">`;
-    ys.forEach((y,i)=> s+=`<line x1="${fx}" y1="${y+yOff}" x2="${fx+W}" y2="${y+yOff}" stroke="${text}" stroke-width="${thick[i]}"/>`);
-    for(let fr=0; fr<=nf; fr++){ const x=X(fx+fr*gap); const th=(base===1&&fr===0)?3:1; s+=`<line x1="${x}" y1="${6+yOff}" x2="${x}" y2="${94+yOff}" stroke="${text}" stroke-width="${th}"/>`; }
-    if(base>1) s+=`<text x="${hm? fx+W+4 : fx-4}" y="${-2+yOff}" font-size="8" fill="${text}" text-anchor="${hm?'start':'start'}">${base}ª</text>`;
-    if(showCapo){ s+=`<rect x="${fx-24}" y="0" width="${W+24}" height="13" rx="6.5" fill="${accent}"/><text x="${fx-12+W/2}" y="9.3" font-size="9" fill="#fff" font-weight="700" text-anchor="middle" letter-spacing="1">Capo ${capo}</text>`; }
-    const barreIdx = new Set();
-    if(barre){ const idxs=f.map((v,i)=>(v===barre && fg[i]===1)?i:-1).filter(i=>i>=0);
-      if(idxs.length>1 && barre>=base && barre<=base+nf-1){ const x=X(fx+(barre-base+0.5)*gap), y1=ys[Math.min(...idxs)]+yOff, y2=ys[Math.max(...idxs)]+yOff; idxs.forEach(i=>barreIdx.add(i));
-        s+=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${accent}" stroke-width="7" stroke-linecap="round"/>`; } }
-    const mx = hm ? fx+W+16 : fx-16;
-    f.forEach((v,i)=>{ const y=ys[i]+yOff;
-      if(v==='x'){ s+=`<text x="${mx}" y="${y}" font-size="16" fill="${text}" font-weight="700" text-anchor="middle" dominant-baseline="central">×</text>`; }
-      else if(v===0){ const filled = i===bassIdx;
-        s+= filled ? `<circle cx="${mx}" cy="${y}" r="4.5" fill="${text}"/>` : `<circle cx="${mx}" cy="${y}" r="4.5" fill="none" stroke="${text}" stroke-width="1.4"/>`;
-      }
-      if(v!=='x' && v>0 && v>=base && v<=base+nf-1 && !barreIdx.has(i)){ const x=X(fx+(v-base+0.5)*gap);
-        s+=`<circle cx="${x}" cy="${y}" r="7" fill="${accent}"/>`;
-        if(fg[i]) s+=`<text x="${x}" y="${y+3.3}" font-size="9" fill="#fff" font-weight="700" text-anchor="middle">${fg[i]}</text>`;
-      }
-    });
-    s+='</svg>'; return s;
-  }
-  // vertical: espelhar = inverter a ordem das cordas (esquerda/direita)
   const xs=[10,26,42,58,74,90], fyBase=32, gap=20;
   const yOff = showCapo ? 10 : 0;
   const fy = fyBase + yOff;
-  // [Rodada 85] Espaço reservado à esquerda (viewBox começa em -16 em vez de 0)
-  // só pro número da casa inicial (ex. "7ª") ter onde respirar — antes ele saía
-  // em x=0, quase colado na primeira corda (x=10), difícil de ler. As demais
-  // coordenadas do diagrama continuam as mesmas, só ganharam essa margem extra.
-  // [Rodada 146] Sem capo, corta o vazio acima do × / ○ (antes ~20 unidades) pra o nome ficar colado no diagrama.
+  // Caixa simétrica em volta do centro das cordas (x=50): o nome do acorde fica exatamente centralizado no diagrama.
+  const vbX0 = -12, vbW = 124;
   const vbTop = showCapo ? 0 : 12;
-  let s=`<svg viewBox="-16 ${vbTop} 116 ${136+yOff-vbTop}" class="chord-svg" xmlns="http://www.w3.org/2000/svg">`;
-  xs.forEach((x,i)=> s+=`<line x1="${x}" y1="${fy}" x2="${x}" y2="${fy+gap*nf}" stroke="${text}" stroke-width="${thick[i]}"/>`);
-  for(let fr=0; fr<=nf; fr++){ const y=fy+fr*gap; const th=(base===1&&fr===0)?3:1; s+=`<line x1="10" y1="${y}" x2="90" y2="${y}" stroke="${text}" stroke-width="${th}"/>`; }
-  if(base>1) s+=`<text x="2" y="${fy+gap*0.7}" font-size="9" fill="${text}" text-anchor="end">${base}ª</text>`;
-  if(showCapo){ s+=`<rect x="7" y="0" width="86" height="15" rx="7.5" fill="${accent}"/><text x="50" y="10.5" font-size="10" fill="#fff" font-weight="700" text-anchor="middle" letter-spacing="1">Capo ${capo}</text>`; }
-  // [Rodada 119/120] pestana = UMA barra sólida contínua e fina, sem número (o "1" fica subentendido)
+  const vbH = 136 + yOff - vbTop;
+  const PX = 145/vbW;   // px por unidade (igual nas duas orientações)
+  // Mapeamento: vertical = identidade; horizontal = giro de 90° anti-horário (nut à esquerda, corda grave embaixo).
+  // Na horizontal a caixa é simétrica em volta do CENTRO DA GRADE (e não dos símbolos × ○), pra o nome ficar centralizado nela.
+  const gC = fy + gap*nf/2;                    // centro da grade (no eixo vertical original)
+  const hLo = vbTop, hHi = 2*gC - vbTop;       // intervalo simétrico em volta de gC
+  const hW = hHi - hLo;
+  const M = horiz
+    ? (x,y)=>{ let X = y - hLo; if(mirror) X = hW - X; return [X, (vbX0+vbW) - x]; }
+    : (x,y)=>[x,y];
+  const n = v=>Math.round(v*100)/100;
+  const line = (x1,y1,x2,y2,sw,extra)=>{ const [a,b]=M(x1,y1), [c,d]=M(x2,y2); return `<line x1="${n(a)}" y1="${n(b)}" x2="${n(c)}" y2="${n(d)}" stroke="${extra&&extra.col||text}" stroke-width="${sw}"${extra&&extra.cap?' stroke-linecap="round"':''}/>`; };
+  const circ = (cx,cy,r,attrs)=>{ const [a,b]=M(cx,cy); return `<circle cx="${n(a)}" cy="${n(b)}" r="${r}" ${attrs}/>`; };
+  const txt = (x,y,str,attrs,dy)=>{ const [a,b]=M(x,y); return `<text x="${n(a)}" y="${n(b+(dy||0))}" ${attrs}>${str}</text>`; };
+  let s = horiz
+    ? `<svg viewBox="0 0 ${hW} ${vbW}" class="chord-svg chord-svg-h" style="width:${n(hW*PX)}px;height:${n(vbW*PX)}px" xmlns="http://www.w3.org/2000/svg">`
+    : `<svg viewBox="${vbX0} ${vbTop} ${vbW} ${vbH}" class="chord-svg" xmlns="http://www.w3.org/2000/svg">`;
+  xs.forEach((x,i)=> s+=line(x,fy,x,fy+gap*nf,thick[i]));
+  for(let fr=0; fr<=nf; fr++){ const y=fy+fr*gap; s+=line(10,y,90,y,(base===1&&fr===0)?3:1); }
+  if(base>1){ s+= horiz
+    ? txt(2,fy+gap*0.5,`${base}ª`,`font-size="9" fill="${text}" text-anchor="middle"`,3)
+    : txt(2,fy+gap*0.7,`${base}ª`,`font-size="9" fill="${text}" text-anchor="end"`); }
+  if(showCapo){
+    if(horiz){
+      const [x1,y1]=M(7,0), [x2,y2]=M(93,15);
+      const rx=Math.min(x1,x2), ry=Math.min(y1,y2), rw=Math.abs(x2-x1), rh=Math.abs(y2-y1);
+      s+=`<rect x="${n(rx)}" y="${n(ry)}" width="${n(rw)}" height="${n(rh)}" rx="7.5" fill="${accent}"/><text x="${n(rx+rw/2)}" y="${n(ry+rh/2)}" font-size="10" fill="#fff" font-weight="700" text-anchor="middle" dominant-baseline="central" letter-spacing="1" transform="rotate(-90 ${n(rx+rw/2)} ${n(ry+rh/2)})">Capo ${capo}</text>`;
+    } else {
+      s+=`<rect x="7" y="0" width="86" height="15" rx="7.5" fill="${accent}"/><text x="50" y="10.5" font-size="10" fill="#fff" font-weight="700" text-anchor="middle" letter-spacing="1">Capo ${capo}</text>`;
+    }
+  }
+  // pestana = UMA barra sólida contínua e fina, sem número (o "1" fica subentendido)
   const barreIdx = new Set();
   if(barre){ const idxs=f.map((v,i)=>(v===barre && fg[i]===1)?i:-1).filter(i=>i>=0);
-    if(idxs.length>1 && barre>=base && barre<=base+nf-1){ const y=fy+(barre-base+0.5)*gap, x1=xs[Math.min(...idxs)], x2=xs[Math.max(...idxs)]; idxs.forEach(i=>barreIdx.add(i));
-      s+=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${accent}" stroke-width="7" stroke-linecap="round"/>`; } }
+    if(idxs.length>1 && barre>=base && barre<=base+nf-1){ const y=fy+(barre-base+0.5)*gap; idxs.forEach(i=>barreIdx.add(i));
+      s+=line(xs[Math.min(...idxs)],y,xs[Math.max(...idxs)],y,7,{col:accent,cap:true}); } }
   f.forEach((v,i)=>{ const x=xs[i];
     // topo da corda: × só para corda abafada, ○ só para corda solta; corda pressionada fica limpa
-    if(v==='x'){ s+=`<text x="${x}" y="${fy-12}" font-size="16" fill="${text}" font-weight="700" text-anchor="middle" dominant-baseline="central">×</text>`; }
+    if(v==='x'){ s+=txt(x,fy-12,'×',`font-size="16" fill="${text}" font-weight="700" text-anchor="middle" dominant-baseline="central"`); }
     else if(v===0){ const filled = i===bassIdx;
-      s+= filled ? `<circle cx="${x}" cy="${fy-12}" r="4.5" fill="${text}"/>` : `<circle cx="${x}" cy="${fy-12}" r="4.5" fill="none" stroke="${text}" stroke-width="1.4"/>`;
+      s+= filled ? circ(x,fy-12,4.5,`fill="${text}"`) : circ(x,fy-12,4.5,`fill="none" stroke="${text}" stroke-width="1.4"`);
     }
     if(v!=='x' && v>0 && v>=base && v<=base+nf-1 && !barreIdx.has(i)){ const y=fy+(v-base+0.5)*gap;
-      s+=`<circle cx="${x}" cy="${y}" r="7" fill="${accent}"/>`;
-      if(fg[i]) s+=`<text x="${x}" y="${y+3.3}" font-size="9" fill="#fff" font-weight="700" text-anchor="middle">${fg[i]}</text>`;
+      s+=circ(x,y,7,`fill="${accent}"`);
+      if(fg[i]) s+=txt(x,y,String(fg[i]),`font-size="9" fill="#fff" font-weight="700" text-anchor="middle"`,3.3);
     }
   });
   s+='</svg>'; return s;
@@ -13184,8 +13180,10 @@ async function ensureRobotoMonoLoaded(){
 
 // ---------- opções do PDF da cifra (popup) + rodapé ----------
 let PDF_OPTS = {size:10.5, cor:'padrao', cols:1};
+const PDF_CIFRA_CORES = [['padrao','Laranja','#bf622c'],['#8c4a2f','Terracota','#8c4a2f'],['#5e3b25','Café','#5e3b25'],['#3a3a3a','Grafite','#3a3a3a']];
 try{ const sv = JSON.parse(localStorage.getItem('pdfOptsCifra')||'null'); if(sv && typeof sv==='object') PDF_OPTS = Object.assign(PDF_OPTS, sv); }catch(e){}
-const PDF_CIFRA_CORES = [['padrao','Padrão','#bf622c'],['#bf622c','Laranja','#bf622c'],['#111111','Preto','#111111'],['#1d4ed8','Azul','#1d4ed8'],['#b91c1c','Vermelho','#b91c1c'],['#15803d','Verde','#15803d'],['#7e22ce','Roxo','#7e22ce']];
+if(!PDF_CIFRA_CORES.some(c=>c[0]===PDF_OPTS.cor)) PDF_OPTS.cor = 'padrao';
+const PDFPREV = {doc:null, pagina:1, total:0, token:0, timer:null};
 function abrirOpcoesPdf(){
   if(!state.detailCache[state.cifraSelId]){ showToast('Cifra não carregada ainda, tente de novo em instantes.', true); return; }
   fechaOpcoesPdf();
@@ -13195,38 +13193,88 @@ function abrirOpcoesPdf(){
   bg.onclick = ev=>{ if(ev.target===bg) fechaOpcoesPdf(); };
   bg.innerHTML = `<div class="modal pdf-opts-modal" role="dialog" aria-label="Opções do PDF">
     <h2 style="margin-top:0;">Baixar PDF</h2>
-    <div class="pdf-opt">
-      <label>Tamanho da fonte <b id="pdfOptSizeVal">${o.size}</b> pt</label>
-      <input type="range" id="pdfOptSize" min="8" max="16" step="0.5" value="${o.size}" oninput="pdfOptSet('size', parseFloat(this.value))">
-    </div>
-    <div class="pdf-opt">
-      <label>Cor dos acordes</label>
-      <div class="pdf-swatches" id="pdfOptCores">${PDF_CIFRA_CORES.map(([v,n,hex])=>`<button type="button" class="pdf-sw${o.cor===v?' on':''}" data-v="${v}" title="${n}" onclick="pdfOptSet('cor','${v}')"><span style="background:${hex}"></span><em>${n}</em></button>`).join('')}</div>
-    </div>
-    <div class="pdf-opt">
-      <label class="pdf-chk"><input type="checkbox" id="pdfOptCols" ${o.cols===2?'checked':''} onchange="pdfOptSet('cols', this.checked?2:1)"> Cifra em 2 colunas</label>
-    </div>
-    <div class="pdf-prev" id="pdfOptPrev"></div>
-    <div class="modal-actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
-      <button type="button" class="btn-ghost" onclick="fechaOpcoesPdf()">Cancelar</button>
-      <button type="button" class="btn" id="pdfOptGo" onclick="confirmaOpcoesPdf()">Baixar PDF</button>
+    <div class="pdf-opts-grid">
+      <div class="pdf-opts-col">
+        <div class="pdf-opt">
+          <label>Tamanho da fonte <b id="pdfOptSizeVal">${o.size}</b> pt</label>
+          <input type="range" id="pdfOptSize" min="8" max="16" step="0.5" value="${o.size}" oninput="pdfOptSet('size', parseFloat(this.value))">
+        </div>
+        <div class="pdf-opt">
+          <label>Cor dos acordes</label>
+          <div class="pdf-swatches" id="pdfOptCores">${PDF_CIFRA_CORES.map(([v,n,hex])=>`<button type="button" class="pdf-sw${o.cor===v?' on':''}" data-v="${v}" title="${n}" onclick="pdfOptSet('cor','${v}')"><span style="background:${hex}"></span><em>${n}</em></button>`).join('')}</div>
+        </div>
+        <div class="pdf-opt">
+          <label class="pdf-chk"><input type="checkbox" id="pdfOptCols" ${o.cols===2?'checked':''} onchange="pdfOptSet('cols', this.checked?2:1)"> Cifra em 2 colunas</label>
+          <div class="hint" id="pdfOptHint" style="margin-top:6px;">Em 2 colunas, a fonte pode diminuir sozinha para as linhas caberem.</div>
+        </div>
+        <div class="modal-actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:22px;">
+          <button type="button" class="btn-ghost" onclick="fechaOpcoesPdf()">Cancelar</button>
+          <button type="button" class="btn" id="pdfOptGo" onclick="confirmaOpcoesPdf()">Baixar PDF</button>
+        </div>
+      </div>
+      <div class="pdf-prev-col">
+        <div class="pdf-prev-page" id="pdfOptPrev"><span class="pdf-prev-msg">Gerando prévia…</span></div>
+        <div class="pdf-prev-nav" id="pdfOptNav"></div>
+      </div>
     </div>
   </div>`;
   document.body.appendChild(bg);
-  pdfOptPreview();
+  pdfOptPreview(true);
 }
-function fechaOpcoesPdf(){ const el = document.getElementById('pdfOptsBg'); if(el) el.remove(); }
+function fechaOpcoesPdf(){
+  const el = document.getElementById('pdfOptsBg'); if(el) el.remove();
+  clearTimeout(PDFPREV.timer); PDFPREV.token++; PDFPREV.doc = null;
+}
 function pdfOptSet(k, v){
   PDF_OPTS[k] = v;
   if(k==='size'){ const e = document.getElementById('pdfOptSizeVal'); if(e) e.textContent = v; }
   if(k==='cor') document.querySelectorAll('#pdfOptCores .pdf-sw').forEach(b=>b.classList.toggle('on', b.dataset.v===String(v)));
   pdfOptPreview();
 }
-function pdfOptPreview(){
+// Prévia: gera o PDF de verdade em memória e desenha a página inteira (pdf.js) numa miniatura.
+function pdfOptPreview(agora){
+  clearTimeout(PDFPREV.timer);
+  PDFPREV.timer = setTimeout(pdfOptPreviewRun, agora ? 30 : 260);
+}
+async function pdfOptPreviewRun(){
   const el = document.getElementById('pdfOptPrev'); if(!el) return;
-  const o = PDF_OPTS, cor = o.cor==='padrao' ? '#bf622c' : o.cor;
-  const px = Math.round(o.size*1.25);
-  el.innerHTML = `<div style="font-family:'Roboto Mono',monospace;font-size:${px}px;line-height:1.5;white-space:pre;overflow:hidden;"><span style="color:${cor};font-weight:700;">Am        G         C</span>\nEssa é a letra da música\n<span style="color:${cor};font-weight:700;">F         Dm        E7</span>\nVeja como fica no papel</div>${o.cols===2?'<div class="hint" style="margin-top:6px;">Em 2 colunas, a fonte pode diminuir sozinha para as linhas caberem.</div>':''}`;
+  const my = ++PDFPREV.token;
+  try{
+    const r = await construirPdfCifra(Object.assign({}, PDF_OPTS, {_preview:true}));
+    if(my!==PDFPREV.token || !document.getElementById('pdfOptPrev')) return;
+    const lib = await pdfGarantirLib();
+    if(!lib.GlobalWorkerOptions.workerSrc) lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const doc = await lib.getDocument({data: new Uint8Array(r.doc.output('arraybuffer'))}).promise;
+    if(my!==PDFPREV.token || !document.getElementById('pdfOptPrev')) return;
+    PDFPREV.doc = doc; PDFPREV.total = doc.numPages;
+    if(PDFPREV.pagina > doc.numPages) PDFPREV.pagina = doc.numPages;
+    if(PDFPREV.pagina < 1) PDFPREV.pagina = 1;
+    await pdfOptDesenha(my);
+  }catch(err){
+    console.error('prévia do PDF', err);
+    const e2 = document.getElementById('pdfOptPrev');
+    if(e2 && my===PDFPREV.token) e2.innerHTML = '<span class="pdf-prev-msg">Não foi possível mostrar a prévia.<br>O download continua funcionando.</span>';
+  }
+}
+async function pdfOptDesenha(my){
+  const el = document.getElementById('pdfOptPrev'); if(!el || !PDFPREV.doc) return;
+  const page = await PDFPREV.doc.getPage(PDFPREV.pagina);
+  if(my!==undefined && my!==PDFPREV.token) return;
+  const w = el.clientWidth || 300, dpr = Math.min(2.5, (window.devicePixelRatio||1)*1.25);
+  const vp0 = page.getViewport({scale:1}), esc = (w*dpr)/vp0.width, vp = page.getViewport({scale:esc});
+  const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+  cv.style.cssText = 'width:100%;height:100%;display:block;';
+  await page.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
+  if(my!==undefined && my!==PDFPREV.token) return;
+  el.innerHTML = ''; el.appendChild(cv);
+  const nav = document.getElementById('pdfOptNav');
+  if(nav) nav.innerHTML = PDFPREV.total>1
+    ? `<button type="button" class="pdf-pg-btn" onclick="pdfOptPag(-1)" ${PDFPREV.pagina<=1?'disabled':''} aria-label="Página anterior">‹</button><span>Página ${PDFPREV.pagina} de ${PDFPREV.total}</span><button type="button" class="pdf-pg-btn" onclick="pdfOptPag(1)" ${PDFPREV.pagina>=PDFPREV.total?'disabled':''} aria-label="Próxima página">›</button>`
+    : `<span>1 página</span>`;
+}
+function pdfOptPag(d){
+  const n = PDFPREV.pagina + d; if(n<1 || n>PDFPREV.total) return;
+  PDFPREV.pagina = n; pdfOptDesenha(PDFPREV.token);
 }
 function confirmaOpcoesPdf(){
   try{ localStorage.setItem('pdfOptsCifra', JSON.stringify(PDF_OPTS)); }catch(e){}
@@ -13259,13 +13307,12 @@ async function pdfLogoPreparada(){
 function pdfRodape(doc, n, logo, fonte, marginX, pageW){
   const H = 297, hasGS = typeof doc.GState==='function';
   const op = v=>{ if(hasGS) doc.setGState(new doc.GState({opacity:v})); };
-  const A = [191,98,44], B = [236,170,120];
-  // véu suave de baixo pra cima (retângulos empilhados até a borda: sem emendas visíveis)
-  const strips = 24, y0 = H-15, hs = 15/strips;
-  doc.setFillColor(A[0],A[1],A[2]);
-  if(hasGS){ op(0.0075); for(let i=0;i<strips;i++){ doc.rect(0, y0+i*hs, pageW, H-(y0+i*hs), 'F'); } }
-  else{ doc.setFillColor(251,243,236); doc.rect(0, H-9, pageW, 9, 'F'); }
-  // faixa fina com gradiente horizontal
+  const A = [110,110,110], B = [200,200,200];
+  // véu cinza suave de baixo pra cima (retângulos empilhados até a borda: sem emendas visíveis)
+  const strips = 24, y0 = H-17, hs = 17/strips;
+  if(hasGS){ doc.setFillColor(A[0],A[1],A[2]); op(0.0075); for(let i=0;i<strips;i++){ doc.rect(0, y0+i*hs, pageW, H-(y0+i*hs), 'F'); } }
+  else{ doc.setFillColor(242,242,242); doc.rect(0, H-10, pageW, 10, 'F'); }
+  // faixa fina com gradiente horizontal (cinza escuro → claro)
   const seg = 60, sw = pageW/seg;
   for(let i=0;i<seg;i++){
     const t = i/(seg-1);
@@ -13274,26 +13321,19 @@ function pdfRodape(doc, n, logo, fonte, marginX, pageW){
   }
   op(1);
   if(logo && logo.w && logo.h){
-    const lh = 7, lw = Math.min(42, lh*logo.w/logo.h), lh2 = lw*logo.h/logo.w;
-    op(0.85); doc.addImage(logo.url, 'PNG', marginX, H-12.2+(lh-lh2)/2, lw, lh2); op(1);
+    const lw = Math.min(60, 10.5*logo.w/logo.h), lh = lw*logo.h/logo.w;
+    op(0.9); doc.addImage(logo.url, 'PNG', marginX, H-9.2-lh/2, lw, lh); op(1);
   }
-  const cx = pageW-marginX-4.2, cy = H-8.7;
-  doc.setFillColor(A[0],A[1],A[2]); doc.circle(cx, cy, 4.2, 'F');
-  doc.setFont(fonte,'bold'); doc.setFontSize(n>99?6.5:8.5); doc.setTextColor(255,255,255);
-  doc.text(String(n), cx, cy, {align:'center', baseline:'middle'});
+  doc.setFont(fonte,'normal'); doc.setFontSize(9); doc.setTextColor(95,95,95);
+  doc.text(String(n), pageW-marginX, H-9.2, {align:'right', baseline:'middle'});
 }
 
-async function exportPdf(o){
-  logDebug('Salvar PDF clicado');
+async function construirPdfCifra(o){
   const opts = Object.assign({size:10.5, cor:'padrao', cols:1}, o||{});
-  try{
-    if(!window.jspdf || !window.jspdf.jsPDF){
-      showToast('Não foi possível carregar o gerador de PDF. Verifique sua conexão e tente novamente.', true);
-      logDebug('jsPDF indisponível');
-      return;
-    }
+  {
+    if(!window.jspdf || !window.jspdf.jsPDF) throw new Error('Não foi possível carregar o gerador de PDF. Verifique sua conexão e tente novamente.');
     const c = state.detailCache[state.cifraSelId];
-    if(!c){ showToast('Cifra não carregada ainda, tente de novo em instantes.', true); return; }
+    if(!c) throw new Error('Cifra não carregada ainda, tente de novo em instantes.');
     const preferFlat = FLAT_KEYS.includes(c.tom);
     const tomAtual = transposeKeyName(c.tom||'C', state.semis, preferFlat);
     const { jsPDF } = window.jspdf;
@@ -13345,7 +13385,7 @@ async function exportPdf(o){
       const charW10 = doc.getTextWidth('M');
       const maxLen = Math.max(1, ...rawLines.map(l=>l.replace(/\s+$/,'').length));
       const fsFit = Math.floor(colW/((maxLen+1)*charW10)*10*10)/10;
-      if(fsFit < 6.5){ cols = 1; colW = fullW; showToast('Algumas linhas são longas demais para 2 colunas: o PDF foi feito em 1 coluna.'); }
+      if(fsFit < 6.5){ cols = 1; colW = fullW; if(!opts._preview) showToast('Algumas linhas são longas demais para 2 colunas: o PDF foi feito em 1 coluna.'); }
       else fs = Math.min(fs, fsFit);
     }
     if(cols===1){
@@ -13391,7 +13431,7 @@ async function exportPdf(o){
           const spaces = part[1], token = part[2], info = chordColorInfo(token);
           cursorX += doc.getTextWidth(spaces);
           const cp = chordTokenParts(token);
-          const nt = cp ? transposeToken(cp.chord, state.semis, preferFlat) : info.chord;
+          const nt = cp ? (state.semis===0 ? cp.chord : transposeToken(cp.chord, state.semis, preferFlat)) : info.chord;
           const p = cp ? parseChord(cp.chord) : null; if(p && !chordSeen.includes(nt)) chordSeen.push(nt);
           const rgb = /^#[0-9a-f]{6}$/i.test(opts.cor||'') ? opts.cor : (info.colorIdx ? FORMAT_COLORS[info.colorIdx-1] : '#bf622c');
           const rr = parseInt(rgb.slice(1,3),16), gg = parseInt(rgb.slice(3,5),16), bb = parseInt(rgb.slice(5,7),16);
@@ -13416,7 +13456,9 @@ async function exportPdf(o){
       const contentW = perRow*boxW + (perRow-1)*gapX;
       const startX = (pageW-contentW)/2;
       const rowH = (146 + (c.capo?15:0))*(boxW/100) + 6;
-      if(y > pageBottom - rowH*0.4){ doc.addPage(); y = 20; }
+      // [Rodada 147] Se os diagramas não cabem inteiros no que resta da página, vão TODOS juntos pra uma página nova.
+      const nRows = Math.ceil(chordSeen.length/perRow);
+      if(y + 9 + nRows*rowH > pageBottom + 4){ doc.addPage(); y = 20; }
       doc.setFont(uiFont,'bold'); doc.setFontSize(14); doc.setTextColor(30,30,30);
       doc.text('Acordes desta música', pageW/2, y, {align:'center'}); y += 9;
       let col = 0;
@@ -13436,7 +13478,14 @@ async function exportPdf(o){
 
     const nomeBase = [c.titulo, c.artista].map(v=>String(v||'').trim()).filter(Boolean).join(' - ') || 'Cifra';
     const nomeArquivo = nomeBase.replace(/[\\/:*?\"<>|]+/g,'').replace(/\s+/g,' ').trim()+'.pdf';
-    doc.save(nomeArquivo);
+    return {doc, nomeArquivo};
+  }
+}
+async function exportPdf(o){
+  logDebug('Salvar PDF clicado');
+  try{
+    const r = await construirPdfCifra(o);
+    r.doc.save(r.nomeArquivo);
     showToast('PDF gerado com sucesso.');
     logDebug('PDF salvo com sucesso');
   }catch(err){
@@ -17567,10 +17616,10 @@ function renderApp(){
             <button class="${state.diagOrient==='v'?'active':''}" onclick="setDiagOrient('v')">Vertical</button>
             <button class="${state.diagOrient==='h'?'active':''}" onclick="setDiagOrient('h')">Horizontal</button>
           </div>
-          <button type="button" class="btn-ghost btn-small ${state.diagMirror?'mirror-on':''}" onclick="toggleMirror()" title="Espelhar os diagramas (esquerda/direita)">⇄ Espelhar</button>
+          ${state.diagOrient==='h'?`<button type="button" class="btn-ghost btn-small ${state.diagMirror?'mirror-on':''}" onclick="toggleMirror()" title="Espelhar os diagramas (pestana à direita)">⇄ Espelhar</button>`:''}
           ${c.chordOverrides && Object.keys(c.chordOverrides).length ? `<button type="button" class="btn-ghost btn-small" onclick="clearAllChordOverrides()">Restaurar todos ao padrão</button>` : ''}
         </div>
-        ${diagramsRowHtml(chordSeen, state.diagOrient, state.diagMirror, c.chordOverrides, c.capo||0)}
+        ${diagramsRowHtml(chordSeen, state.diagOrient, state.diagOrient==='h' && state.diagMirror, c.chordOverrides, c.capo||0)}
       </div>
       ${draftModalHtml()}
     `;
@@ -17920,29 +17969,53 @@ function draftFormBodyHtml(d){
 // [Rodada 146] "Limpar cifra": tira marcações [Refrão], [Primeira Parte]… (mantém [Intro] e repetições como [2x])
 // e caracteres invisíveis/ocultos. O espaço comum é mantido; espaços "exóticos" (ex.: espaço sem quebra) viram espaço comum.
 function limpaCifraTexto(txt){
-  let ocultos = 0, marcas = 0;
+  let ocultos = 0, marcas = 0, acima = 0, repet = 0, parens = 0;
   let t = String(txt||'').replace(/\r\n?/g, '\n');
   // espaços especiais → espaço comum (preserva o alinhamento dos acordes)
   t = t.replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, ()=>{ ocultos++; return ' '; });
   // invisíveis: largura zero, marcas de direção, hífen suave, BOM, seletores de variação, preenchimentos, controles
   t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF9-\uFFFC]|\uDB40[\uDC00-\uDFFF]/g, ()=>{ ocultos++; return ''; });
   const repeticao = c => /^\s*(x\s*\d+|\d+\s*(x|vezes|vez)?|bis)\s*$/i.test(c);
-  const ehAcorde = c => { const tk = c.trim().split(/[\s|]+/).filter(Boolean); return tk.length>0 && tk.every(w=>{ try{ return !!parseChord(w.replace(/^[({]+|[)}:,.]+$/g,'')); }catch(e){ return false; } }); };
-  const linhas = t.split('\n'), saida = [];
-  linhas.forEach(l=>{
-    if(l.indexOf('[')<0){ saida.push(l); return; }
+  const soAcordes = c => { const tk = c.trim().split(/[\s|]+/).filter(Boolean); return tk.length>0 && tk.every(w=>{ try{ return !!parseChord(w.replace(/^[({]+|[)}:,.]+$/g,'')); }catch(e){ return false; } }); };
+  let linhas = t.split('\n');
+  // 1) tudo que vem antes da [Intro] sai
+  const iIntro = linhas.findIndex(l=>/^\s*\[\s*intro\b/i.test(l));
+  if(iIntro>0){ acima = iIntro; linhas = linhas.slice(iIntro); }
+  // 2) marcações [Refrão], [Primeira Parte]… (mantém [Intro], [2x], [x3], [2 vezes] e acordes entre colchetes)
+  let saida = [];
+  for(let i=0;i<linhas.length;i++){
+    const l = linhas[i];
+    if(l.indexOf('[')<0){ saida.push(l); continue; }
     let mudou = false;
     let n = l.replace(/\[([^\[\]\n]*)\]/g, (m, c)=>{
-      if(repeticao(c) || /^\s*intro\b/i.test(c) || ehAcorde(c)) return m;
+      if(repeticao(c) || /^\s*intro\b/i.test(c) || soAcordes(c)) return m;
       marcas++; mudou = true; return '\u0001';
     });
-    if(mudou){
-      n = n.replace(/\u0001[ \t]*/g, '').replace(/[ \t]+$/,'');
-      if(n.trim()==='') return;          // a linha só tinha a marcação: some junto
+    if(!mudou){ saida.push(l); continue; }
+    n = n.replace(/\u0001[ \t]*/g, '').replace(/[ \t]+$/,'');
+    if(n.trim()===''){
+      // a linha só tinha a marcação: some junto com a(s) linha(s) vazia(s) logo abaixo,
+      // e fica uma única quebra vazia separando as partes
+      while(i+1<linhas.length && linhas[i+1].trim()==='') i++;
+      if(saida.length && saida[saida.length-1].trim()!=='' && i+1<linhas.length) saida.push('');
+      continue;
     }
     saida.push(n);
-  });
-  return {texto: saida.join('\n'), ocultos, marcas};
+  }
+  // 3) sequências de acordes entre ( ) repetidas em linhas seguidas → uma linha + [Nx]; sem repetição, tira os ( )
+  const casaParen = l => { const m = /^(\s*)\(\s*(.+?)\s*\)\s*$/.exec(l); return (m && soAcordes(m[2])) ? {ind:m[1], inner:m[2], chave:m[2].replace(/\s+/g,' ')} : null; };
+  const fim = [];
+  for(let i=0;i<saida.length;i++){
+    const pr = casaParen(saida[i]);
+    if(!pr){ fim.push(saida[i]); continue; }
+    let j = i;
+    while(j+1<saida.length){ const q = casaParen(saida[j+1]); if(q && q.chave===pr.chave) j++; else break; }
+    const vezes = j-i+1;
+    if(vezes>1){ repet++; fim.push(saida[i].replace(/\s+$/,'')+' ['+vezes+'x]'); }
+    else { parens++; fim.push(pr.ind+pr.inner); }
+    i = j;
+  }
+  return {texto: fim.join('\n'), ocultos, marcas, acima, repet, parens};
 }
 function limparCifra(){
   const d = state.draft; if(!d) return;
@@ -17954,9 +18027,12 @@ function limparCifra(){
   d.corpo = r.texto;
   if(d.modoVisual || !ta) render();
   const partes = [];
+  if(r.acima) partes.push(r.acima+(r.acima===1?' linha acima da Intro apagada':' linhas acima da Intro apagadas'));
   if(r.marcas) partes.push(r.marcas+(r.marcas===1?' marcação removida':' marcações removidas'));
+  if(r.repet) partes.push(r.repet+(r.repet===1?' sequência repetida agrupada':' sequências repetidas agrupadas'));
+  if(r.parens) partes.push('parênteses retirados de '+r.parens+(r.parens===1?' linha':' linhas'));
   if(r.ocultos) partes.push(r.ocultos+(r.ocultos===1?' caractere oculto tratado':' caracteres ocultos tratados'));
-  showToast('Cifra limpa: '+partes.join(' e ')+'.');
+  showToast('Cifra limpa: '+partes.join('; ')+'.');
 }
 
 function draftModalHtml(){
