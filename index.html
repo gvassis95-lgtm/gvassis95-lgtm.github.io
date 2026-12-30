@@ -794,17 +794,17 @@
   .ce-body{position:relative;padding:6px 4px 40px 4px;min-height:200px;}
   .ce-row{position:relative;display:flex;align-items:flex-start;}
   .ce-row>.cifra-line{flex:1 1 auto;min-width:0;}
-  .ce-tools{flex:0 0 auto;width:96px;display:flex;align-items:center;justify-content:flex-start;gap:3px;padding:2px 8px 0 0;box-sizing:border-box;opacity:0;transition:opacity .15s;user-select:none;-webkit-user-select:none;height:1.5em;}
+  .ce-tools{flex:0 0 auto;width:76px;display:flex;align-items:center;justify-content:flex-start;gap:3px;padding:2px 8px 0 0;box-sizing:border-box;opacity:0;transition:opacity .15s;user-select:none;-webkit-user-select:none;height:1.5em;}
   .ce-row:hover>.ce-tools,.ce-row:focus-within>.ce-tools,.ce-tools.aberto{opacity:1;}
   @media (hover:none){ .ce-tools{opacity:.35;} }
-  .ce-tool{width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;}
-  .ce-tool svg{width:14px;height:14px;display:block;pointer-events:none;}
+  .ce-tool{width:16px;height:16px;padding:0;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;}
+  .ce-tool svg{width:11px;height:11px;display:block;pointer-events:none;}
   .ce-tool:hover{color:var(--accent);border-color:var(--accent);}
   /* prévia de onde a linha nova vai entrar */
   .ce-row:has(.ce-tool-up:hover){box-shadow:inset 0 1px 0 0 color-mix(in srgb,var(--accent) 45%,transparent);}
   .ce-row:has(.ce-tool-down:hover){box-shadow:inset 0 -1px 0 0 color-mix(in srgb,var(--accent) 45%,transparent);}
   .ce-tool.ce-tool-x:hover{color:#e05a4a;border-color:#e05a4a;}
-  @media (max-width:600px){ .ce-tools{width:84px;gap:2px;padding-right:5px;} .ce-tool{width:18px;height:18px;} .ce-tool svg{width:12px;height:12px;} }
+  @media (max-width:600px){ .ce-tools{width:68px;gap:2px;padding-right:5px;} .ce-tool{width:15px;height:15px;} .ce-tool svg{width:10px;height:10px;} }
   .ce-t{outline:none;min-height:1.5em;caret-color:var(--accent);border-radius:4px;}
   .ce-mk{display:none;}
   .ce-t:focus{background:color-mix(in srgb,var(--accent) 7%,transparent);}
@@ -14617,8 +14617,8 @@ function ceKind(l){
 }
 const CE_ICO = {
   mais:'<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5 2.2v5.6M2.2 5h5.6"/></svg>',
-  cima:'<svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8.00 3.60 L13.40 12.60 L2.60 12.60 Z M7.30 7.50 L8.70 7.50 L8.70 9.20 L10.40 9.20 L10.40 10.60 L8.70 10.60 L8.70 12.30 L7.30 12.30 L7.30 10.60 L5.60 10.60 L5.60 9.20 L7.30 9.20 Z"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M8.00 3.60 L13.40 12.60 L2.60 12.60 Z"/></svg>',
-  baixo:'<svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8.00 12.40 L13.40 3.40 L2.60 3.40 Z M7.30 3.70 L8.70 3.70 L8.70 5.40 L10.40 5.40 L10.40 6.80 L8.70 6.80 L8.70 8.50 L7.30 8.50 L7.30 6.80 L5.60 6.80 L5.60 5.40 L7.30 5.40 Z"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M8.00 12.40 L13.40 3.40 L2.60 3.40 Z"/></svg>',
+  cima:'<svg viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8.00 3.60 L13.40 12.60 L2.60 12.60 Z"/></svg>',
+  baixo:'<svg viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8.00 12.40 L13.40 3.40 L2.60 3.40 Z"/></svg>',
   x:'<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.6 2.6l4.8 4.8M7.4 2.6 2.6 7.4"/></svg>',
   tipo:'<svg viewBox="0 0 10 10" fill="currentColor"><circle cx="2" cy="5" r="1"/><circle cx="5" cy="5" r="1"/><circle cx="8" cy="5" r="1"/></svg>'
 };
@@ -18796,9 +18796,10 @@ function draftFormBodyHtml(d){
           <label>Cifra (letra + acordes)</label>
           <div class="cv-modos"><div class="seg-toggle">
             <button type="button" class="${d.modoVisual?'':'active'}" onclick="setCifraModo(false)">Texto</button>
-            <button type="button" class="${d.modoVisual?'active':''}" onclick="setCifraModo(true)">↔ Mover acordes</button>
+            <button type="button" class="${d.modoVisual?'active':''}" onclick="setCifraModo(true)">↔ Arrastar acordes</button>
           </div>
-          <button type="button" class="btn-ghost btn-small cv-limpar" onclick="limparCifra()" title="Remove marcações como [Refrão] e [Primeira Parte] (mantém [Intro] e [2x]) e caracteres ocultos">Limpar cifra</button></div>
+          <button type="button" class="btn-ghost btn-small cv-limpar" onclick="limparCifra()" title="Remove marcações como [Refrão] e [Primeira Parte] (mantém [Intro] e [2x]) e TODOS os caracteres ocultos ou invisíveis da cifra inteira">Limpar cifra</button>
+          <button type="button" class="btn-ghost btn-small cv-limpar" onclick="moverAcordesAlternando()" title="Move cada acorde da cifra 1 caractere: o 1º para a esquerda, o 2º para a direita, o 3º para a esquerda… alternando em toda a cifra">Mover acordes</button></div>
           ${d.modoVisual ? `<div class="cifra-body cv-body" id="cvBody" onpointerdown="mdDown(event)" onkeydown="mdKey(event)">${cifraVisualHtml(d.corpo||'')}</div>
           <div class="hint">Clique num acorde e arraste para os lados — ele anda sobre a letra, sem precisar digitar espaços. Com o acorde selecionado (clique ou Tab), as setas ← → também movem. Para editar a letra, volte para "Texto".</div>` : ''}
           <div style="position:relative;${d.modoVisual?'display:none;':''}">
@@ -18836,9 +18837,10 @@ function limpaCifraTexto(txt){
   let t = String(txt||'').replace(/\r\n?/g, '\n');
   t = t.replace(/^\u2060/gm, '\uE001');       // marcador de "linha de texto" (não é lixo): protege durante a limpeza
   // espaços especiais → espaço comum (preserva o alinhamento dos acordes)
-  t = t.replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, ()=>{ ocultos++; return ' '; });
+  t = t.replace(/[\u2028\u2029]/g, ()=>{ ocultos++; return '\n'; });           // separadores de linha/parágrafo Unicode viram quebra normal
+  t = t.replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u2800\u3000]/g, ()=>{ ocultos++; return ' '; });   // espaços "especiais" e braille em branco
   // invisíveis: largura zero, marcas de direção, hífen suave, BOM, seletores de variação, preenchimentos, controles
-  t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF9-\uFFFC]|\uDB40[\uDC00-\uDFFF]/g, ()=>{ ocultos++; return ''; });
+  t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180E\u0600-\u0605\u06DD\u070F\u0890\u0891\u08E2\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF9-\uFFFC\uFFFE\uFFFF]|\uDB40[\uDC00-\uDFFF]|\uD834[\uDD73-\uDD7A]|\uD804\uDCBD|\uD82F[\uDCA0-\uDCA3]/g, ()=>{ ocultos++; return ''; });
   const repeticao = c => /^\s*(x\s*\d+|\d+\s*(x|vezes|vez)?|bis)\s*$/i.test(c);
   const soAcordes = c => { const tk = c.trim().split(/[\s|]+/).filter(Boolean); return tk.length>0 && tk.every(w=>{ try{ return !!parseChord(w.replace(/^[({]+|[)}:,.]+$/g,'')); }catch(e){ return false; } }); };
   let linhas = t.split('\n');
@@ -18898,6 +18900,42 @@ function limpaCifraTexto(txt){
     }
   }
   return {texto: fim.join('\n').replace(/\uE001/g, '\u2060'), ocultos, marcas, acima, repet, parens, recuos};
+}
+// "Mover acordes": cada acorde da cifra anda 1 caractere, alternando em toda a cifra
+// (1º para a esquerda, 2º para a direita, 3º para a esquerda…). Nunca cola um acorde no outro nem passa da margem.
+function moveAcordesTexto(txt){
+  let k = 0, movidos = 0;
+  const ehAcorde = tk=>{ try{ const cp = chordTokenParts(chordColorInfo(tk.txt).chord); return !!(cp && parseChord(cp.chord)); }catch(e){ return false; } };
+  const linhas = String(txt||'').replace(/\r\n?/g,'\n').split('\n').map(l=>{
+    if(ceKind(l)!=='c') return l;
+    const toks = cvTokens(l);
+    toks.forEach((tk,j)=>{
+      if(!ehAcorde(tk)) return;
+      const esq = (k++ % 2)===0;
+      if(esq){
+        if(tk.gap < (j===0 ? 1 : 2)) return;                 // sem espaço para recuar
+        tk.gap -= 1; if(toks[j+1]) toks[j+1].gap += 1; movidos++;
+      } else {
+        const prox = toks[j+1];
+        if(prox && prox.gap < 2) return;                      // colaria no acorde seguinte
+        tk.gap += 1; if(prox) prox.gap -= 1; movidos++;
+      }
+    });
+    return toks.map(t=>' '.repeat(t.gap)+t.txt).join('');
+  });
+  return {texto: linhas.join('\n'), movidos};
+}
+function moverAcordesAlternando(){
+  const d = state.draft; if(!d) return;
+  const ta = document.getElementById('f_texto');
+  const atual = ta ? ta.value : (d.corpo||'');
+  const r = moveAcordesTexto(atual);
+  if(r.texto===atual){ showToast('Nenhum acorde pôde ser movido.'); return; }
+  nuAntes();
+  if(ta){ ta.value = r.texto; nuCommit(true); }
+  d.corpo = r.texto;
+  if(d.modoVisual || !ta) render();
+  showToast(r.movidos+(r.movidos===1?' acorde movido':' acordes movidos')+' (alternando esquerda e direita). Ctrl+Z desfaz.');
 }
 function limparCifra(){
   const d = state.draft; if(!d) return;
