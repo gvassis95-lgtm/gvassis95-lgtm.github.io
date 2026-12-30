@@ -698,12 +698,26 @@
   .seg-toggle{display:inline-flex;border:none;background:var(--pill-bg);border-radius:999px;overflow:hidden;}
   .seg-toggle button{background:transparent;color:var(--muted);border:none;padding:8px 15px;font-size:12px;font-weight:600;}
   .seg-toggle button.active{background:var(--accent);color:#fff;}
+  .pdf-opts-modal{max-width:460px;width:100%;}
+  .pdf-opt{margin:14px 0;}
+  .pdf-opt>label{display:block;font-size:13px;font-weight:600;margin-bottom:8px;color:var(--text);}
+  .pdf-opt input[type=range]{width:100%;accent-color:var(--accent);}
+  .pdf-chk{display:flex!important;align-items:center;gap:9px;cursor:pointer;}
+  .pdf-chk input{width:18px;height:18px;accent-color:var(--accent);}
+  .pdf-swatches{display:flex;flex-wrap:wrap;gap:8px;}
+  .pdf-sw{display:flex;align-items:center;gap:6px;background:transparent;border:1.5px solid var(--border);border-radius:999px;padding:5px 11px 5px 6px;color:var(--text);font-size:12px;cursor:pointer;}
+  .pdf-sw span{width:16px;height:16px;border-radius:50%;display:block;border:1px solid rgba(128,128,128,.4);}
+  .pdf-sw em{font-style:normal;}
+  .pdf-sw.on{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 14%, transparent);font-weight:700;}
+  .pdf-prev{background:#fff;color:#1e1e1e;border-radius:10px;padding:12px 14px;border:1px solid var(--border);}
+
+  .btn-ghost.mirror-on{background:var(--accent);color:#fff;border-color:var(--accent);}
   .chk-mini{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-weight:500;}
   .diagrams-row{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:16px;padding:6px 4px 12px;}
   .diagram-box{flex:0 0 auto;background:transparent;border:none;padding:8px 10px 4px;text-align:center;min-width:112px;}
   /* [Rodada 46] Cifra do acorde (A, E, G…) acima do diagrama maior, a pedido
      do usuário — era 15px, quase do tamanho do nome por extenso embaixo. */
-  .diagram-box .name{font-weight:800;color:var(--text);font-size:22px;line-height:1.1;margin-bottom:8px;font-family:'Montserrat',sans-serif;}
+  .diagram-box .name{font-weight:800;color:var(--text);font-size:22px;line-height:1.1;margin-bottom:4px;font-family:'Montserrat',sans-serif;}
   .diagram-box .approx{font-size:10px;color:var(--muted);margin-top:4px;}
   .chord-fullname{font-size:10px;color:var(--muted);margin-top:8px;text-transform:capitalize;line-height:1.3;min-height:13px;}
   .variant-btn{margin-top:5px;background:var(--pill-bg);border:none;color:var(--muted);font-size:10.5px;padding:5px 13px;border-radius:999px;cursor:pointer;font-family:'Montserrat',sans-serif;transition:filter .25s,color .25s;}
@@ -737,6 +751,27 @@
   .ce-bar-tit{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .ce-bar .btn{padding:8px 22px;}
   .ce-page{padding-top:58px;}
+  /* [Rodada 144] tela "Nova cifra": mesmos campos do antigo popup, em tamanho grande */
+  .nc-modo .topbar{display:none;}
+  body:has(.nc-form) #whatsappBtn, body:has(.nc-form) #teHelpBtn{display:none !important;}
+  .nc-col{max-width:1000px;margin:0 auto;padding:22px 20px 90px;box-sizing:border-box;}
+  .nc-h{font-size:28px;font-weight:800;margin:6px 0 20px;}
+  .nc-col .field{margin-bottom:20px;}
+  .nc-col label{font-size:13.5px;}
+  .nc-col input:not([type=checkbox]):not([type=radio]){font-size:18px;padding:15px 18px;border-radius:12px;}
+  .nc-col #f_titulo,.nc-col #f_artista{font-size:20px;min-height:58px;box-sizing:border-box;}
+  .nc-col #f_titulo{font-weight:700;}
+  .nc-col .source-toggle button{padding:15px;font-size:14.5px;}
+  .nc-col .seg-toggle button{padding:10px 20px;font-size:13.5px;}
+  .nc-col #f_texto{font-size:15.5px;line-height:1.7;min-height:58vh;padding:18px 20px;border-radius:12px;}
+  .nc-col .cv-body{min-height:58vh;padding:18px 20px;font-size:15.5px;}
+  .nc-col .hint{font-size:13px;}
+  .nc-col .file-drop{padding:50px 20px;font-size:15px;}
+  .nc-col .ritmo-toggle{font-size:16px;padding:15px 18px;}
+  @media(max-width:640px){ .nc-col{padding:16px 14px 80px;} .nc-col .source-toggle button{font-size:12.5px;padding:12px 8px;} .nc-h{font-size:24px;} }
+  .nc-acoes{margin-top:28px;}
+  .nc-acoes .btn{padding:13px 34px;font-size:15px;}
+  .nc-acoes .btn-ghost{padding:13px 26px;font-size:15px;}
   .ce-title{margin-bottom:14px;}
   .viewer-title input.ce-in{display:block;width:100%;box-sizing:border-box;background:transparent;border:none;border-bottom:1px dashed var(--border);border-radius:0;padding:3px 0;color:var(--text);font-family:'Montserrat',sans-serif;outline:none;transition:border-color .2s;}
   .viewer-title input.ce-in:hover,.viewer-title input.ce-in:focus{border-bottom-color:var(--accent);}
@@ -752,8 +787,9 @@
   .ce-t{outline:none;min-height:1.5em;caret-color:var(--accent);border-radius:4px;}
   .ce-t:focus{background:color-mix(in srgb,var(--accent) 7%,transparent);}
   .ce-vazia{min-height:1.2em;}
-  .cv-modos{margin:2px 0 10px;}
+  .cv-modos{margin:2px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
   .cv-body{padding:14px 16px;border:1px solid var(--border);border-radius:8px;background:var(--pill-bg);max-height:70vh;overflow:auto;user-select:none;-webkit-user-select:none;}
+  .cv-body .cv-acordes{position:relative;display:block;white-space:pre;min-height:1.5em;}   /* [Rodada 144] sem isso os acordes (position:absolute) iam todos pro canto da tela */
   .cv-body .cv-chip{cursor:grab;touch-action:none;outline:none;}
   .cv-body .cv-chip:active{cursor:grabbing;}
   .cv-body .cv-outro{color:var(--muted);}
@@ -796,7 +832,7 @@
   .tvid-btns{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
   .variant-notes{font-size:10.5px;color:var(--muted);margin-top:3px;opacity:.85;}
   .variant-notes.aviso{color:var(--accent);opacity:1;}
-  .chord-svg{width:136px;height:196px;display:block;margin:0 auto;}
+  .chord-svg{width:136px;height:auto;display:block;margin:0 auto;}
   .dict-draw-name{font-size:44px;font-weight:800;color:var(--accent);line-height:1.1;}
   .dict-draw-row{display:flex;align-items:center;justify-content:center;gap:26px;flex-wrap:wrap;}
   .dict-neck-picker{display:flex;flex-direction:column;align-items:center;gap:8px;}
@@ -826,7 +862,8 @@
   .dict-suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;max-height:300px;overflow-y:auto;background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.28);padding:6px;display:flex;flex-direction:column;}
   .dict-suggest-item{background:none;border:none;text-align:left;padding:9px 12px;border-radius:8px;font-size:14.5px;font-weight:600;color:var(--text);}
   .dict-suggest-item:hover,.dict-suggest-item.active{background:color-mix(in srgb, var(--accent) 16%, transparent);color:var(--accent);}
-  .chord-svg.chord-svg-h{width:196px;height:132px;}
+  /* [Rodada 146] Horizontal na MESMA escala da vertical (≈1,17px por unidade), sem achatar. */
+  .chord-svg.chord-svg-h{width:173px;height:auto;margin:15px auto;}
   .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6;}
   .modal-bg{position:fixed;inset:0;background:rgba(20,15,10,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;}
   /* Fundo mais escuro/desfocado usado especificamente no modal de "Editar
@@ -1200,7 +1237,7 @@
   .dynamic-list-row input{flex:1;}
   .small-remove-btn{background:var(--pill-bg);border:none;border-radius:50%;width:26px;height:26px;color:var(--muted);cursor:pointer;flex:0 0 auto;font-size:12px;transition:color .25s;}
   .small-remove-btn:hover{color:var(--danger);}
-  .chord-popup-svg .chord-svg{width:210px;height:311px;}
+  .chord-popup-svg .chord-svg{width:210px;height:auto;}
   .mini-modal p{margin:0 0 16px;font-size:14px;line-height:1.5;}
   .mini-modal input{margin-bottom:6px;}
   #debugToggle{position:fixed;left:12px;bottom:12px;width:12px;height:12px;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1;font-weight:600;font-family:Georgia,serif;color:var(--muted);background:none!important;background-image:none!important;border:0!important;border-top:0!important;border-bottom:0!important;border-radius:0;padding:0;margin:0;box-shadow:none!important;text-decoration:none;appearance:none;-webkit-appearance:none;cursor:pointer;z-index:70;opacity:.42;transition:opacity .2s;}
@@ -2027,7 +2064,9 @@ function qualityDisplay(q){
 // Lê o sufixo. Devolve {iv:[intervalos], opc:[intervalos que podem faltar],
 // nome:'descrição em português', disp:'sufixo normalizado'} ou null.
 function chordSuffixInfo(sufixo){
-  let s = String(sufixo==null ? '' : sufixo).replace(/\s+/g,'').replace(/°/g,'º').replace(/Δ/g,'7M').replace(/–/g,'-');
+  let s = String(sufixo==null ? '' : sufixo).replace(/\s+/g,'').replace(/°/g,'º').replace(/[Δ△]/g,'7M').replace(/[–—−]/g,'-').replace(/♯/g,'#').replace(/♭/g,'b');
+  // [Rodada 144] jeito brasileiro de escrever alterações: "C5+", "C7(5-)", "C7(9-)", "C9+" = #5, b5, b9, #9
+  s = s.replace(/(5|9|11|13)([+-])(?!\d)/g, (m, n, ac)=> (ac==='+' ? '#' : 'b') + n);
   const st = {terca:'M', quinta:'J', sus:null, sexta:false, setima:null, ext:[], add:[], power:false, dim:false};
   let i = 0;
   const vem = (t)=> s.startsWith(t, i);
@@ -2036,7 +2075,7 @@ function chordSuffixInfo(sufixo){
   else if(vem('min')){ st.terca='m'; i+=3; }
   else if(vem('mi') && !vem('mi7M')){ st.terca='m'; i+=2; }
   else if(vem('m')){ st.terca='m'; i+=1; }
-  else if(vem('-') && !/^-\d/.test(s.slice(i))){ st.terca='m'; i+=1; }
+  else if(vem('-') && (!/^-\d/.test(s.slice(i)) || /^-7/.test(s.slice(i)))){ st.terca='m'; i+=1; }
   if(vem('º') || vem('dim')){ st.terca='m'; st.quinta='d'; st.dim=true; i += vem('dim') ? 3 : 1; }
   else if(vem('ø')){ st.terca='m'; st.quinta='d'; st.setima='m'; i+=1; }
   else if(vem('aug')){ st.quinta='A'; i+=3; }
@@ -2227,7 +2266,7 @@ function chordTokenParts(raw){
   // Colchetes delimitam anotações/texto comum: nada dentro deles é tratado como acorde.
   if(token.includes('[') || token.includes(']')) return null;
   // Parênteses externos são apenas pontuação; o conteúdo interno é validado como acorde.
-  const m=/^([({]*)(.*?)([)}]*[,.;:!?]*)$/.exec(token);
+  const m=/^([({|]*)(.*?)([)}|:]*[,.;:!?*]*)$/.exec(token);
   if(!m || !m[2] || !parseChord(m[2])) return null;
   return {prefix:m[1], chord:m[2], suffix:m[3], colorIdx:info.colorIdx};
 }
@@ -2248,7 +2287,7 @@ function chordEffectiveOverride(name, local){
 }
 function parseChord(raw){
   if(!raw) return null;
-  const tok = chordColorInfo(raw).chord.trim().replace(/^[([{]+/,'').replace(/[)\]}\],.;:!?|]+$/,'');
+  const tok = chordColorInfo(raw).chord.trim().replace(/♯/g,'#').replace(/♭/g,'b').replace(/^[([{|]+/,'').replace(/[)\]}\],.;:!?|*]+$/,'');
   const m = /^([A-G])(#|b)?(.*)$/.exec(tok); if(!m) return null;
   let suf = m[3], bassRoot = null, bassAcc = '';
   const bm = /\/([A-G])(#|b)?$/.exec(suf);
@@ -2257,14 +2296,24 @@ function parseChord(raw){
   return {root:m[1], acc:m[2]||'', quality:suf, bassRoot, bassAcc, info};
 }
 function chordBassPc(p){ return p && p.bassRoot ? noteIndex(p.bassRoot, p.bassAcc) : null; }
-function isChordLine(line){
-  const tokens=String(line||'').trim().split(/\s+/).filter(Boolean);
-  if(!tokens.length) return false;
-  const musicais=tokens.filter(t=>!/^\[[^\]]*\]$/.test(t));
+// [Rodada 144] Símbolos que podem aparecer numa linha de acordes sem serem acordes: barras de compasso
+// "| |: :|", traços/setas, marcas de repetição "(2x)", "x2", "bis" e "N.C." (sem acorde). Não contam contra a linha.
+const CHORD_NEUTRO = /^(?:[|:.\-–—~*>\/\\<_=+,;!?]+|\(?\d+x\)?|\(?x\d+\)?|\(?bis\)?|\(?repete\)?|\(?repetir\)?|n\.?c\.?)$/i;
+function _linhaTemAcordes(texto){
+  const tokens = String(texto||'').trim().split(/\s+/).filter(Boolean);
+  const musicais = tokens.filter(t=> !/^\[[^\]]*\]$/.test(t) && !CHORD_NEUTRO.test(t));
   if(!musicais.length) return false;
-  const qtd=musicais.filter(t=>!!chordTokenParts(t)).length;
-  // Aceita linhas curtas com um único acorde entre parênteses, sem classificar anotações [] como acorde.
+  const qtd = musicais.filter(t=>!!chordTokenParts(t)).length;
   return qtd>0 && (qtd===musicais.length || qtd/musicais.length>=0.6);
+}
+function isChordLine(line){
+  const s = String(line||'').trim();
+  if(!s) return false;
+  if(_linhaTemAcordes(s)) return true;
+  // Rótulo antes de dois-pontos: "Intro: Am G", "Refrão 2x: Am G", "Solo: Am | G | F"
+  const lm = /^([^:|]{1,40}):\s*(\S.*)$/.exec(s);
+  if(lm && !/^\s*(tom|capo|capotraste|afina[cç][aã]o|tuning|key|obs|nota|bpm|ritmo)\b/i.test(lm[1])) return _linhaTemAcordes(lm[2]);
+  return false;
 }
 function isSectionLine(line){
   // Texto entre colchetes é conteúdo comum, nunca cabeçalho/itálico automático.
@@ -3037,42 +3086,48 @@ function chordDiagramSVG(frets, base, barre, orientation, mirror, fingers, capo)
   // find the lowest (leftmost, low-E-ward) non-muted string; if it's open, it's the chord's bass note
   let bassIdx=-1; for(let i=0;i<f.length;i++){ if(f[i]!=='x'){ bassIdx=i; break; } }
   if(orientation==='h'){
-    const ys=[10,26,42,58,74,90], fx=36, gap=17;
-    // [Rodada 85] Margem extra no topo (viewBox começa em -12 em vez de 0) só
-    // pro número da casa inicial não ficar colado/sobreposto na linha de cima
-    // do grid — mesmo motivo da orientação vertical, acima.
-    let s=`<svg viewBox="0 -12 148 130" class="chord-svg chord-svg-h" xmlns="http://www.w3.org/2000/svg">`;
+    // [Rodada 146] Espelhar na horizontal = inverter esquerda/direita (pestana/nut vai pra direita).
+    // As cordas mantêm a ordem; só o braço é espelhado.
+    const ys=[10,26,42,58,74,90], fx=36, gap=17, W=gap*nf;
+    const hm = !!mirror;
+    f = frets; fg = fingers; thick = STRING_THICKNESS;
+    bassIdx=-1; for(let i=0;i<f.length;i++){ if(f[i]!=='x'){ bassIdx=i; break; } }
+    const X = v => hm ? (fx+W)-(v-fx) : v;
     const yOff = showCapo ? 18 : 0;
-    ys.forEach((y,i)=> s+=`<line x1="${fx}" y1="${y+yOff}" x2="${fx+gap*nf}" y2="${y+yOff}" stroke="${text}" stroke-width="${thick[i]}"/>`);
-    for(let fr=0; fr<=nf; fr++){ const x=fx+fr*gap; const th=(base===1&&fr===0)?3:1; s+=`<line x1="${x}" y1="${6+yOff}" x2="${x}" y2="${94+yOff}" stroke="${text}" stroke-width="${th}"/>`; }
-    if(base>1) s+=`<text x="${fx-4}" y="${-2+yOff}" font-size="8" fill="${text}">${base}ª</text>`;
-    if(showCapo){ s+=`<rect x="${fx-24}" y="0" width="${gap*nf+24}" height="13" rx="6.5" fill="${accent}"/><text x="${fx-12+gap*nf/2}" y="9.3" font-size="9" fill="#fff" font-weight="700" text-anchor="middle" letter-spacing="1">Capo ${capo}</text>`; }
-    // [Rodada 119/120] pestana = UMA barra sólida contínua e fina, sem número (o "1" fica subentendido)
+    const hTop = showCapo ? 0 : (base>1 ? -10 : 2), hBot = 100+yOff;
+    let s=`<svg viewBox="0 ${hTop} 148 ${hBot-hTop}" class="chord-svg chord-svg-h" xmlns="http://www.w3.org/2000/svg">`;
+    ys.forEach((y,i)=> s+=`<line x1="${fx}" y1="${y+yOff}" x2="${fx+W}" y2="${y+yOff}" stroke="${text}" stroke-width="${thick[i]}"/>`);
+    for(let fr=0; fr<=nf; fr++){ const x=X(fx+fr*gap); const th=(base===1&&fr===0)?3:1; s+=`<line x1="${x}" y1="${6+yOff}" x2="${x}" y2="${94+yOff}" stroke="${text}" stroke-width="${th}"/>`; }
+    if(base>1) s+=`<text x="${hm? fx+W+4 : fx-4}" y="${-2+yOff}" font-size="8" fill="${text}" text-anchor="${hm?'start':'start'}">${base}ª</text>`;
+    if(showCapo){ s+=`<rect x="${fx-24}" y="0" width="${W+24}" height="13" rx="6.5" fill="${accent}"/><text x="${fx-12+W/2}" y="9.3" font-size="9" fill="#fff" font-weight="700" text-anchor="middle" letter-spacing="1">Capo ${capo}</text>`; }
     const barreIdx = new Set();
     if(barre){ const idxs=f.map((v,i)=>(v===barre && fg[i]===1)?i:-1).filter(i=>i>=0);
-      if(idxs.length>1 && barre>=base && barre<=base+nf-1){ const x=fx+(barre-base+0.5)*gap, y1=ys[Math.min(...idxs)]+yOff, y2=ys[Math.max(...idxs)]+yOff; idxs.forEach(i=>barreIdx.add(i));
+      if(idxs.length>1 && barre>=base && barre<=base+nf-1){ const x=X(fx+(barre-base+0.5)*gap), y1=ys[Math.min(...idxs)]+yOff, y2=ys[Math.max(...idxs)]+yOff; idxs.forEach(i=>barreIdx.add(i));
         s+=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${accent}" stroke-width="7" stroke-linecap="round"/>`; } }
+    const mx = hm ? fx+W+16 : fx-16;
     f.forEach((v,i)=>{ const y=ys[i]+yOff;
-      // topo da corda: × só para corda abafada, ○ só para corda solta; corda pressionada fica limpa
-      if(v==='x'){ s+=`<text x="${fx-16}" y="${y}" font-size="16" fill="${text}" font-weight="700" text-anchor="middle" dominant-baseline="central">×</text>`; }
+      if(v==='x'){ s+=`<text x="${mx}" y="${y}" font-size="16" fill="${text}" font-weight="700" text-anchor="middle" dominant-baseline="central">×</text>`; }
       else if(v===0){ const filled = i===bassIdx;
-        s+= filled ? `<circle cx="${fx-16}" cy="${y}" r="4.5" fill="${text}"/>` : `<circle cx="${fx-16}" cy="${y}" r="4.5" fill="none" stroke="${text}" stroke-width="1.4"/>`;
+        s+= filled ? `<circle cx="${mx}" cy="${y}" r="4.5" fill="${text}"/>` : `<circle cx="${mx}" cy="${y}" r="4.5" fill="none" stroke="${text}" stroke-width="1.4"/>`;
       }
-      if(v!=='x' && v>0 && v>=base && v<=base+nf-1 && !barreIdx.has(i)){ const x=fx+(v-base+0.5)*gap;
+      if(v!=='x' && v>0 && v>=base && v<=base+nf-1 && !barreIdx.has(i)){ const x=X(fx+(v-base+0.5)*gap);
         s+=`<circle cx="${x}" cy="${y}" r="7" fill="${accent}"/>`;
         if(fg[i]) s+=`<text x="${x}" y="${y+3.3}" font-size="9" fill="#fff" font-weight="700" text-anchor="middle">${fg[i]}</text>`;
       }
     });
     s+='</svg>'; return s;
   }
+  // vertical: espelhar = inverter a ordem das cordas (esquerda/direita)
   const xs=[10,26,42,58,74,90], fyBase=32, gap=20;
-  const yOff = showCapo ? 16 : 0;
+  const yOff = showCapo ? 10 : 0;
   const fy = fyBase + yOff;
   // [Rodada 85] Espaço reservado à esquerda (viewBox começa em -16 em vez de 0)
   // só pro número da casa inicial (ex. "7ª") ter onde respirar — antes ele saía
   // em x=0, quase colado na primeira corda (x=10), difícil de ler. As demais
   // coordenadas do diagrama continuam as mesmas, só ganharam essa margem extra.
-  let s=`<svg viewBox="-16 0 116 ${148+yOff}" class="chord-svg" xmlns="http://www.w3.org/2000/svg">`;
+  // [Rodada 146] Sem capo, corta o vazio acima do × / ○ (antes ~20 unidades) pra o nome ficar colado no diagrama.
+  const vbTop = showCapo ? 0 : 12;
+  let s=`<svg viewBox="-16 ${vbTop} 116 ${136+yOff-vbTop}" class="chord-svg" xmlns="http://www.w3.org/2000/svg">`;
   xs.forEach((x,i)=> s+=`<line x1="${x}" y1="${fy}" x2="${x}" y2="${fy+gap*nf}" stroke="${text}" stroke-width="${thick[i]}"/>`);
   for(let fr=0; fr<=nf; fr++){ const y=fy+fr*gap; const th=(base===1&&fr===0)?3:1; s+=`<line x1="10" y1="${y}" x2="90" y2="${y}" stroke="${text}" stroke-width="${th}"/>`; }
   if(base>1) s+=`<text x="2" y="${fy+gap*0.7}" font-size="9" fill="${text}" text-anchor="end">${base}ª</text>`;
@@ -11576,7 +11631,7 @@ function mobileSongToolbarHtml(c, tomAtual, tomSoante){
     panelContent = `
       <div class="toggle-pair-row">
         <button class="rail-btn-wide" onclick="openEditCifra('${c.id}')"><span class="rail-icon">${EDIT_SVG}</span> <span>Editar</span></button>
-        ${!isPdf?`<button class="rail-btn-wide" onclick="exportPdf()"><span class="rail-icon">${DOWNLOAD_SVG}</span> <span>Baixar</span></button>`:''}
+        ${!isPdf?`<button class="rail-btn-wide" onclick="abrirOpcoesPdf()"><span class="rail-icon">${DOWNLOAD_SVG}</span> <span>Baixar</span></button>`:''}
       </div>
       <button class="rail-btn-wide" onclick="deleteCifra('${c.id}', event)"><span class="rail-icon">✕</span> <span>Excluir cifra</span></button>
       ${mostraProgressoAluno()?`<div class="rail-divider-h"></div>
@@ -13127,8 +13182,110 @@ async function ensureRobotoMonoLoaded(){
   }
 }
 
-async function exportPdf(){
+// ---------- opções do PDF da cifra (popup) + rodapé ----------
+let PDF_OPTS = {size:10.5, cor:'padrao', cols:1};
+try{ const sv = JSON.parse(localStorage.getItem('pdfOptsCifra')||'null'); if(sv && typeof sv==='object') PDF_OPTS = Object.assign(PDF_OPTS, sv); }catch(e){}
+const PDF_CIFRA_CORES = [['padrao','Padrão','#bf622c'],['#bf622c','Laranja','#bf622c'],['#111111','Preto','#111111'],['#1d4ed8','Azul','#1d4ed8'],['#b91c1c','Vermelho','#b91c1c'],['#15803d','Verde','#15803d'],['#7e22ce','Roxo','#7e22ce']];
+function abrirOpcoesPdf(){
+  if(!state.detailCache[state.cifraSelId]){ showToast('Cifra não carregada ainda, tente de novo em instantes.', true); return; }
+  fechaOpcoesPdf();
+  const o = PDF_OPTS;
+  const bg = document.createElement('div');
+  bg.className = 'modal-bg'; bg.id = 'pdfOptsBg';
+  bg.onclick = ev=>{ if(ev.target===bg) fechaOpcoesPdf(); };
+  bg.innerHTML = `<div class="modal pdf-opts-modal" role="dialog" aria-label="Opções do PDF">
+    <h2 style="margin-top:0;">Baixar PDF</h2>
+    <div class="pdf-opt">
+      <label>Tamanho da fonte <b id="pdfOptSizeVal">${o.size}</b> pt</label>
+      <input type="range" id="pdfOptSize" min="8" max="16" step="0.5" value="${o.size}" oninput="pdfOptSet('size', parseFloat(this.value))">
+    </div>
+    <div class="pdf-opt">
+      <label>Cor dos acordes</label>
+      <div class="pdf-swatches" id="pdfOptCores">${PDF_CIFRA_CORES.map(([v,n,hex])=>`<button type="button" class="pdf-sw${o.cor===v?' on':''}" data-v="${v}" title="${n}" onclick="pdfOptSet('cor','${v}')"><span style="background:${hex}"></span><em>${n}</em></button>`).join('')}</div>
+    </div>
+    <div class="pdf-opt">
+      <label class="pdf-chk"><input type="checkbox" id="pdfOptCols" ${o.cols===2?'checked':''} onchange="pdfOptSet('cols', this.checked?2:1)"> Cifra em 2 colunas</label>
+    </div>
+    <div class="pdf-prev" id="pdfOptPrev"></div>
+    <div class="modal-actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
+      <button type="button" class="btn-ghost" onclick="fechaOpcoesPdf()">Cancelar</button>
+      <button type="button" class="btn" id="pdfOptGo" onclick="confirmaOpcoesPdf()">Baixar PDF</button>
+    </div>
+  </div>`;
+  document.body.appendChild(bg);
+  pdfOptPreview();
+}
+function fechaOpcoesPdf(){ const el = document.getElementById('pdfOptsBg'); if(el) el.remove(); }
+function pdfOptSet(k, v){
+  PDF_OPTS[k] = v;
+  if(k==='size'){ const e = document.getElementById('pdfOptSizeVal'); if(e) e.textContent = v; }
+  if(k==='cor') document.querySelectorAll('#pdfOptCores .pdf-sw').forEach(b=>b.classList.toggle('on', b.dataset.v===String(v)));
+  pdfOptPreview();
+}
+function pdfOptPreview(){
+  const el = document.getElementById('pdfOptPrev'); if(!el) return;
+  const o = PDF_OPTS, cor = o.cor==='padrao' ? '#bf622c' : o.cor;
+  const px = Math.round(o.size*1.25);
+  el.innerHTML = `<div style="font-family:'Roboto Mono',monospace;font-size:${px}px;line-height:1.5;white-space:pre;overflow:hidden;"><span style="color:${cor};font-weight:700;">Am        G         C</span>\nEssa é a letra da música\n<span style="color:${cor};font-weight:700;">F         Dm        E7</span>\nVeja como fica no papel</div>${o.cols===2?'<div class="hint" style="margin-top:6px;">Em 2 colunas, a fonte pode diminuir sozinha para as linhas caberem.</div>':''}`;
+}
+function confirmaOpcoesPdf(){
+  try{ localStorage.setItem('pdfOptsCifra', JSON.stringify(PDF_OPTS)); }catch(e){}
+  const o = Object.assign({}, PDF_OPTS);
+  fechaOpcoesPdf();
+  exportPdf(o);
+}
+// Logo do professor pronta pra papel branco: usa a versão de tinta escura; se só existir a clara, repinta de cinza-escuro.
+async function pdfLogoPreparada(){
+  try{
+    const cfg = state.config || {};
+    const escura = !!cfg.logoDark;
+    const src = cfg.logoDark || cfg.logoLight || SCHOOL_LOGO;
+    const img = new Image();
+    await new Promise((ok,er)=>{ img.onload = ok; img.onerror = er; img.src = src; });
+    const k = Math.min(1, 700/(img.naturalWidth||1));
+    const w = Math.max(1, Math.round(img.naturalWidth*k)), h = Math.max(1, Math.round(img.naturalHeight*k));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const g = cv.getContext('2d'); g.drawImage(img, 0, 0, w, h);
+    if(!escura){
+      const d = g.getImageData(0, 0, w, h);
+      if(d.data[3] < 250){   // tem transparência: repinta; se for fundo opaco, mantém como veio
+        for(let i=0;i<d.data.length;i+=4){ d.data[i]=43; d.data[i+1]=43; d.data[i+2]=43; }
+        g.putImageData(d, 0, 0);
+      }
+    }
+    return {url: cv.toDataURL('image/png'), w, h};
+  }catch(e){ console.error('logo do PDF', e); return null; }
+}
+function pdfRodape(doc, n, logo, fonte, marginX, pageW){
+  const H = 297, hasGS = typeof doc.GState==='function';
+  const op = v=>{ if(hasGS) doc.setGState(new doc.GState({opacity:v})); };
+  const A = [191,98,44], B = [236,170,120];
+  // véu suave de baixo pra cima (retângulos empilhados até a borda: sem emendas visíveis)
+  const strips = 24, y0 = H-15, hs = 15/strips;
+  doc.setFillColor(A[0],A[1],A[2]);
+  if(hasGS){ op(0.0075); for(let i=0;i<strips;i++){ doc.rect(0, y0+i*hs, pageW, H-(y0+i*hs), 'F'); } }
+  else{ doc.setFillColor(251,243,236); doc.rect(0, H-9, pageW, 9, 'F'); }
+  // faixa fina com gradiente horizontal
+  const seg = 60, sw = pageW/seg;
+  for(let i=0;i<seg;i++){
+    const t = i/(seg-1);
+    doc.setFillColor(Math.round(A[0]+(B[0]-A[0])*t), Math.round(A[1]+(B[1]-A[1])*t), Math.round(A[2]+(B[2]-A[2])*t));
+    doc.rect(i*sw, H-1.4, sw+0.1, 1.4, 'F');
+  }
+  op(1);
+  if(logo && logo.w && logo.h){
+    const lh = 7, lw = Math.min(42, lh*logo.w/logo.h), lh2 = lw*logo.h/logo.w;
+    op(0.85); doc.addImage(logo.url, 'PNG', marginX, H-12.2+(lh-lh2)/2, lw, lh2); op(1);
+  }
+  const cx = pageW-marginX-4.2, cy = H-8.7;
+  doc.setFillColor(A[0],A[1],A[2]); doc.circle(cx, cy, 4.2, 'F');
+  doc.setFont(fonte,'bold'); doc.setFontSize(n>99?6.5:8.5); doc.setTextColor(255,255,255);
+  doc.text(String(n), cx, cy, {align:'center', baseline:'middle'});
+}
+
+async function exportPdf(o){
   logDebug('Salvar PDF clicado');
+  const opts = Object.assign({size:10.5, cor:'padrao', cols:1}, o||{});
   try{
     if(!window.jspdf || !window.jspdf.jsPDF){
       showToast('Não foi possível carregar o gerador de PDF. Verifique sua conexão e tente novamente.', true);
@@ -13177,24 +13334,58 @@ async function exportPdf(){
       doc.text('Capotraste na '+capo+'ª casa', marginX, y); y += 9;
     }
 
-    doc.setFont(monoFont,'normal'); doc.setFontSize(10.5);
-    const rawLines = dedupeEchoedLyrics(c.corpo).split('\n');
+    // [Rodada 146] Opções escolhidas no popup: tamanho da fonte, cor dos acordes e 2 colunas.
+    const rawLines = dedupeEchoedLyrics(c.corpo).split('\n').map(cleanPastedLine);
+    let cols = opts.cols===2 ? 2 : 1;
+    const gutter = 10, fullW = pageW - 2*marginX;
+    let colW = cols===2 ? (fullW-gutter)/2 : fullW;
+    let fs = opts.size;
+    doc.setFont(monoFont,'normal'); doc.setFontSize(10);
+    if(cols===2){
+      const charW10 = doc.getTextWidth('M');
+      const maxLen = Math.max(1, ...rawLines.map(l=>l.replace(/\s+$/,'').length));
+      const fsFit = Math.floor(colW/((maxLen+1)*charW10)*10*10)/10;
+      if(fsFit < 6.5){ cols = 1; colW = fullW; showToast('Algumas linhas são longas demais para 2 colunas: o PDF foi feito em 1 coluna.'); }
+      else fs = Math.min(fs, fsFit);
+    }
+    if(cols===1){
+      const charW10 = doc.getTextWidth('M');
+      const maxLen = Math.max(1, ...rawLines.map(l=>l.replace(/\s+$/,'').length));
+      const fsFit = Math.floor(fullW/((maxLen+1)*charW10)*10*10)/10;
+      fs = Math.max(6.5, Math.min(fs, fsFit));
+    }
+    doc.setFontSize(fs);
     const chordSeen = [];
-    const lineHeight = 5.8;
+    const lineHeight = fs*0.5524;
+    // altura total do texto (pra equilibrar as duas colunas na primeira página)
+    let Htot = 0, g0 = false, w0 = false;
+    rawLines.forEach(l=>{ if(l.trim()===''){ g0 = true; return; } if(g0 && w0) Htot += lineHeight*1.35; g0 = false; w0 = true; Htot += lineHeight; });
+    const colTop0 = y;
+    let colTop = y, colBottom = pageBottom, col = 0, x0 = marginX, col0End = 0;
+    if(cols===2 && Htot/2 + 3*lineHeight < pageBottom - colTop) colBottom = colTop + Htot/2 + 2.5*lineHeight;
+    const garante = (n)=>{
+      if(y + (n-1)*lineHeight <= colBottom) return;
+      if(cols===2 && col===0){ col0End = y; col = 1; y = colTop; }
+      else { doc.addPage(); y = 20; colTop = 20; colBottom = pageBottom; col = 0; col0End = 0; }
+      x0 = marginX + col*(colW+gutter);
+    };
     let pendingGap = false, wroteAny = false;
-    rawLines.forEach(rawLine=>{
-      const line = cleanPastedLine(rawLine);
+    rawLines.forEach((line, idx)=>{
       if(line.trim()===''){ pendingGap = true; return; }
-      if(pendingGap && wroteAny) y += lineHeight*1.35;
+      if(pendingGap && wroteAny && y > colTop) y += lineHeight*1.35;
       pendingGap = false; wroteAny = true;
-      if(y > pageBottom){ doc.addPage(); y = 20; }
-      if(isSectionLine(line)){
-        doc.setFont(monoFont,'bold'); doc.setFontSize(10); doc.setTextColor(191,98,44);
-        doc.text(line, marginX, y);
-        doc.setFont(monoFont,'normal'); doc.setFontSize(10.5);
-      } else if(isChordLine(line)){
+      const proxima = rawLines[idx+1];
+      const temProxima = proxima!==undefined && proxima.trim()!=='';
+      const isSec = isSectionLine(line);
+      const isCh = !isSec && isChordLine(line);
+      garante((isSec||isCh) && temProxima ? 2 : 1);
+      if(isSec){
+        doc.setFont(monoFont,'bold'); doc.setFontSize(Math.max(6, fs-0.5)); doc.setTextColor(191,98,44);
+        doc.text(line, x0, y);
+        doc.setFont(monoFont,'normal'); doc.setFontSize(fs);
+      } else if(isCh){
         doc.setFont(monoFont,'bold');
-        let cursorX = marginX;
+        let cursorX = x0;
         const chordParts = line.matchAll(/(\s*)(\S+)/g);
         for(const part of chordParts){
           const spaces = part[1], token = part[2], info = chordColorInfo(token);
@@ -13202,7 +13393,7 @@ async function exportPdf(){
           const cp = chordTokenParts(token);
           const nt = cp ? transposeToken(cp.chord, state.semis, preferFlat) : info.chord;
           const p = cp ? parseChord(cp.chord) : null; if(p && !chordSeen.includes(nt)) chordSeen.push(nt);
-          const rgb = info.colorIdx ? FORMAT_COLORS[info.colorIdx-1] : '#bf622c';
+          const rgb = /^#[0-9a-f]{6}$/i.test(opts.cor||'') ? opts.cor : (info.colorIdx ? FORMAT_COLORS[info.colorIdx-1] : '#bf622c');
           const rr = parseInt(rgb.slice(1,3),16), gg = parseInt(rgb.slice(3,5),16), bb = parseInt(rgb.slice(5,7),16);
           doc.setTextColor(rr,gg,bb);
           const shown = cp ? cp.prefix + nt + cp.suffix : nt;
@@ -13212,10 +13403,11 @@ async function exportPdf(){
         doc.setFont(monoFont,'normal');
       } else {
         doc.setTextColor(30,30,30);
-        doc.text(line, marginX, y);
+        doc.text(line, x0, y);
       }
       y += lineHeight;
     });
+    if(cols===2 && col===1) y = Math.max(y, col0End);
 
     // Chord diagrams, drawn natively so the PDF looks like the app's own diagram row: 4 per row, centered.
     if(chordSeen.length){
@@ -13236,6 +13428,11 @@ async function exportPdf(){
         col++;
       });
     }
+
+    // [Rodada 146] Rodapé discreto em TODAS as páginas: gradiente suave, logo à esquerda e bolinha com o nº da página à direita.
+    const logoPdf = await pdfLogoPreparada();
+    const nPag = doc.getNumberOfPages();
+    for(let i=1;i<=nPag;i++){ doc.setPage(i); pdfRodape(doc, i, logoPdf, uiFont, marginX, pageW); }
 
     const nomeBase = [c.titulo, c.artista].map(v=>String(v||'').trim()).filter(Boolean).join(' - ') || 'Cifra';
     const nomeArquivo = nomeBase.replace(/[\\/:*?\"<>|]+/g,'').replace(/\s+/g,' ').trim()+'.pdf';
@@ -13692,7 +13889,7 @@ document.addEventListener('touchstart', function(e){
 // acordes em cima da letra, posição = espaços), guardado em CE.lines e salvo por submitDraft().
 const CE_EDIT = (()=>{ try{ const d = document.createElement('div'); d.contentEditable = 'plaintext-only'; return d.contentEditable==='plaintext-only' ? 'plaintext-only' : 'true'; }catch(e){ return 'true'; } })();
 const CE = {draft:null, lines:[], hist:[], redo:[], sig0:'', digitando:false, tDig:null, diagramModal:null, detailsOpen:false, fixedStarts:{}};
-function ceAtivo(){ return !!(state.draft && !state.draft.isNew && state.draft.fonte==='texto' && state.loaded && state.view!=='login'); }
+function ceAtivo(){ return !!(state.draft && !state.draft.isNew && !state.draft.telaDetalhes && state.draft.fonte==='texto' && state.loaded && state.view!=='login'); }
 function ceInit(){
   if(CE.draft === state.draft) return;
   CE.draft = state.draft;
@@ -13856,7 +14053,7 @@ function ceKeydown(e){
       e.preventDefault();
       const toks = cvTokens(CE.lines[i]||''); if(!toks[k]) return;
       ceSnapUmaVez();
-      const g = cvMover(toks.map(x=>x.gap), k, (e.key==='ArrowLeft' ? -1 : 1) * (e.shiftKey ? 4 : 1));
+      const g = cvArrasta(toks, k, (e.key==='ArrowLeft' ? -1 : 1), e.shiftKey);   // Shift + seta: este acorde e os da direita
       CE.lines[i] = toks.map((x,j)=> ' '.repeat(g[j]) + x.txt).join('');
       linha.innerHTML = cvLinhaHtml(toks.map((x,j)=>({gap:g[j], txt:x.txt})));
       const novo = linha.querySelector(`.cv-chip[data-k="${k}"]`); if(novo) novo.focus();
@@ -13941,13 +14138,31 @@ function cvLinhaHtml(toks, startsFixos){
     return html;
   }).join('');
 }
-// novos "espaços antes" de cada item ao mover o item k em delta espaços (os seguintes ficam onde estão, ou são empurrados)
-function cvMover(gaps, k, delta){
-  const g = gaps.slice();
-  const ng = Math.max(k===0 ? 0 : 1, g[k] + delta), d2 = ng - g[k];
-  g[k] = ng;
-  if(k+1 < g.length) g[k+1] = Math.max(1, g[k+1] - d2);
-  return g;
+// [Rodada 144] Arrastar acordes: SÓ o acorde k anda (delta colunas). Os outros ficam exatamente onde estão:
+// o acorde para quando encosta no vizinho (deixa 1 espaço). Com `bloco` (Shift apertado antes de clicar),
+// o acorde k e todos os que estão à direita, na mesma linha, andam juntos. Devolve os novos "espaços antes" de cada item.
+function cvArrasta(toks, k, delta, bloco){
+  const starts = cvStarts(toks), lens = toks.map(cvTokenVisualLen), n = toks.length;
+  const fimAnt = k>0 ? starts[k-1] + lens[k-1] : 0;
+  const minPos = k>0 ? Math.min(starts[k], fimAnt + 1) : 0;
+  let nova = Math.max(minPos, starts[k] + delta);
+  if(!bloco && k+1<n){
+    const maxPos = Math.max(starts[k], starts[k+1] - lens[k] - 1);
+    nova = Math.min(nova, maxPos);
+  }
+  const d = nova - starts[k];
+  const ns = starts.map((s,j)=> (j===k || (bloco && j>k)) ? s + d : s);
+  return toks.map((t,j)=> j===0 ? ns[0] : Math.max(0, ns[j] - (ns[j-1] + lens[j-1])));
+}
+// Refaz os espaços para cada item ficar na coluna `starts` (usado ao renomear: o nome cresce e os outros não se mexem).
+function cvRefazGaps(toks, starts){
+  let fim = 0;
+  toks.forEach((t,j)=>{
+    const minimo = j===0 ? 0 : (t.gap===0 ? 0 : 1);
+    t.gap = Math.max(minimo, starts[j] - fim);
+    fim += t.gap + cvTokenVisualLen(t);
+  });
+  return toks;
 }
 function cvLarguraEspaco(linha){
   const pr = document.createElement('span'); pr.style.cssText = 'white-space:pre;position:absolute;visibility:hidden;';
@@ -13973,7 +14188,7 @@ function ceRemoveChip(i, k){
   }
   if(inicio<0 || fim<inicio) return;
   ceSnap();
-  const substituicao=' '.repeat(fim-inicio);
+  const substituicao=' '.repeat(cvTokenVisualLen(toks[k]));   // largura VISUAL (a marcação de cor {{aN:..}} não ocupa espaço)
   const reconstruida=linhaOriginal.slice(0,inicio)+substituicao+linhaOriginal.slice(fim);
   // Mantém a linha mesmo quando o acorde removido era o primeiro; os outros
   // acordes continuam nas mesmas posições absolutas da string original.
@@ -14056,10 +14271,10 @@ function ceRenomear(chip){
     const atuais=cvTokens(CE.lines[i]||'');
     if(!atuais[k] || !txt || txt===chordColorInfo(atuais[k].txt).chord || !parseChord(txt)){ volta(); return; }
     ceSnap();
-    const startsAntes=CE.fixedStarts[i] ? CE.fixedStarts[i].slice() : cvStarts(atuais);
+    const startsAntes=cvStarts(atuais);
     const anterior=chordColorInfo(atuais[k].txt);
     atuais[k].txt=anterior.colorIdx ? `{{a${anterior.colorIdx}:${txt}}}` : txt;
-    CE.fixedStarts[i]=startsAntes; // mantém cada acorde seguinte na coluna anterior, mesmo se o nome crescer
+    cvRefazGaps(atuais, startsAntes);   // os outros acordes continuam na mesma coluna, mesmo se o nome crescer
     CE.lines[i]=atuais.map(t=>' '.repeat(t.gap)+t.txt).join('');
     // Se havia um desenho personalizado para o acorde anterior, oferece o mesmo
     // desenho ao novo acorde sem alterar as demais ocorrências do acorde antigo.
@@ -14082,7 +14297,7 @@ function ceRenomearDiagrama(nomeAntigo){
     ceSnap();
     CE.lines=CE.lines.map((line,li)=>{
       if(ceKind(line)!=='c') return line;
-      const toks=cvTokens(line); const startsAntes=CE.fixedStarts[li] ? CE.fixedStarts[li].slice() : cvStarts(toks); let mudou=false;
+      const toks=cvTokens(line); const startsAntes=cvStarts(toks); let mudou=false;
       toks.forEach(t=>{
         const info=chordColorInfo(t.txt), parts=chordTokenParts(t.txt);
         if(parts && parts.chord===nomeAntigo){
@@ -14090,7 +14305,7 @@ function ceRenomearDiagrama(nomeAntigo){
           t.txt=info.colorIdx?`{{a${info.colorIdx}:${novo}}}`:novo; mudou=true;
         }
       });
-      if(mudou) CE.fixedStarts[li]=startsAntes;
+      if(mudou) cvRefazGaps(toks, startsAntes);
       return mudou?toks.map(t=>' '.repeat(t.gap)+t.txt).join(''):line;
     });
     if(state.draft){
@@ -14227,7 +14442,7 @@ function cvDown(e){
   chip.focus({preventScroll:true});
   const pushed = ceSnap();
   try{ linha.setPointerCapture(e.pointerId); }catch(er){}
-  CVDRAG = {i, k, toks, linha, x0: e.clientX, g0: toks.map(t=>t.gap), sw: cvLarguraEspaco(linha), ult: 0, id: e.pointerId, pushed};
+  CVDRAG = {i, k, toks, linha, x0: e.clientX, bloco: !!e.shiftKey, sw: cvLarguraEspaco(linha), ult: 0, id: e.pointerId, pushed};
   linha.onpointermove = cvMove; linha.onpointerup = linha.onpointercancel = cvUp;
 }
 function cvMove(e){
@@ -14235,13 +14450,7 @@ function cvMove(e){
   const delta = Math.round((e.clientX - D.x0) / D.sw);
   if(delta === D.ult) return;
   D.ult = delta;
-  let g;
-  if(e.shiftKey){
-    // Ao deslocar o acorde e todos os seguintes como um bloco, só o gap
-    // anterior ao primeiro acorde do bloco muda. Os gaps internos ficam idênticos.
-    g=D.g0.slice();
-    g[D.k]=Math.max(D.k===0?0:0, g[D.k]+delta);
-  } else g=cvMover(D.g0, D.k, delta);
+  const g = cvArrasta(D.toks, D.k, delta, D.bloco);
   D.linha.innerHTML = cvLinhaHtml(D.toks.map((t,j)=>({gap:g[j], txt:t.txt})));
   CE.lines[D.i] = D.toks.map((t,j)=> ' '.repeat(g[j]) + t.txt).join('');
 }
@@ -14389,30 +14598,45 @@ function ceAbrirDesenho(name){
   const cur=chordEffectiveOverride(name,state.draft.chordOverrides)||getDiagram(root,p.quality,chordBassPc(p));
   CE.diagramModal={mode:'draw',name};
   state.dictDrawFrets=cur.frets.slice(); state.dictDrawBase=cur.base||1;
+  const fg0 = (cur.fingers && cur.fingers.length===6) ? cur.fingers : assignFingersHeuristic(cur.frets);
+  state.dictDrawFingers = cur.frets.map((v,i)=> (v!=='x' && v>0) ? (Number(fg0[i])||1) : 0);
   render();
 }
+// [Rodada 144] 1º clique põe o dedo 1; clicando de novo na mesma bolinha ela vira 2, 3, 4 e depois some.
 function ceDrawSetFret(stringIdx,fret){
-  const f=state.dictDrawFrets.slice(); f[stringIdx]=(f[stringIdx]===fret?0:fret); state.dictDrawFrets=f; render();
+  const f=state.dictDrawFrets.slice(), g=(state.dictDrawFingers||[0,0,0,0,0,0]).slice();
+  if(f[stringIdx]===fret){
+    const n=(g[stringIdx]||0)+1;
+    if(n>4){ f[stringIdx]=0; g[stringIdx]=0; } else g[stringIdx]=n;
+  } else { f[stringIdx]=fret; g[stringIdx]=1; }
+  state.dictDrawFrets=f; state.dictDrawFingers=g; render();
 }
 function ceDrawToggleMute(stringIdx){
-  const f=state.dictDrawFrets.slice(); f[stringIdx]=f[stringIdx]==='x'?0:'x'; state.dictDrawFrets=f; render();
+  const f=state.dictDrawFrets.slice(), g=(state.dictDrawFingers||[0,0,0,0,0,0]).slice();
+  f[stringIdx]=f[stringIdx]==='x'?0:'x'; g[stringIdx]=0;
+  state.dictDrawFrets=f; state.dictDrawFingers=g; render();
 }
 function ceDrawChangeBase(delta){ state.dictDrawBase=Math.max(1,Math.min(DICT_NECK_FRETS-4,(state.dictDrawBase||1)+delta)); render(); }
-async function ceSalvarDesenho(salvarNoDicionario){
+async function ceSalvarDesenho(){
   const m=CE.diagramModal; if(!m||m.mode!=='draw') return;
   const frets=state.dictDrawFrets.slice();
   const analise=analisaDedos(frets);
   if(!analise){ showToast('Esse desenho ainda não forma uma posição válida. Ajuste as casas e tente novamente.',true); return; }
+  // dedos escolhidos pelo usuário (1-4); se faltar algum, usa o sugerido
+  const g=state.dictDrawFingers||[];
+  let fingers=frets.map((v,i)=> (v!=='x' && v>0) ? (g[i]>0 ? g[i] : (analise.fingers[i]||1)) : null);
+  let avisoDedos=false;
+  // dedos impossíveis (ex.: dois dedos 2, ordem trocada): usa os sugeridos pelo app em vez de ignorar o desenho
+  if(!dedosValidos(frets, fingers)){ fingers=analise.fingers.slice(); avisoDedos=true; }
+  const barre = barreDe(frets, fingers);
   state.draft.chordOverrides=state.draft.chordOverrides||{};
-  const desenho={frets,base:state.dictDrawBase||1,barre:analise.barre,fingers:analise.fingers,approx:false,label:'Desenho personalizado'};
+  const desenho={frets,base:state.dictDrawBase||1,barre,fingers,approx:false,label:'Desenho personalizado'};
   state.draft.chordOverrides[m.name]=desenho;
-  if(salvarNoDicionario){
-    const lib=chordModelLibrary(), lista=chordSavedModels(m.name);
-    lista.push(JSON.parse(JSON.stringify(desenho)));
-    lib[m.name]=lista;
-    await saveConfigEscola();
-    showToast('Novo modelo salvo no Dicionário de Acordes e disponível para futuras cifras.');
-  }
+  // sempre guarda também no Dicionário de Acordes (sem duplicar o mesmo desenho)
+  const lib=chordModelLibrary(), lista=chordSavedModels(m.name);
+  const jaTem=lista.some(o=>JSON.stringify(o.frets)===JSON.stringify(frets) && JSON.stringify(o.fingers)===JSON.stringify(fingers));
+  if(!jaTem){ lista.push(JSON.parse(JSON.stringify(desenho))); lib[m.name]=lista; await saveConfigEscola(); }
+  showToast(avisoDedos ? 'Modelo salvo no Dicionário. Os números dos dedos não formavam uma posição possível, então usei os sugeridos.' : 'Modelo selecionado e salvo no Dicionário de Acordes.');
   CE.diagramModal=null; render();
 }
 function ceDrawSvg(){
@@ -14425,20 +14649,37 @@ function ceDrawSvg(){
   for(let f=0;f<nf;f++) s+=`<text x="-4" y="${fy+(f+.5)*gap+3}" font-size="9" fill="var(--muted)" text-anchor="end">${base+f}</text>`;
   xs.forEach((x,i)=>{for(let f=0;f<nf;f++){const fr=base+f,y=fy+(f+.5)*gap;s+=`<rect x="${x-8}" y="${y-10}" width="16" height="20" fill="transparent" style="cursor:pointer" onclick="ceDrawSetFret(${i},${fr})"/>`;}});
   xs.forEach((x,i)=>{const v=frets[i];s+=`<g style="cursor:pointer" onclick="ceDrawToggleMute(${i})">`;s+=v==='x'?`<text x="${x}" y="${fy-8}" font-size="14" fill="var(--text)" font-weight="700" text-anchor="middle">×</text>`:`<circle cx="${x}" cy="${fy-12}" r="4" fill="none" stroke="var(--text)" stroke-width="1.4"/>`;s+='</g>';});
-  xs.forEach((x,i)=>{const v=frets[i];if(v!=='x'&&v>0&&v>=base&&v<=base+nf-1){const y=fy+(v-base+.5)*gap;s+=`<circle cx="${x}" cy="${y}" r="8" fill="var(--accent)" pointer-events="none"/>`;}});
+  xs.forEach((x,i)=>{const v=frets[i];if(v!=='x'&&v>0&&v>=base&&v<=base+nf-1){const y=fy+(v-base+.5)*gap;s+=`<circle cx="${x}" cy="${y}" r="7" fill="var(--accent)" pointer-events="none"/>`;const dg=(state.dictDrawFingers||[])[i]; if(dg) s+=`<text x="${x}" y="${y+3.3}" font-size="9" fill="#fff" font-weight="700" text-anchor="middle" pointer-events="none">${dg}</text>`;}});
   return s+'</svg>';
 }
 function ceDiagramModalHtml(){
   const m=CE.diagramModal; if(!m) return '';
   if(m.mode==='models') return `<div class="modal-bg" onclick="if(event.target===this){CE.diagramModal=null;render();}"><div class="modal ce-diagram-modal"><h3>Modelos de ${escapeHtml(m.name)}</h3><p class="hint">Escolha qual desenho será o padrão desta música.</p><div class="variant-grid">${m.options.map((o,i)=>`<div class="variant-option ${i===m.selectedIndex?'selected':''}" onclick="ceSelecionarModelo(${i})">${chordDiagramSVG(o.frets,o.base,o.barre,'v',false,o.fingers,state.draft.capo||0)}<div class="variant-label">${escapeHtml(o.label||'Opção '+(i+1))}</div></div>`).join('')}</div><div class="form-actions" style="justify-content:space-between;"><button type="button" class="btn-ghost btn-small" onclick="ceRestaurarModelo('${m.name.replace(/'/g,"\\'")}')">Restaurar padrão</button><button type="button" class="btn-ghost" onclick="CE.diagramModal=null;render()">Fechar</button></div></div></div>`;
-  return `<div class="modal-bg" onclick="if(event.target===this){CE.diagramModal=null;render();}"><div class="modal ce-diagram-modal"><h3>Desenhar ${escapeHtml(m.name)}</h3><p class="hint">Clique nas casas para posicionar os dedos. Clique nas marcações acima das cordas para alternar entre corda solta e abafada.</p><div class="dict-draw-row"><div class="dict-neck-picker"><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(-1)" ${state.dictDrawBase<=1?'disabled':''}>${ICON_CHEV_UP}</button><span class="dict-neck-label">Casa ${state.dictDrawBase}–${state.dictDrawBase+4}</span><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(1)" ${state.dictDrawBase>=DICT_NECK_FRETS-4?'disabled':''}>${ICON_CHEV_DOWN}</button></div><div class="dict-draw-big">${ceDrawSvg()}</div></div><div class="form-actions"><button type="button" class="btn-ghost" onclick="CE.diagramModal=null;render()">Cancelar</button><button type="button" class="btn-ghost" onclick="ceSalvarDesenho(true)">Salvar como novo modelo no Dicionário</button><button type="button" class="btn" onclick="ceSalvarDesenho(false)">Usar nesta música</button></div></div></div>`;
+  return `<div class="modal-bg" onclick="if(event.target===this){CE.diagramModal=null;render();}"><div class="modal ce-diagram-modal"><h3>Desenhar ${escapeHtml(m.name)}</h3><p class="hint">Clique nas casas para posicionar os dedos. Clique de novo na mesma bolinha para trocar o dedo (1, 2, 3, 4) e, depois do 4, ela some. Clique nas marcações acima das cordas para alternar entre corda solta e abafada.</p><div class="dict-draw-row"><div class="dict-neck-picker"><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(-1)" ${state.dictDrawBase<=1?'disabled':''}>${ICON_CHEV_UP}</button><span class="dict-neck-label">Casa ${state.dictDrawBase}–${state.dictDrawBase+4}</span><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(1)" ${state.dictDrawBase>=DICT_NECK_FRETS-4?'disabled':''}>${ICON_CHEV_DOWN}</button></div><div class="dict-draw-big">${ceDrawSvg()}</div></div><div class="form-actions"><button type="button" class="btn-ghost" onclick="CE.diagramModal=null;render()">Cancelar</button><button type="button" class="btn" onclick="ceSalvarDesenho()">Selecionar modelo</button></div></div></div>`;
 }
 
 function ceAbrirDetalhes(){
-  // Sincroniza título/artista antes de redesenhar o editor com a janela aberta.
+  // [Rodada 144] "Editar detalhes" abre a MESMA tela da criação da cifra (nome, artista, ritmos, texto puro, vídeo…).
   const t=document.getElementById('f_titulo'), a=document.getElementById('f_artista');
   if(t) state.draft.titulo=t.value; if(a) state.draft.artista=a.value;
-  CE.detailsOpen=true; render();
+  state.draft.corpo = ceSincronizarDom();
+  state.draft.telaDetalhes = true;
+  render(); window.scrollTo(0,0);
+}
+// Volta da tela de detalhes para o editor visual, trazendo o que foi mexido no texto (desfazer continua valendo).
+function ncVoltarAoEditor(){
+  const d = state.draft; if(!d) return;
+  syncDraftFieldsFromDom();
+  const yt=document.getElementById('f_youtube'); if(yt) d.youtubeUrl=yt.value;
+  const other=document.getElementById('ritmoOutroInput'), chk=document.getElementById('ritmoOutroChk');
+  if(other) d.ritmoOutro=other.value; if(chk) d.ritmoOutroChecked=chk.checked;
+  d.ritmos=Array.from(document.querySelectorAll('.ritmo-chk:checked')).map(x=>x.value);
+  d.telaDetalhes = false;
+  if(CE.draft===d){
+    const novo = String(d.corpo||'').replace(/\r\n?/g,'\n');
+    if(novo !== ceTexto()){ ceSnap(); CE.lines = novo.split('\n'); CE.fixedStarts = {}; }
+  }
+  render(); window.scrollTo(0,0);
 }
 function ceFecharDetalhes(){
   const t=document.getElementById('f_titulo'), a=document.getElementById('f_artista');
@@ -14476,7 +14717,7 @@ function renderCifraEditor(app){
           <input id="f_titulo" class="ce-in ce-in-tit" placeholder="Nome da música" value="${escapeHtml(d.titulo||'')}" oninput="state.draft.titulo=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('f_artista').focus();}">
           <input id="f_artista" class="ce-in ce-in-art" placeholder="Artista ou banda" value="${escapeHtml(d.artista||'')}" oninput="state.draft.artista=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();}">
         </div>
-        <div class="ce-detalhes-atalho"><button type="button" class="btn-ghost btn-small" onclick="ceAbrirDetalhes()">Detalhes da música (ritmos, vídeo, importar PDF)</button></div>
+        <div class="ce-detalhes-atalho"><button type="button" class="btn-ghost btn-small" onclick="ceAbrirDetalhes()">Editar detalhes</button></div>
         <div class="ce-dica no-print">Clique no texto para editar a letra. <b>Arraste os acordes</b> para os lados; com <b>Shift + arrastar</b>, mova também todos os acordes à direita. Duplo clique num acorde renomeia todas as ocorrências dele; numa área vazia da linha de acordes cria um novo. Botão direito num acorde: excluir. Os diagramas ficam abaixo da cifra; use os botões para escolher modelos ou desenhar posições personalizadas. Para criar acordes numa linha de letra, clique nela e use <b>Ctrl+Enter</b>.</div>
         <div class="cifra-body ce-body" id="ceBody" style="font-size:${fontSizePx}px" oninput="ceInput(event)" onkeydown="ceKeydown(event)" onpaste="cePaste(event)" onfocusout="ceFocusOut(event)" onpointerdown="cvDown(event)" ondblclick="ceDbl(event)" oncontextmenu="ceCtx(event)">${ceBodyHtml()}</div>
         ${ceDiagramSectionHtml()}
@@ -14522,7 +14763,7 @@ function mdDown(e){
   e.preventDefault();
   chip.focus({preventScroll:true});
   try{ linha.setPointerCapture(e.pointerId); }catch(er){}
-  MDDRAG = {i, k, toks, linha, x0: e.clientX, g0: toks.map(t=>t.gap), sw: cvLarguraEspaco(linha), ult: 0, id: e.pointerId};
+  MDDRAG = {i, k, toks, linha, x0: e.clientX, bloco: !!e.shiftKey, sw: cvLarguraEspaco(linha), ult: 0, id: e.pointerId};
   linha.onpointermove = mdMove; linha.onpointerup = linha.onpointercancel = mdUp;
 }
 function mdMove(e){
@@ -14530,7 +14771,7 @@ function mdMove(e){
   const delta = Math.round((e.clientX - D.x0) / D.sw);
   if(delta === D.ult) return;
   D.ult = delta;
-  const g = cvMover(D.g0, D.k, delta);
+  const g = cvArrasta(D.toks, D.k, delta, D.bloco);
   D.linha.innerHTML = cvLinhaHtml(D.toks.map((t,j)=>({gap:g[j], txt:t.txt})));
   mdGravaLinha(D.i, D.toks, g);
 }
@@ -14547,7 +14788,7 @@ function mdKey(e){
   e.preventDefault();
   const i = Number(linha.dataset.i), k = Number(chip.dataset.k);
   const toks = cvTokens(ta.value.split('\n')[i] || ''); if(!toks[k]) return;
-  const g = cvMover(toks.map(t=>t.gap), k, (e.key==='ArrowLeft' ? -1 : 1) * (e.shiftKey ? 4 : 1));
+  const g = cvArrasta(toks, k, (e.key==='ArrowLeft' ? -1 : 1), e.shiftKey);
   linha.innerHTML = cvLinhaHtml(toks.map((t,j)=>({gap:g[j], txt:t.txt})));
   mdGravaLinha(i, toks, g);
   const novo = linha.querySelector(`.cv-chip[data-k="${k}"]`); if(novo) novo.focus();
@@ -14945,7 +15186,7 @@ async function submitDraft(ev){
       full = {id, titulo, artista, tom:'', ritmos, criadoEm, tipo:'pdf', pdfData:d.pdfData, pdfName:d.pdfName, memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, chordOverrides: d.chordOverrides||{}, capo:0, destinatarios, youtubeUrl, criadoPorAluno};
       meta = {id, titulo, artista, tom:'', ritmos, criadoEm, tipo:'pdf', memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, capo:0, destinatarios, criadoPorAluno};
     } else {
-      const corpoEditor = (CE.draft===state.draft) ? ceSincronizarDom() : null;
+      const corpoEditor = (CE.draft===state.draft && ceAtivo()) ? ceSincronizarDom() : null;
       const corpo = corpoEditor!==null ? corpoEditor : dedupeEchoedLyrics(draftCorpoAtual());   // sincroniza a última edição visível antes de persistir
       d.corpo = corpo;
       const tom = detectTomFromText(corpo);
@@ -16500,9 +16741,12 @@ function renderApp(){
   const app = document.getElementById('app');
   if(!state.loaded){ app.innerHTML = `<div class="hint" style="padding:50px;text-align:center;">Carregando…</div>`; return; }
   if(!state.session && !state.professorMode && state.view!=='login' && state.view!=='professorArea'){ state.view = 'login'; }
-  app.classList.toggle('wide-view', state.view==='cifraViewer' || ceAtivo());
+  const ncModo = novaCifraAtiva();
+  app.classList.toggle('wide-view', state.view==='cifraViewer' || ceAtivo() || ncModo);
   app.classList.toggle('ce-modo', ceAtivo());
+  app.classList.toggle('nc-modo', ncModo);
   if(ceAtivo()){ renderCifraEditor(app); return; }
+  if(ncModo){ app.classList.remove('login-view'); renderNovaCifra(app); return; }
   app.classList.toggle('login-view', state.view==='login');
 
   // Play the card/row entrance animation only when the user actually navigates to a
@@ -17290,7 +17534,7 @@ function renderApp(){
           <div class="rail-divider-h"></div>
           <div class="toggle-pair-row">
             <button class="rail-btn-wide" title="Editar cifra" onclick="openEditCifra('${c.id}')"><span class="rail-icon">${EDIT_SVG}</span> <span>Editar</span></button>
-            <button class="rail-btn-wide" title="Salvar PDF" onclick="exportPdf()"><span class="rail-icon">${DOWNLOAD_SVG}</span> <span>Baixar</span></button>
+            <button class="rail-btn-wide" title="Salvar PDF" onclick="abrirOpcoesPdf()"><span class="rail-icon">${DOWNLOAD_SVG}</span> <span>Baixar</span></button>
           </div>
           ${mostraProgressoAluno()?`<div class="rail-divider-h"></div>
           <div class="rail-section" style="align-items:center;text-align:center;">
@@ -17323,9 +17567,10 @@ function renderApp(){
             <button class="${state.diagOrient==='v'?'active':''}" onclick="setDiagOrient('v')">Vertical</button>
             <button class="${state.diagOrient==='h'?'active':''}" onclick="setDiagOrient('h')">Horizontal</button>
           </div>
+          <button type="button" class="btn-ghost btn-small ${state.diagMirror?'mirror-on':''}" onclick="toggleMirror()" title="Espelhar os diagramas (esquerda/direita)">⇄ Espelhar</button>
           ${c.chordOverrides && Object.keys(c.chordOverrides).length ? `<button type="button" class="btn-ghost btn-small" onclick="clearAllChordOverrides()">Restaurar todos ao padrão</button>` : ''}
         </div>
-        ${diagramsRowHtml(chordSeen, state.diagOrient, false, c.chordOverrides, c.capo||0)}
+        ${diagramsRowHtml(chordSeen, state.diagOrient, state.diagMirror, c.chordOverrides, c.capo||0)}
       </div>
       ${draftModalHtml()}
     `;
@@ -17619,14 +17864,8 @@ function draftYoutubeHtml(d){
         </div>` : ''}
   `;
 }
-function draftModalHtml(){
-  const d = state.draft;
-  if(!d || ceAtivo()) return '';
+function draftFormBodyHtml(d){
   return `
-  <div class="modal-bg" onclick="if(event.target===this) closeDraft()">
-    <div class="modal">
-      <h3 style="margin-top:0;">${d.isNew?'Nova cifra':'Editar cifra'}</h3>
-      <form onsubmit="submitDraft(event)">
         <div class="row2">
           <div class="field"><label>Nome da música</label><input id="f_titulo" value="${escapeHtml(d.titulo||'')}" oninput="state.draft.titulo=this.value"></div>
           <div class="field"><label>Artista ou banda</label><input id="f_artista" value="${escapeHtml(d.artista||'')}" oninput="state.draft.artista=this.value"></div>
@@ -17646,7 +17885,8 @@ function draftModalHtml(){
           <div class="cv-modos"><div class="seg-toggle">
             <button type="button" class="${d.modoVisual?'':'active'}" onclick="setCifraModo(false)">Texto</button>
             <button type="button" class="${d.modoVisual?'active':''}" onclick="setCifraModo(true)">↔ Mover acordes</button>
-          </div></div>
+          </div>
+          <button type="button" class="btn-ghost btn-small cv-limpar" onclick="limparCifra()" title="Remove marcações como [Refrão] e [Primeira Parte] (mantém [Intro] e [2x]) e caracteres ocultos">Limpar cifra</button></div>
           ${d.modoVisual ? `<div class="cifra-body cv-body" id="cvBody" onpointerdown="mdDown(event)" onkeydown="mdKey(event)">${cifraVisualHtml(d.corpo||'')}</div>
           <div class="hint">Clique num acorde e arraste para os lados — ele anda sobre a letra, sem precisar digitar espaços. Com o acorde selecionado (clique ou Tab), as setas ← → também movem. Para editar a letra, volte para "Texto".</div>` : ''}
           <div style="position:relative;${d.modoVisual?'display:none;':''}">
@@ -17675,7 +17915,59 @@ function draftModalHtml(){
         `}
 
         ${draftYoutubeHtml(d)}
+  `;
+}
+// [Rodada 146] "Limpar cifra": tira marcações [Refrão], [Primeira Parte]… (mantém [Intro] e repetições como [2x])
+// e caracteres invisíveis/ocultos. O espaço comum é mantido; espaços "exóticos" (ex.: espaço sem quebra) viram espaço comum.
+function limpaCifraTexto(txt){
+  let ocultos = 0, marcas = 0;
+  let t = String(txt||'').replace(/\r\n?/g, '\n');
+  // espaços especiais → espaço comum (preserva o alinhamento dos acordes)
+  t = t.replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, ()=>{ ocultos++; return ' '; });
+  // invisíveis: largura zero, marcas de direção, hífen suave, BOM, seletores de variação, preenchimentos, controles
+  t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF9-\uFFFC]|\uDB40[\uDC00-\uDFFF]/g, ()=>{ ocultos++; return ''; });
+  const repeticao = c => /^\s*(x\s*\d+|\d+\s*(x|vezes|vez)?|bis)\s*$/i.test(c);
+  const ehAcorde = c => { const tk = c.trim().split(/[\s|]+/).filter(Boolean); return tk.length>0 && tk.every(w=>{ try{ return !!parseChord(w.replace(/^[({]+|[)}:,.]+$/g,'')); }catch(e){ return false; } }); };
+  const linhas = t.split('\n'), saida = [];
+  linhas.forEach(l=>{
+    if(l.indexOf('[')<0){ saida.push(l); return; }
+    let mudou = false;
+    let n = l.replace(/\[([^\[\]\n]*)\]/g, (m, c)=>{
+      if(repeticao(c) || /^\s*intro\b/i.test(c) || ehAcorde(c)) return m;
+      marcas++; mudou = true; return '\u0001';
+    });
+    if(mudou){
+      n = n.replace(/\u0001[ \t]*/g, '').replace(/[ \t]+$/,'');
+      if(n.trim()==='') return;          // a linha só tinha a marcação: some junto
+    }
+    saida.push(n);
+  });
+  return {texto: saida.join('\n'), ocultos, marcas};
+}
+function limparCifra(){
+  const d = state.draft; if(!d) return;
+  const ta = document.getElementById('f_texto');
+  const atual = ta ? ta.value : (d.corpo||'');
+  const r = limpaCifraTexto(atual);
+  if(r.texto===atual){ showToast('Nada para limpar: não há marcações nem caracteres ocultos.'); return; }
+  if(ta){ ta.value = r.texto; }
+  d.corpo = r.texto;
+  if(d.modoVisual || !ta) render();
+  const partes = [];
+  if(r.marcas) partes.push(r.marcas+(r.marcas===1?' marcação removida':' marcações removidas'));
+  if(r.ocultos) partes.push(r.ocultos+(r.ocultos===1?' caractere oculto tratado':' caracteres ocultos tratados'));
+  showToast('Cifra limpa: '+partes.join(' e ')+'.');
+}
 
+function draftModalHtml(){
+  const d = state.draft;
+  if(!d || ceAtivo() || novaCifraAtiva()) return '';
+  return `
+  <div class="modal-bg" onclick="if(event.target===this) closeDraft()">
+    <div class="modal">
+      <h3 style="margin-top:0;">${d.isNew?'Nova cifra':'Editar cifra'}</h3>
+      <form onsubmit="submitDraft(event)">
+        ${draftFormBodyHtml(d)}
         <div class="form-actions">
           <button type="button" class="btn-ghost" onclick="closeDraft()">Cancelar</button>
           <button type="submit" class="btn">Salvar cifra</button>
@@ -17683,6 +17975,44 @@ function draftModalHtml(){
       </form>
     </div>
   </div>`;
+}
+// [Rodada 144] "Nova cifra" agora é uma TELA (antes era um popup que fechava com um clique fora dele).
+function novaCifraAtiva(){ return !!(state.draft && state.loaded && state.view!=='login' && !ceAtivo()); }
+function renderNovaCifra(app){
+  const d = state.draft;
+  const det = !!d.telaDetalhes;                         // veio do editor visual ("Editar detalhes")
+  const titulo = d.isNew ? 'Nova cifra' : (det ? 'Editar detalhes' : 'Editar cifra');
+  const esq = det ? `<button type="button" class="btn-ghost btn-small" onclick="ncVoltarAoEditor()">← Voltar ao editor</button>` : `<button type="button" class="btn-ghost btn-small" onclick="ncCancelar()">Cancelar</button>`;
+  app.innerHTML = `
+  <form id="ncForm" class="nc-form" onsubmit="submitDraft(event)">
+    <div class="ce-bar no-print">
+      <div class="ce-bar-in">
+        ${esq}
+        <span class="ce-bar-tit">${titulo}</span>
+        <button type="submit" class="btn">Salvar cifra</button>
+      </div>
+    </div>
+    <div class="ce-page nc-page">
+      <div class="nc-col">
+        <h2 class="nc-h">${titulo}</h2>
+        ${draftFormBodyHtml(d)}
+        <div class="form-actions nc-acoes">
+          ${det ? `<button type="button" class="btn-ghost" onclick="ncVoltarAoEditor()">← Voltar ao editor</button>` : `<button type="button" class="btn-ghost" onclick="ncCancelar()">Cancelar</button>`}
+          <button type="submit" class="btn">Salvar cifra</button>
+        </div>
+      </div>
+    </div>
+  </form>`;
+}
+async function ncCancelar(){
+  const d = state.draft; if(!d) return;
+  syncDraftFieldsFromDom();
+  const temAlgo = (d.titulo||'').trim() || (d.artista||'').trim() || (d.corpo||'').trim() || d.pdfData || (d.ritmos||[]).length;
+  if(temAlgo){
+    const ok = await customConfirm('Descartar esta nova cifra? O que você escreveu será perdido.');
+    if(!ok) return;
+  }
+  closeDraft();
 }
 
 
