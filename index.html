@@ -798,11 +798,11 @@
   .ce-row:hover>.ce-tools,.ce-row:focus-within>.ce-tools,.ce-tools.aberto{opacity:1;}
   @media (hover:none){ .ce-tools{opacity:.35;} }
   .ce-tool{width:17px;height:17px;padding:0;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;}
-  .ce-tool svg{width:13px;height:11px;display:block;pointer-events:none;}
+  .ce-tool svg{width:12px;height:12px;display:block;pointer-events:none;}
   .ce-tool:hover{color:var(--accent);border-color:var(--accent);}
   /* prévia de onde a linha nova vai entrar */
-  .ce-row:has(.ce-tool-up:hover){box-shadow:inset 0 2px 0 0 var(--accent);}
-  .ce-row:has(.ce-tool-down:hover){box-shadow:inset 0 -2px 0 0 var(--accent);}
+  .ce-row:has(.ce-tool-up:hover){box-shadow:inset 0 1px 0 0 color-mix(in srgb,var(--accent) 45%,transparent);}
+  .ce-row:has(.ce-tool-down:hover){box-shadow:inset 0 -1px 0 0 color-mix(in srgb,var(--accent) 45%,transparent);}
   .ce-tool.ce-tool-x:hover{color:#e05a4a;border-color:#e05a4a;}
   @media (max-width:600px){ .ce-tools{width:68px;gap:2px;padding-right:5px;} .ce-tool{width:15px;height:15px;} .ce-tool svg{width:10px;height:10px;} }
   .ce-t{outline:none;min-height:1.5em;caret-color:var(--accent);border-radius:4px;}
@@ -1274,6 +1274,10 @@
   #debugToggle:hover{opacity:.85;}
   #storageMeter{position:static;font-size:11px;color:var(--muted);background:transparent;border-radius:6px;padding:5px 0;cursor:pointer;z-index:auto;opacity:.8;transition:opacity .25s;display:none;white-space:nowrap;}
   #storageMeter.show{display:block;}
+  #dbMeter{font-size:11px;color:var(--muted);padding:2px 0 5px;}
+  #dbMeter .sm-bar{display:inline-block;vertical-align:middle;width:44px;height:3px;border-radius:2px;background:var(--border);margin-left:7px;overflow:hidden;}
+  #dbMeter .sm-bar i{display:block;height:100%;background:var(--accent);}
+  #dbMeter.alto{color:var(--danger);}
   #storageMeter:hover{opacity:1;}
   #storageMeter .sm-bar{display:inline-block;vertical-align:middle;width:44px;height:3px;border-radius:2px;background:var(--border);margin-left:7px;overflow:hidden;}
   #storageMeter .sm-bar i{display:block;height:100%;background:var(--accent);}
@@ -1920,8 +1924,8 @@
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<button type="button" id="debugToggle" aria-label="Informações do app" title="Informações" onclick="document.getElementById('debugPanel').classList.toggle('open')">i</button>
-<div id="debugPanel"><span id="debugVersion"></span><div id="debugLogContent"></div><div id="storageMeter" title="" onclick="storageMedir(true)"></div></div>
+<button type="button" id="debugToggle" aria-label="Informações do app" title="Informações" onclick="debugToggleClick()">i</button>
+<div id="debugPanel"><span id="debugVersion"></span><div id="debugLogContent"></div><div id="storageMeter" title="" onclick="storageMedir(true)"></div><div id="dbMeter"></div></div>
 <a id="whatsappBtn" class="wa-fab" href="https://wa.me/5532991610300" target="_blank" rel="noopener">
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.15-1.7-.85-2-.95-.27-.1-.46-.15-.66.15-.2.3-.76.95-.93 1.15-.17.2-.34.22-.63.07-.3-.15-1.24-.46-2.36-1.46-.87-.78-1.46-1.74-1.63-2.03-.17-.3-.02-.46.13-.6.13-.13.3-.35.44-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.66-1.6-.9-2.18-.24-.58-.48-.5-.66-.5-.17-.01-.37-.01-.56-.01a1.08 1.08 0 0 0-.78.37c-.27.3-1.03 1-1.03 2.45s1.06 2.85 1.2 3.05c.15.2 2.1 3.2 5.08 4.5.71.3 1.26.49 1.7.62.71.23 1.36.2 1.87.12.57-.09 1.75-.72 2-1.4.24-.7.24-1.3.17-1.4-.07-.12-.26-.19-.56-.34z"/><path d="M12 2a10 10 0 0 0-8.62 15.03L2 22l5.1-1.34A10 10 0 1 0 12 2zm0 18.1a8.06 8.06 0 0 1-4.13-1.13l-.3-.18-3.03.8.81-2.95-.2-.3A8.1 8.1 0 1 1 12 20.1z"/></svg>
   <span class="wa-tooltip">Alguma dúvida? Fale com o professor...</span>
@@ -1938,7 +1942,7 @@
 <div id="globalDialogs"></div>
 
 <script>
-const APP_VERSION = 'v8-2026-08-26';
+const APP_VERSION = 'v161 · 05/10/2026';
 const BRAIN_SVG = '<svg viewBox="0 0 512 512" fill="currentColor"><g> <path d="M497.879,222.264l-0.131-0.122l0.106,0.106c-2.291-2.332-4.86-4.443-7.69-6.324 c-0.974-0.008-1.956-0.204-2.896-0.613c-1.521-0.647-2.708-1.735-3.518-3.036c-4.524-2.151-9.261-3.534-14.063-4.213 c-4.197-0.58-7.093-4.45-6.504-8.639c0.58-4.181,4.451-7.093,8.623-6.513c4.786,0.68,9.54,1.907,14.146,3.682 c0.728-3.338,1.137-6.741,1.137-10.194c-0.008-7.527-1.775-15.136-5.547-22.278v-0.008c-4.311-8.181-10.594-14.554-17.99-18.931 c-6.472-3.829-13.769-6.096-21.28-6.595c-0.548,6.807-2.176,13.639-5.023,20.233c-1.669,3.878-6.168,5.677-10.055,4.008 c-3.878-1.669-5.677-6.168-4.008-10.055c2.724-6.348,4.008-12.91,4.025-19.397c0-0.933-0.041-1.857-0.082-2.782 c-0.507-8.982-3.502-17.679-8.574-25.067c-5.081-7.396-12.19-13.467-21.05-17.278c-6.348-2.741-12.926-4.026-19.406-4.026 c-12.411,0-24.437,4.778-33.503,13.212c1.702,5.776,2.643,11.879,2.643,18.195c0,4.221-3.428,7.641-7.65,7.641 c-4.23,0-7.658-3.42-7.658-7.641c0-6.201-1.141-12.076-3.22-17.54l0.004,0.007c-3.526-9.228-9.773-17.14-17.753-22.735 c-7.977-5.596-17.634-8.868-28.135-8.868c-9.138,0-17.639,2.47-24.948,6.79c-5.846,3.452-10.898,8.108-14.858,13.589 c7.743,10.628,12.313,23.75,12.309,37.887c0,4.222-3.424,7.641-7.65,7.641c-4.234,0-7.658-3.42-7.658-7.641 c-0.004-12.436-4.578-23.742-12.169-32.382l-0.012-0.008c-9.028-10.292-22.2-16.738-36.946-16.747 c-10.247,0.008-19.696,3.109-27.571,8.452c-7.862,5.342-14.108,12.91-17.81,21.786c-2.402,5.801-3.751,12.199-3.751,18.899 c0,4.222-3.42,7.641-7.65,7.641c-4.226,0-7.653-3.42-7.653-7.641c0-6.21,0.904-12.223,2.54-17.917 c-5.764-2.34-11.994-3.617-18.408-3.617c-3.628,0-7.318,0.417-11.012,1.26c-10.893,2.504-20.036,8.394-26.687,16.338 c-4.806,5.735-8.251,12.542-10.051,19.872c15.827,0.295,31.633,6.398,43.819,18.334c3.018,2.953,3.072,7.796,0.114,10.815 c-2.953,3.018-7.8,3.068-10.82,0.122c-9.576-9.367-21.95-14.022-34.369-14.038c-2.225,0-4.443,0.164-6.644,0.45l-0.028,0.008 h-0.012h-0.008c-10.428,1.424-20.453,6.169-28.422,14.284c-9.372,9.58-14.015,21.926-14.018,34.353 c0,7.126,1.542,14.26,4.618,20.838c2.426,5.187,5.796,10.03,10.132,14.284l0.008,0.008c4.93,4.843,10.607,8.402,16.657,10.75 c3.939,1.513,5.898,5.948,4.372,9.891c-1.526,3.943-5.956,5.907-9.895,4.377c-7.928-3.06-15.41-7.764-21.86-14.096 c-2.827-2.782-5.355-5.76-7.572-8.893C3.13,250.465,0,260.373,0,270.452c0.004,7.813,1.866,15.708,5.817,23.112 c4.442,8.296,10.872,14.759,18.424,19.185c5.984,3.51,12.664,5.694,19.541,6.463l-0.013-0.442c0-4.05,0.377-8.026,1.088-11.871 c0.769-4.156,4.762-6.897,8.914-6.137c4.16,0.762,6.905,4.77,6.14,8.926c-0.548,2.945-0.839,5.98-0.839,9.081 c0,1.178,0.045,2.356,0.127,3.534c0.09,1.252,0.221,2.446,0.41,3.584l0.008,0.057l0.008,0.057 c3.502,24.028,24.245,41.954,48.547,41.954c1.162,0,2.34-0.05,3.523-0.132h0.012c10.775-0.777,20.449-4.941,28.107-11.404 c5.408-4.565,9.801-10.251,12.832-16.666c1.804-3.82,6.369-5.456,10.19-3.648c3.82,1.808,5.452,6.365,3.648,10.186 c-3.261,6.897-7.723,13.114-13.11,18.432c3.01,9.229,8.659,17.189,16.023,23.088c8.463,6.766,19.106,10.742,30.593,10.742 c1.162,0,2.331-0.033,3.526-0.123h0.012c7.289-0.531,14.031-2.61,20.007-5.874c-0.941-4.41-1.461-8.918-1.461-13.466 c0-9.392,2.074-18.948,6.419-27.948c1.832-3.82,6.41-5.408,10.214-3.574c3.804,1.832,5.408,6.405,3.571,10.21 c-3.33,6.922-4.901,14.161-4.901,21.312c0,5.015,0.778,9.988,2.27,14.734l0.004,0.008c3.919,12.501,12.779,23.398,25.533,29.542 c6.893,3.329,14.133,4.9,21.288,4.9c11.339,0,22.441-3.968,31.215-11.167l0.028-0.016c5.339-4.401,9.83-9.965,13.037-16.608 l0.008-0.025c3.002-6.21,4.565-12.722,4.851-19.218c0.188-4.221,3.763-7.494,7.993-7.314c4.213,0.197,7.485,3.764,7.305,7.986 c-0.384,8.508-2.438,17.098-6.373,25.214l0.008-0.008c-3.166,6.561-7.306,12.345-12.166,17.27 c9.024,12.975,24.037,21.124,40.268,21.116c3.018,0,6.079-0.287,9.171-0.859c11.806-2.234,21.77-8.468,28.855-17.083 c7.078-8.614,11.192-19.562,11.192-31.122c0-0.36-0.008-0.711-0.017-1.047v-0.048c-0.041-2.618-0.319-5.334-0.843-8.067 c-1.219-6.504-3.705-12.403-7.1-17.639c-4.942-4.36-10.456-10.038-15.634-16.37c-5.506-6.749-10.611-14.12-14.031-21.557 c-2.25-4.982-3.854-9.998-3.886-15.307c0-2.348,0.352-4.778,1.211-7.126c0.867-2.348,2.274-4.606,4.14-6.455v0.008 c2.986-2.994,7.829-2.994,10.816,0c2.986,2.978,2.986,7.838,0,10.815c-0.295,0.311-0.442,0.54-0.589,0.925 c-0.147,0.393-0.27,0.974-0.27,1.832c-0.033,1.922,0.762,5.196,2.496,8.934c1.71,3.739,4.254,7.936,7.241,12.084 c5.931,8.312,13.629,16.477,19.422,21.435l0.786,0.679l0.581,0.85c4.745,7.06,8.197,15.184,9.866,24.061v0.008 c0.238,1.268,0.393,2.527,0.556,3.804c0.753,0.033,1.522,0.098,2.291,0.098c9.711-0.008,19.471-2.879,28.062-8.918 c6.831-4.794,12.026-10.97,15.552-17.9c3.526-6.938,5.359-14.62,5.351-22.35c0-7.241-1.62-14.497-4.892-21.263 c-3.003,0.974-6.062,1.743-9.18,2.282c-4.164,0.721-8.124-2.078-8.852-6.25c-0.704-4.164,2.094-8.115,6.258-8.835 c13.557-2.34,25.951-10.226,33.642-22.899c4.859-7.977,7.15-16.755,7.159-25.452C512,244.027,507.034,231.526,497.879,222.264z M147.188,163.851c7.322-8.64,17.033-14.784,27.464-18.801c10.452-4.017,21.68-5.956,32.439-5.956 c10.476,0.008,20.522,1.816,29.076,5.743c3.833,1.768,5.51,6.316,3.742,10.154c-1.775,3.844-6.323,5.514-10.16,3.746 c-5.919-2.757-13.99-4.352-22.658-4.344c-8.901,0-18.416,1.652-26.937,4.941c-8.537,3.272-16.023,8.173-21.287,14.399v0.008 c-2.724,3.215-7.555,3.625-10.783,0.892C144.86,171.901,144.456,167.074,147.188,163.851z M321.386,344.803 c-8.893,0.016-16.971-0.99-24.347-2.7c0.204,2.103,0.343,4.434,0.343,6.93c0,4.998-0.532,10.7-2.114,16.69 c-1.579,5.98-4.226,12.263-8.403,18.301c-2.405,3.469-7.17,4.336-10.652,1.931c-3.472-2.405-4.34-7.167-1.93-10.652 c3.068-4.434,4.999-9.008,6.188-13.49c1.186-4.484,1.608-8.868,1.608-12.779c0.004-5.392-0.806-9.867-1.391-12.387 c-3.734-1.693-7.207-3.607-10.414-5.702c-12.808-8.312-21.382-19.258-26.777-29.69c-3.604-6.962-5.822-13.72-6.987-19.578 c-0.671-3.338-1.002-6.39-1.002-9.146c0-4.23,3.423-7.657,7.657-7.657c4.226,0,7.65,3.427,7.65,7.657 c-0.013,2.242,0.466,5.956,1.681,10.178c1.206,4.246,3.133,9.081,5.919,13.94c5.584,9.736,14.46,19.504,28.139,25.845 c9.142,4.238,20.518,6.995,34.832,7.003c4.226,0,7.654,3.428,7.654,7.649C329.04,341.375,325.612,344.803,321.386,344.803z M375.268,288.917c-1.579,3.919-6.03,5.833-9.957,4.254c-3.91-1.562-5.816-5.988-4.271-9.916v-0.008l0.05-0.114 c0.048-0.132,0.122-0.36,0.228-0.671c0.205-0.606,0.491-1.571,0.778-2.766c0.589-2.414,1.17-5.825,1.17-9.572l-0.025-0.548 c-10.48,3.567-20.248,5.195-29.235,5.195c-13.581,0.017-25.321-3.706-34.885-9.359c-9.58-5.653-17.025-13.139-22.588-20.723 c-6.324-8.631-14.628-16.355-24.13-21.836c-9.515-5.482-20.167-8.737-31.482-8.745c-9.932,0.024-20.457,2.495-31.473,8.525 c-10.435,5.743-17.172,13.384-21.513,21.762c-4.315,8.37-6.119,17.549-6.115,25.886c-0.021,7.731,1.6,14.718,3.726,19.144 c1.808,3.829,0.176,8.386-3.645,10.202c-3.816,1.8-8.382,0.18-10.194-3.648c-3.313-7.06-5.171-15.929-5.191-25.697 c0.004-9.695,1.935-20.281,6.644-30.418c-9.487,2.152-18.302,3.109-26.348,3.1c-4.34,0.008-8.426-0.294-12.321-0.769 c-0.27,1.014-0.74,1.996-1.448,2.856l-0.004,0.007h-0.008l-0.09,0.115c-0.082,0.115-0.225,0.295-0.413,0.532 c-0.373,0.491-0.929,1.252-1.628,2.242c-1.391,1.971-3.325,4.9-5.416,8.59c-4.189,7.364-8.946,17.729-11.274,29.387 c-0.822,4.148-4.859,6.84-9.003,6.005c-4.144-0.827-6.831-4.852-6.001-9.008c2.774-13.843,8.222-25.582,12.963-33.936 c2.466-4.345,4.732-7.756,6.39-10.096c-6.242-1.873-11.646-4.164-16.051-6.496c-10.072-5.351-15.336-10.726-15.762-11.159 c-2.933-3.044-2.842-7.886,0.197-10.815c3.035-2.929,7.862-2.839,10.79,0.172l0.008-0.008l0.074,0.074l0.471,0.45 c0.45,0.409,1.182,1.039,2.18,1.825c1.996,1.578,5.081,3.746,9.204,5.923c8.258,4.369,20.604,8.795,37.142,8.812 c11.61,0,25.33-2.218,41.25-8.337c4.041-3.755,8.68-7.192,14.03-10.112c13.086-7.191,26.295-10.415,38.828-10.406 c14.293,0,27.612,4.148,39.127,10.791c11.527,6.659,21.308,15.79,28.826,26.032c4.561,6.218,10.578,12.214,18.015,16.592 c7.457,4.377,16.305,7.232,27.116,7.241c7.392,0,15.753-1.366,25.186-4.68c-2.282-3.714-5.727-7.29-11.38-10.513 c-3.681-2.078-4.974-6.758-2.896-10.431c2.079-3.682,6.75-4.975,10.424-2.904c9.056,5.105,15.119,11.862,18.628,18.915 c3.543,7.052,4.606,14.194,4.606,20.273C378.54,280.727,375.464,288.369,375.268,288.917z M372.404,195.152 c-17.884,0.008-33.527-4.819-46.183-12.125c-1.771,2.487-4.168,5.58-7.249,8.975c-6.921,7.592-17.106,16.518-30.724,21.41 c-3.98,1.424-8.357-0.654-9.781-4.638c-1.419-3.984,0.654-8.354,4.634-9.777c10.035-3.559,18.436-10.611,24.27-16.984 c2.688-2.912,4.79-5.645,6.316-7.772c-7.567-6.381-13.52-13.646-17.594-21.107c-3.895-7.183-6.144-14.563-6.165-21.762 c0-4.221,3.424-7.641,7.649-7.641c4.226,0,7.654,3.42,7.654,7.641c-0.02,3.87,1.338,9.032,4.299,14.44 c2.949,5.424,7.428,11.085,13.262,16.141c11.682,10.128,28.577,17.892,49.611,17.892c4.222,0,7.65,3.428,7.65,7.657 C380.054,191.733,376.626,195.152,372.404,195.152z M432.732,302.915c-2.699,3.256-7.526,3.714-10.783,1.023 c-3.255-2.692-3.714-7.519-1.022-10.775c8.328-10.144,11.42-20.338,11.446-30.115c0.016-8.893-2.692-17.491-6.963-24.715 c-4.246-7.241-10.07-13.016-15.682-16.232c-3.739-2.168-7.298-3.158-10.113-3.15c-4.23,0-7.657-3.42-7.657-7.65 c0-4.221,3.428-7.649,7.657-7.649c4.664,0,9.212,1.138,13.532,3.043c4.311,1.898,8.402,4.574,12.198,7.846 c7.568,6.545,14.006,15.47,18.039,25.918c2.692,6.963,4.304,14.604,4.304,22.588C447.712,276.187,443.229,290.242,432.732,302.915z "/> </g></svg>';
 const EAR_SVG = '<svg viewBox="0 0 512 512" fill="currentColor"><path d="M256,16C159,16,80,95,80,192V398.57a97.59,97.59,0,0,0,28,68.49A94.51,94.51,0,0,0,176,496c36.86,0,67.18-15.62,90.12-46.42,4.48-6,9.55-14.74,15.42-24.85,15.32-26.37,36.29-62.47,63.17-80.74,25.77-17.51,47.23-39.54,62-63.72C423.51,252.94,432,223.24,432,192,432,95,353.05,16,256,16Zm96,184a16,16,0,0,1-16-16c0-39.7-35.89-72-80-72s-80,32.3-80,72v30.42c27.19-7.84,58.4-6.72,64.28-6.42a48,48,0,0,1,38.6,75.9c-.3.41-.61.81-.95,1.2-16.55,19-36,45.48-38.46,55a16,16,0,0,1-30.94-8.14c5.51-20.94,36.93-58.2,44.66-67.15A16,16,0,0,0,239.82,240l-.88,0c-16.6-.89-45.89.8-62.94,8.31V304a16,16,0,0,1-32,0V184c0-57.35,50.24-104,112-104s112,46.65,112,104A16,16,0,0,1,352,200Z"/></svg>';
 const SEND_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
@@ -2458,7 +2462,7 @@ async function loadNotifications(){
     const { data, error } = await sb.from('notificacoes').select('*').order('criado_em', {ascending:false}).limit(200);
     if(error) throw error;
     state.notifications = (data||[]).map(r=>({id:r.id, type:r.type, itemId:r.item_id, titulo:r.titulo, destinatarios:r.destinatarios||[], criadoEm: tsToMs(r.criado_em)}));
-  }catch(e){ console.error('Erro ao carregar notificações', e); state.notifications=[]; }
+  }catch(e){ console.error('Erro ao carregar notificações', e); state._erroCarga=true; state.notifications=[]; }
 }
 async function pushNotification(type, itemId, titulo, destinatarios){
   const notif = {id: genUuid(), type, itemId, titulo, criadoEm: Date.now(), destinatarios: destinatarios||[]};
@@ -2647,8 +2651,10 @@ function expandTabs(line, tabSize){
   }
   return out;
 }
+// Colchetes duplicados "[[Intro]]" viram "[Intro]" (nas cifras que já existem e nas novas).
+function normalizaColchetes(t){ return String(t==null?'':t).replace(/\[{2,}/g,'[').replace(/\]{2,}/g,']'); }
 function cleanPastedLine(line){
-  line = expandTabs(line);
+  line = normalizaColchetes(expandTabs(line));
   // Strips copy-paste leftovers seen from some sites/apps, e.g. `">F#m` or `'>C7`, leaving just the chord line.
   // [Rodada 150] Só remove o resíduo quando há ASPAS antes do ">" (o caso real); um ">" solto faz parte do texto e é preservado.
   return line.replace(/^\s*["'\u2018\u2019\u201c\u201d]+\s*>+\s*/, '');
@@ -3403,7 +3409,7 @@ let state = {
   draft:null, confirmDialog:null, variantModal:null, chordPopup:null, listMoreModal:null,
   selectMode:false, selectedIds:new Set(),
   tarefas:[], showCompletedTasks:false, pdfChoiceModal:null,
-  novaTarefaModalOpen:false, repModalOpen:false, repDraft:null, repBusca:'', bulk:null, cifPastaAberta:null, cifPastaModal:null, cifMover:null, repFiltro:'', novaTarefaTituloDraft:'', novaTarefaObsDraft:'', novaTarefaFixadaDraft:false,
+  novaTarefaModalOpen:false, repModalOpen:false, repDraft:null, repBusca:'', bulk:null, cifPastaAberta:null, cifPastaModal:null, cifMover:null, solPastaAberta:null, solPastaModal:null, solMover:null, repFiltro:'', novaTarefaTituloDraft:'', novaTarefaObsDraft:'', novaTarefaFixadaDraft:false,
   solosIndex:[], solosDetailCache:{}, soloDraft:null, soloViewId:null,
   solosFiltro:{busca:''}, solosSortMode:'alfabetica', solosSortDir:'desc', solosSearchOpen:false,
   perfil:null, perfilDraft:null, trocarSenhaError:null, loginLoading:false,
@@ -3502,8 +3508,10 @@ async function loadData(){
 let _appRealtimeChannel = null;
 let _appRealtimeRefresh = null;
 let _appRealtimePoll = null;
+let _appRealtimeAtivo = false;
 function startRealtimeSync(){
   if(!sb || _appRealtimeChannel) return;
+  const primeiraVez = !_appRealtimeAtivo; _appRealtimeAtivo = true;
   try{
     _appRealtimeChannel = sb.channel('app-conteudo-em-tempo-real')
       .on('postgres_changes',{event:'*',schema:'public',table:'cifras'},payload=>realtimeConteudoMudou('cifra',payload))
@@ -3512,16 +3520,45 @@ function startRealtimeSync(){
       .on('postgres_changes',{event:'*',schema:'public',table:'notificacoes'},()=>realtimeConteudoMudou('notificacao',null))
       .subscribe(status=>{ if(status==='CHANNEL_ERROR') console.warn('Realtime indisponível; a atualização automática poderá não funcionar neste momento.'); });
   }catch(e){ console.warn('Não foi possível iniciar atualização em tempo real',e); _appRealtimeChannel=null; }
-  // Rede de segurança caso o projeto Supabase não esteja com alguma tabela
-  // habilitada na publicação Realtime. A consulta roda apenas com a página
-  // visível e em uma sessão de aluno/perfil de aluno; não exige F5.
-  if(!_appRealtimePoll) _appRealtimePoll=setInterval(async()=>{
-    if(document.visibilityState==='hidden' || (!state.session && !(state.professorMode && state.professorMode.email))) return;
-    try{
-      await Promise.all([loadCifraIndex(),loadSolosIndex(),loadMateriaisIndex(),loadNotifications()]);
-      if(!ceAtivo() && state.loaded) render();
-    }catch(e){ console.warn('Falha na atualização automática de conteúdo',e); }
-  },20000);
+  // Rede de segurança (se o Realtime falhar ou o celular dormir): consulta a cada
+  // 10 s com a página visível e, principalmente, NA HORA em que o aluno volta ao
+  // app/aba (celular desbloqueado, troca de aba, internet que voltou).
+  if(!primeiraVez) return;
+  if(!_appRealtimePoll) _appRealtimePoll=setInterval(()=>atualizaConteudoAutomatico(false),10000);
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') atualizaConteudoAutomatico(true); });
+  window.addEventListener('focus',()=>atualizaConteudoAutomatico(true));
+  window.addEventListener('pageshow',()=>atualizaConteudoAutomatico(true));
+  window.addEventListener('online',()=>atualizaConteudoAutomatico(true));
+}
+// Assinatura do que o aluno enxerga: só redesenha a tela se algo realmente mudou
+// (evita piscar/atrapalhar quem está lendo uma cifra ou tocando um solo).
+function assinaturaConteudo(){
+  const f = a=>(a||[]).map(x=>x.id+':'+(x.destinatarios||[]).join(',')+':'+(x.titulo||'')+':'+(x.pastaId||'')).join('|');
+  return [f(state.cifraIndex),f(state.solosIndex),f(state.materiaisIndex),(state.notifications||[]).map(n=>n.id).join(',')].join('##');
+}
+let _atualizandoConteudo = false;
+async function atualizaConteudoAutomatico(reconectar){
+  if(_atualizandoConteudo || !sb || !state.loaded) return;
+  if(document.visibilityState==='hidden') return;
+  if(!state.session && !(state.professorMode && state.professorMode.email)) return;
+  _atualizandoConteudo = true;
+  const antes = {c:state.cifraIndex, s:state.solosIndex, m:state.materiaisIndex, n:state.notifications};
+  try{
+    if(reconectar && _appRealtimeChannel && (_appRealtimeChannel.state==='closed' || _appRealtimeChannel.state==='errored')){
+      try{ await sb.removeChannel(_appRealtimeChannel); }catch(e){}
+      _appRealtimeChannel = null; _appRealtimeAtivo = false; startRealtimeSync();
+    }
+    const sigAntes = assinaturaConteudo();
+    state._erroCarga = false;
+    await Promise.all([loadCifraIndex(),loadSolosIndex(),loadMateriaisIndex(),loadNotifications()]);
+    if(state._erroCarga){
+      // falha de rede: mantém o que já estava na tela, sem apagar nada
+      state.cifraIndex=antes.c; state.solosIndex=antes.s; state.materiaisIndex=antes.m; state.notifications=antes.n;
+    }else if(assinaturaConteudo()!==sigAntes && !ceAtivo() && state.loaded){
+      render();
+    }
+  }catch(e){ console.warn('Falha na atualização automática de conteúdo',e); }
+  finally{ _atualizandoConteudo = false; }
 }
 function realtimeConteudoMudou(tipo,payload){
   clearTimeout(_appRealtimeRefresh);
@@ -4072,6 +4109,174 @@ function cifPastaModalHtml(){
   </div>`;
 }
 
+// ==== Pastas de SOLOS (mesmo funcionamento das pastas de cifras; guardadas em config_escola) ====
+function getSoloPastas(){ return (state.config && state.config.solosPastas) || []; }
+function solPastaDe(id){ const m = state.config && state.config.solosPastaMap; const pid = m && m[id]; return (pid && getSoloPastas().some(p=>p.id===pid)) ? pid : null; }
+function solPastaNome(id){ const p = getSoloPastas().find(x=>x.id===id); return p ? p.nome : ''; }
+// [Rodada 138] Pastas de cifras também aceitam subpastas (`parentId`), arrastar com o mouse e seleção em lote.
+function solPastaObj(id){ return getSoloPastas().find(x=>x.id===id) || null; }
+function solPai(p){ return (p && p.parentId && p.parentId!==p.id && solPastaObj(p.parentId)) ? p.parentId : null; }
+function solFilhas(pid){ const x = pid||null; return getSoloPastas().filter(p=>solPai(p)===x); }
+function solCaminho(id){
+  const out = []; const vis = new Set(); let c = solPastaObj(id);
+  while(c && !vis.has(c.id)){ vis.add(c.id); out.unshift(c); c = solPastaObj(solPai(c)); }
+  return out;
+}
+function solCaminhoNome(id){ return solCaminho(id).map(p=>p.nome).join(' / '); }
+function solDescendentes(id){
+  const out = [], vis = new Set([id]), pilha = [id];
+  while(pilha.length){ const x = pilha.pop(); solFilhas(x).forEach(f=>{ if(!vis.has(f.id)){ vis.add(f.id); out.push(f.id); pilha.push(f.id); } }); }
+  return out;
+}
+function solContagemRec(id, lista){ const ids = new Set([id].concat(solDescendentes(id))); return lista.filter(c=>{ const pd = solPastaDe(c.id); return pd && ids.has(pd); }).length; }
+function solPastasEmArvore(){
+  const out = []; const vis = new Set();
+  const visita = (pid, nivel)=>{ solFilhas(pid).slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).forEach(p=>{ if(vis.has(p.id)) return; vis.add(p.id); out.push({p, nivel}); visita(p.id, nivel+1); }); };
+  visita(null, 0);
+  return out;
+}
+function solSelecionando(){ return state.selectMode==='solo' && cifPodeGerenciar(); }
+function solDragAtrs(id){
+  return cifPodeGerenciar() ? `draggable="true" data-mat-id="${id}" ondragstart="dndStart(event,'${id}','sol')" ondragend="dndEnd(event)"` : '';
+}
+function solDropAtrs(destId){
+  if(!cifPodeGerenciar()) return '';
+  const d = destId ? `'${destId}'` : 'null';
+  return `ondragover="dndOver(event,${d},'sol')" ondragleave="dndLeave(event)" ondrop="dndDrop(event,${d},'sol')"`;
+}
+// Filtra a lista para o "nível" atual: dentro de uma pasta, só as dela; na raiz, só as sem pasta. Com busca/filtro ativo, mostra tudo.
+function solBuscando(f){ return !!(f && (f.busca || f.artista || (f.ritmos && f.ritmos.length))); }
+function solNivel(lista, f){
+  if(solBuscando(f)) return lista;
+  const aberta = state.solPastaAberta;
+  return lista.filter(c=> aberta ? solPastaDe(c.id)===aberta : !solPastaDe(c.id));
+}
+function solPastasNaRaiz(visiveis, f){
+  if(solBuscando(f)) return [];
+  const pode = cifPodeGerenciar();
+  return solFilhas(state.solPastaAberta||null).filter(p=> pode || solContagemRec(p.id, visiveis)>0)
+    .slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+}
+function solPastaRowHtml(p, qtd, pode, nSub){
+  const selecting = pode && solSelecionando();
+  const sel = selecting && state.selectedIds && state.selectedIds.has(p.id);
+  const sub = nSub ? `${nSub} ${nSub===1?'pasta':'pastas'} · ` : '';
+  return `
+  <div class="cifra-row pasta-row ${selecting?'select-row':''} ${sel?'selected':''}" onclick="${selecting?`toggleSelectItem('${p.id}')`:`solEntrarPasta('${p.id}')`}" ${(pode&&!selecting)?`oncontextmenu="openItemContextMenu(event,'pastaSol','${p.id}')"`:''} ${pode?solDragAtrs(p.id)+' '+solDropAtrs(p.id):''}>
+    ${selecting?`<input type="checkbox" class="row-check" data-id="${p.id}" ${sel?'checked':''} onclick="event.stopPropagation();toggleSelectItem('${p.id}')">`:''}
+    <div class="avatar pasta-avatar">${FOLDER_SVG}</div>
+    <div class="info"><div class="tit">${escapeHtml(p.nome)}</div><div class="art">${sub}${qtd} ${qtd===1?'solo':'solos'}</div></div>
+    <div class="row-status">${(pode&&!selecting)?`<button class="row-menu-btn" title="Mais opções" aria-label="Mais opções" onclick="event.stopPropagation();openItemContextMenu(event,'pastaSol','${p.id}')">⋮</button>`:''}</div>
+  </div>`;
+}
+function solBreadcrumbHtml(){
+  const id = state.solPastaAberta; if(!id) return '';
+  const cam = solCaminho(id); if(!cam.length) return '';
+  const link = (destId, nome, ic)=>`<button type="button" class="mat-crumb-link" onclick="solIrParaPasta(${destId?`'${destId}'`:'null'})" ${solDropAtrs(destId)}>${ic||''}<span>${escapeHtml(nome)}</span></button>`;
+  const partes = cam.slice(0,-1).map(p=>`<span class="mat-crumb-sep">›</span>${link(p.id, p.nome)}`).join('');
+  return `<div class="mat-breadcrumb">${link(null,'Solos',FOLDER_SVG)}${partes}<span class="mat-crumb-sep">›</span><span class="mat-crumb-atual">${escapeHtml(cam[cam.length-1].nome)}</span></div>`;
+}
+function solEntrarPasta(id){ state.solPastaAberta = id; state.selectMode = false; state.selectedIds = new Set(); render(); }
+function solVoltarRaiz(){ state.solPastaAberta = null; state.selectMode = false; state.selectedIds = new Set(); render(); }
+function solIrParaPasta(id){ if(id) solEntrarPasta(id); else solVoltarRaiz(); }
+function solSelecionarItem(id){ state.itemContextMenu = null; state.selectMode = 'solo'; state.selectedIds = new Set([id]); render(); }
+function solNovaPasta(moverIds){ state.solPastaModal = {editId:null, nome:'', moverIds: moverIds||null}; state.itemContextMenu = null; state.solMover = null; render(); setTimeout(()=>{ const e=document.getElementById('sol_pasta_nome'); if(e) e.focus(); },30); }
+function solRenomearPasta(id){ state.itemContextMenu = null; state.solPastaModal = {editId:id, nome:solPastaNome(id), moverIds:null}; render(); setTimeout(()=>{ const e=document.getElementById('sol_pasta_nome'); if(e){ e.focus(); e.select(); } },30); }
+function solFecharPastaModal(){ const m = state.solPastaModal; state.solPastaModal = null; if(m && m.moverIds) state.solMover = {ids:m.moverIds}; render(); }
+async function solSalvarPasta(ev){
+  if(ev) ev.preventDefault();
+  const m = state.solPastaModal; if(!m) return;
+  const nome = ((document.getElementById('sol_pasta_nome')||{}).value||'').trim();
+  if(!nome){ showToast('Dê um nome à pasta.', true); return; }
+  const paiAlvo = m.editId ? solPai(solPastaObj(m.editId)) : (state.solPastaAberta && solPastaObj(state.solPastaAberta) ? state.solPastaAberta : null);
+  if(getSoloPastas().some(p=>p.id!==m.editId && solPai(p)===paiAlvo && p.nome.toLowerCase()===nome.toLowerCase())){ showToast('Já existe uma pasta com esse nome aqui.', true); return; }
+  state.config = state.config || {};
+  state.config.solosPastas = state.config.solosPastas || [];
+  state.solPastaModal = null;
+  if(m.editId){ const p = state.config.solosPastas.find(x=>x.id===m.editId); if(p) p.nome = nome; render(); await saveConfigEscola(); showToast('Pasta renomeada.'); return; }
+  const pasta = {id:uid(), nome};
+  if(paiAlvo) pasta.parentId = paiAlvo;   // nasce dentro da pasta aberta
+  state.config.solosPastas.push(pasta);
+  if(m.moverIds && m.moverIds.length){ state.solMover = null; await solAplicarMover(m.moverIds, pasta.id, true); return; }
+  render(); await saveConfigEscola(); showToast('Pasta criada.');
+}
+async function solExcluirPasta(id){
+  state.itemContextMenu = null;
+  const p = solPastaObj(id); if(!p) return;
+  const pai = solPai(p);
+  const temSub = solFilhas(id).length>0;
+  const ok = await customConfirm(`Excluir esta pasta? ${temSub?'Os solos e as subpastas':'Os solos'} dentro dela ${pai?'sobem para a pasta anterior':'voltam para a lista principal'} — nenhum solo é apagado.`);
+  if(!ok) return;
+  getSoloPastas().forEach(f=>{ if(f.parentId===id){ if(pai) f.parentId = pai; else delete f.parentId; } });
+  state.config.solosPastas = getSoloPastas().filter(x=>x.id!==id);
+  const mapa = state.config.solosPastaMap || {};
+  Object.keys(mapa).forEach(k=>{ if(mapa[k]===id){ if(pai) mapa[k] = pai; else delete mapa[k]; } });
+  if(state.solPastaAberta===id) state.solPastaAberta = pai;
+  render(); await saveConfigEscola();
+}
+function solAbrirMover(ids){ state.itemContextMenu = null; state.solMover = {ids: ids.slice()}; render(); }
+function solFecharMover(){ state.solMover = null; render(); }
+// Move cifras e/ou pastas para `pastaId` (null = lista principal).
+async function solAplicarMover(ids, pastaId, jaCriada){
+  pastaId = pastaId || null;
+  ids = Array.from(new Set(ids||[]));
+  state.config = state.config || {};
+  state.config.solosPastaMap = state.config.solosPastaMap || {};
+  const pastaIds = ids.filter(id=>solPastaObj(id));
+  const solIds = ids.filter(id=>!pastaIds.includes(id));
+  const bloqueados = new Set();
+  pastaIds.forEach(id=>{ bloqueados.add(id); solDescendentes(id).forEach(d=>bloqueados.add(d)); });
+  if(pastaId && bloqueados.has(pastaId)){ showToast('Uma pasta não pode ser movida para dentro dela mesma.', true); return; }
+  let nPastas = 0, nCif = 0;
+  pastaIds.forEach(id=>{ const p = solPastaObj(id); if(solPai(p)!==pastaId){ if(pastaId) p.parentId = pastaId; else delete p.parentId; nPastas++; } });
+  solIds.forEach(id=>{ if((solPastaDe(id)||null)!==pastaId){ if(pastaId) state.config.solosPastaMap[id] = pastaId; else delete state.config.solosPastaMap[id]; nCif++; } });
+  state.solMover = null; state.selectMode = false; state.selectedIds = new Set();
+  render();
+  const total = nPastas + nCif;
+  if(!total && !jaCriada){ showToast('Já está nessa pasta.'); return; }
+  await saveConfigEscola();
+  const dest = pastaId ? '"'+solPastaNome(pastaId)+'"' : 'a lista principal';
+  showToast(total<=1 ? (pastaIds.length?'Pasta movida':'Solo movido')+(pastaId?' para '+dest:'')+'.' : total+' itens movidos para '+dest+'.');
+}
+function solMoverModalHtml(){
+  const m = state.solMover; if(!m) return '';
+  const unico = m.ids.length===1;
+  const pasta1 = unico ? solPastaObj(m.ids[0]) : null;
+  const atual = unico ? (pasta1 ? solPai(pasta1) : solPastaDe(m.ids[0])) : undefined;
+  const bloqueados = new Set();
+  m.ids.forEach(id=>{ if(solPastaObj(id)){ bloqueados.add(id); solDescendentes(id).forEach(d=>bloqueados.add(d)); } });
+  const idsJs = JSON.stringify(m.ids).replace(/"/g,'&quot;');
+  const opc = (id, nome, nivel, des)=>`<button type="button" class="mover-opt ${atual===id?'on':''}" ${des?'disabled':''} style="padding-left:${12+nivel*18}px;${des?'opacity:.4;cursor:not-allowed;':''}" onclick="${des?'':`solAplicarMover(${idsJs}, ${id?`'${id}'`:'null'})`}">${id?FOLDER_SVG:ICON_NOTE}<span>${escapeHtml(nome)}</span></button>`;
+  const titulo = unico ? (pasta1?'Mover pasta':'Mover solo') : `Mover ${m.ids.length} itens`;
+  return `
+  <div class="modal-bg" onclick="if(event.target===this) solFecharMover()">
+    <div class="mini-modal" style="max-width:380px;text-align:left;">
+      <h4 style="margin:0 0 12px;">${titulo} para…</h4>
+      <div style="display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;">
+        ${opc(null,'Lista principal (sem pasta)',0,false)}
+        ${solPastasEmArvore().map(({p,nivel})=>opc(p.id,p.nome,nivel+1,bloqueados.has(p.id))).join('')}
+      </div>
+      <div class="form-actions" style="margin-top:14px;">
+        <button type="button" class="text-link-btn" style="margin-right:auto;" onclick='solNovaPasta(${JSON.stringify(m.ids)})'>+ Nova pasta</button>
+        <button type="button" class="btn-ghost" onclick="solFecharMover()">Cancelar</button>
+      </div>
+    </div>
+  </div>`;
+}
+function solPastaModalHtml(){
+  const m = state.solPastaModal; if(!m) return '';
+  return `
+  <div class="modal-bg" onclick="if(event.target===this) solFecharPastaModal()">
+    <div class="mini-modal" style="max-width:360px;text-align:left;">
+      <h4 style="margin:0 0 14px;">${m.editId?'Renomear pasta':'Nova pasta de solos'}</h4>
+      <form onsubmit="solSalvarPasta(event)">
+        <div class="login-field"><label>Nome da pasta</label><input id="sol_pasta_nome" type="text" placeholder="Ex: Blues, Rock, Iniciantes" value="${escapeHtml(m.nome||'')}" autocomplete="off"></div>
+        <div class="form-actions"><button type="button" class="btn-ghost" onclick="solFecharPastaModal()">Cancelar</button><button type="submit" class="btn">${m.editId?'Salvar':'Criar pasta'}</button></div>
+      </form>
+    </div>
+  </div>`;
+}
+
 
 // ---------- PDFs no Supabase Storage (bucket "arquivos") ----------
 // [Rodada 133] Os PDFs deixam de ser gravados em base64 dentro do banco (jsonb `dados`) e passam para a área de arquivos do Supabase.
@@ -4320,7 +4525,7 @@ async function loadSolosIndex(){
     if(error) throw error;
     state.solosIndex = (data||[]).map(r=>({ id:r.id, titulo:r.titulo||'', artista:r.artista||'', destinatarios:r.destinatarios||[], criadoEm: r.criado_em ? new Date(r.criado_em).getTime() : Date.now(), criadoPorAluno: !!r.criado_por_aluno }));
     state._soloKnownIds = new Set(state.solosIndex.map(s=>s.id));
-  }catch(e){ console.error('Erro ao carregar solos', e); state.solosIndex=[]; }
+  }catch(e){ console.error('Erro ao carregar solos', e); state._erroCarga=true; state.solosIndex=[]; }
 }
 async function saveSolosIndex(){ return true; }
 async function saveSoloDetail(id, obj){
@@ -4367,7 +4572,7 @@ async function loadMateriaisIndex(){
     if(error) throw error;
     state.materiaisIndex = (data||[]).map(r=>({ id:r.id, titulo:r.titulo||'', destinatarios:r.destinatarios||[], criadoEm: r.criado_em ? new Date(r.criado_em).getTime() : Date.now(), pastaId:r.pasta_id||null }));
     state._materialKnownIds = new Set(state.materiaisIndex.map(m=>m.id));
-  }catch(e){ console.error('Erro ao carregar materiais', e); state.materiaisIndex=[]; }
+  }catch(e){ console.error('Erro ao carregar materiais', e); state._erroCarga=true; state.materiaisIndex=[]; }
 }
 async function saveMateriaisIndex(){ return true; }
 async function saveMaterialDetail(id, obj){
@@ -4636,6 +4841,7 @@ async function saveSoloDraft(){
   const meta = Object.assign({}, existingMeta, {id, titulo, artista, criadoEm, destinatarios, criadoPorAluno});
   if(d.isNew){ state.solosIndex.push(meta); } else { const idx=state.solosIndex.findIndex(s=>s.id===id); if(idx>=0) state.solosIndex[idx]=meta; else state.solosIndex.push(meta); }
   state.solosDetailCache[id] = full;
+  if(d.isNew && state.solPastaAberta && cifPodeGerenciar() && !criadoPorAluno && solPastaNome(state.solPastaAberta)){ state.config.solosPastaMap = state.config.solosPastaMap || {}; state.config.solosPastaMap[id] = state.solPastaAberta; saveConfigEscola(); }
   state.soloDraft = null;
   if(SOLO_EDITOR_V2){ TE.dirty = false; teAudioStop(); if(TEV.soloId===id) TEV.doc = null; }
   state.view = 'solos';
@@ -5978,6 +6184,25 @@ function teSimSvg(p, ln, lay){
 function teRenderTabNotes(doc, lay, opts, ys, trailing){
   const {M, lines, pos} = lay; const T = M.T, fs = M.fs;
   const beats = doc.beats; const out = [];
+  // Ligados (hammer-on / pull-off): uma sequência de notas ligadas na mesma corda vira UM arco só,
+  // da primeira até a última nota (como no Guitar Pro), e não um arco por nota.
+  const ligInicio = {}, ligMembro = new Set(), ligAlvo = new Set();
+  beats.forEach((beat, bi)=>{ if(!pos[bi]) return; beat.notes.forEach(n=>{
+    if(!n.lig) return; const pr = teNextOnString(doc, bi, n.s);
+    if(pr && pos[pr.j] && pos[pr.j].line===pos[bi].line) ligAlvo.add(pr.j+':'+n.s);
+  }); });
+  beats.forEach((beat, bi)=>{ if(!pos[bi]) return; beat.notes.forEach(n=>{
+    if(!n.lig || ligAlvo.has(bi+':'+n.s)) return;                   // só começa arco quem não é continuação de outro
+    const membros = [{bi, n}]; let cur = {bi, n}, segue = false;
+    while(cur.n.lig){
+      const pr = teNextOnString(doc, cur.bi, cur.n.s);
+      if(!pr || !pos[pr.j]){ break; }
+      if(pos[pr.j].line!==pos[cur.bi].line){ segue = true; break; }  // continua na linha de baixo: o arco termina no fim desta linha
+      cur = {bi:pr.j, n:pr.n}; membros.push(cur);
+    }
+    ligInicio[bi+':'+n.s] = {membros, aberto: membros[membros.length-1].n.lig};
+    membros.slice(1).forEach(m=>ligMembro.add(m.bi+':'+m.n.s));
+  }); });
   beats.forEach((beat, bi)=>{
     const p = pos[bi]; if(!p) return;
     const ln = lines[p.line];
@@ -5990,11 +6215,23 @@ function teRenderTabNotes(doc, lay, opts, ys, trailing){
       const prox = (n.lig || n.slide==='para') ? teNextOnString(doc, bi, n.s) : null;
       const px = prox && pos[prox.j] && pos[prox.j].line===p.line ? pos[prox.j].cx : null;
       const tx = tw/2 + 1;
-      if(n.lig){
-        const xa = p.cx + tx - 1, xb = px!=null ? px - tx + 1 : Math.min(ln.xEnd, p.cx + 22);
-        const yA = y - T*0.45, ctl = y - T*1.15;
+      const run = ligInicio[bi+':'+n.s];
+      if(n.lig && run){
+        const ult = run.membros[run.membros.length-1];
+        const pu = pos[ult.bi], twU = teFretLabel(ult.n).length*fs*0.6 + 4, txU = twU/2 + 1;
+        const xa = p.cx + tx - 1;
+        let xb = run.membros.length>1 && !run.aberto ? pu.cx - txU + 1 : (run.membros.length>1 ? Math.min(ln.xEnd, pu.cx + txU + 18) : (px!=null ? px - tx + 1 : Math.min(ln.xEnd, p.cx + 22)));
+        if(run.membros.length===1 && px==null && prox==null) xb = Math.min(ln.xEnd, p.cx + 22);
+        // se algum nota do trecho tem bend, o arco vai POR BAIXO da corda (o bend ocupa o lado de cima)
+        const baixo = run.membros.some(m=>!!m.n.bend);
+        const dir = baixo ? 1 : -1;
+        const yA = y + dir*T*0.45, ctl = y + dir*T*1.15;
         out.push(`<path class="te-arc" d="M${teF(xa)} ${teF(yA)} Q${teF((xa+xb)/2)} ${teF(ctl)} ${teF(xb)} ${teF(yA)}"/>`);
-        if(prox){ const lt = prox.n.f >= n.f ? 'H' : 'P'; out.push(`<text class="te-hp" x="${teF((xa+xb)/2)}" y="${teF(ctl-1.5)}">${lt}</text>`); }
+        // letras H/P: uma por ligação (ex.: H P), no meio do arco
+        const letras = [];
+        for(let k=0;k<run.membros.length-1;k++){ letras.push(run.membros[k+1].n.f >= run.membros[k].n.f ? 'H' : 'P'); }
+        if(run.membros.length===1 && prox){ letras.push(prox.n.f >= n.f ? 'H' : 'P'); }
+        if(letras.length && letras.length<=4) out.push(`<text class="te-hp" x="${teF((xa+xb)/2)}" y="${teF(baixo ? ctl+8 : ctl-1.5)}">${letras.join(' ')}</text>`);
       }
       if(n.slide){
         const d = 4;
@@ -11351,7 +11588,7 @@ async function loadCifraIndex(){
       criadoPorAluno: !!r.criado_por_aluno
     }));
     state._cifraKnownIds = new Set(state.cifraIndex.map(c=>c.id));
-  }catch(e){ console.error('Erro ao carregar repertório', e); state.cifraIndex=[]; }
+  }catch(e){ console.error('Erro ao carregar repertório', e); state._erroCarga=true; state.cifraIndex=[]; }
 }
 // Como cada mudança já é gravada por inteiro via saveDetail() (upsert da linha
 // completa), saveIndex() não precisa mais persistir nada — mantida só porque é
@@ -11411,6 +11648,7 @@ async function aplicarRitmoDasPastas(){
 }
 
 async function saveDetail(id, obj){
+  if(obj && typeof obj.corpo==='string') obj.corpo = normalizaColchetes(obj.corpo);
   if(!sb) return false;
   try{
     await insertOrUpdate('cifras', '_cifraKnownIds', id, {
@@ -11432,6 +11670,7 @@ async function loadDetail(id){
     if(error) throw error;
     const obj = await pdfDoStorage(data.dados);
     if(!obj.corpo && obj.linhas){ obj.corpo = linhasToText(obj.linhas); } // migrate old structured format
+    if(typeof obj.corpo==='string') obj.corpo = normalizaColchetes(obj.corpo);
     state.detailCache[id]=obj;
     return obj;
   }catch(e){ return null; }
@@ -11736,6 +11975,7 @@ let _matDragIds = null, _dndDom = null;
 function dndCfg(dom){
   return dom==='cif'
     ? { selMode:'cifra', pode:()=>cifPodeGerenciar(), ehPasta:id=>!!cifPastaObj(id), desc:id=>cifDescendentes(id), mover:(ids,d)=>cifAplicarMover(ids,d) }
+    : dom==='sol' ? { selMode:'solo', pode:()=>cifPodeGerenciar(), ehPasta:id=>!!solPastaObj(id), desc:id=>solDescendentes(id), mover:(ids,d)=>solAplicarMover(ids,d) }
     : { selMode:'mat',   pode:()=>!!state.professorMode, ehPasta:id=>!!matPastaDe(id), desc:id=>matDescendentes(id), mover:(ids,d)=>matMoverItens(ids,d) };
 }
 function dndStart(ev, id, dom){
@@ -12769,7 +13009,9 @@ function professorSolosTabHtml(){
   // conta própria não aparece no banco geral do professor.
   const bancoDoProfessor = state.solosIndex.filter(s=>!s.criadoPorAluno);
   const filtrados = bancoDoProfessor.filter(s=>!sf.busca || (s.titulo+s.artista).toLowerCase().includes(sf.busca.toLowerCase()));
-  const groups = buildDisplayGroups(filtrados, state.solosSortMode, state.solosSortDir);
+  const filtradosNivel = solNivel(filtrados, sf);
+  const pastasAqui = solPastasNaRaiz(bancoDoProfessor, sf);
+  const groups = buildDisplayGroups(filtradosNivel, state.solosSortMode, state.solosSortDir);
   return `
     <div class="page-header-row" style="margin-top:0;">
       <h3 style="margin:0;">Banco de solos</h3>
@@ -12777,6 +13019,7 @@ function professorSolosTabHtml(){
         ${(state.solosSearchOpen || sf.busca) ?
           `<div class="search-box"><span class="s-icon">${SEARCH_SVG}</span><input id="solos_busca_input" placeholder="Buscar solo ou artista…" value="${escapeHtml(sf.busca)}" oninput="setSolosFiltro('busca', this.value)" onblur="collapseSolosSearchIfEmpty()"></div>`
           : `<button class="search-icon-btn" title="Buscar" onclick="openSolosSearch()">${SEARCH_SVG}</button>`}
+        <button class="btn-ghost" onclick="solNovaPasta()">+ Pasta</button>
         <button class="btn" onclick="professorNewSolo()">+ Novo solo</button>
       </div>
     </div>
@@ -12797,7 +13040,9 @@ function professorSolosTabHtml(){
       </div>
       <span class="total-count no-print" style="margin-left:auto;">Total de solos: ${bancoDoProfessor.length}</span>
     </div>
-    ${filtrados.length===0?`<div class="empty"><span class="big">${NAV_ICON_SOLOS}</span>${bancoDoProfessor.length===0?'Nenhum solo cadastrado ainda. Clique em "Novo solo" para começar.':'Nenhum solo encontrado com esse filtro.'}</div>`:
+    ${solBreadcrumbHtml()}
+    ${pastasAqui.length?`<div class="cifra-list" style="margin-bottom:10px;">${pastasAqui.map(p=>solPastaRowHtml(p, solContagemRec(p.id, bancoDoProfessor), true, solFilhas(p.id).length)).join('')}</div>`:''}
+    ${(filtradosNivel.length===0 && !pastasAqui.length)?`<div class="empty"><span class="big">${NAV_ICON_SOLOS}</span>${bancoDoProfessor.length===0?'Nenhum solo cadastrado ainda. Clique em "Novo solo" para começar.':(state.solPastaAberta&&!solBuscando(sf)?'Esta pasta está vazia. Use "Mover para pasta" no menu ⋮ de um solo, ou arraste-o para cá.':'Nenhum solo encontrado com esse filtro.')}</div>`:
     groups.map(group=>`
       <div class="letter-group">
         ${group.letter!==null?`<div class="letter-header">${escapeHtml(group.letter)}</div>`:''}
@@ -12812,7 +13057,7 @@ function professorSolosTabHtml(){
             const destLabel = dest.length===0 ? 'Não enviado' : (dest.length===1?'1 aluno':dest.length+' alunos');
             const sel = selecting && state.selectedIds && state.selectedIds.has(s.id);
             return `
-            <div class="cifra-row ${selecting?'select-row':''} ${sel?'selected':''}" onclick="${selecting?`toggleSelectItem('${s.id}')`:`professorOpenSolo('${s.id}')`}" ${selecting?'':`oncontextmenu="openItemContextMenu(event,'solo','${s.id}')"`}>
+            <div class="cifra-row ${selecting?'select-row':''} ${sel?'selected':''}" onclick="${selecting?`toggleSelectItem('${s.id}')`:`professorOpenSolo('${s.id}')`}" ${selecting?'':`oncontextmenu="openItemContextMenu(event,'solo','${s.id}')"`} ${solDragAtrs(s.id)}>
               ${selecting?`<input type="checkbox" class="row-check" data-id="${s.id}" ${sel?'checked':''} onclick="event.stopPropagation();toggleSelectItem('${s.id}')">`:''}
               <div class="avatar">${NAV_ICON_SOLOS}</div>
               <div class="info">
@@ -14316,8 +14561,8 @@ function ceKind(l){
 }
 const CE_ICO = {
   mais:'<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5 2.2v5.6M2.2 5h5.6"/></svg>',
-  cima:'<svg viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4.4 3v6M1.4 6h6"/><path d="M11 3.4 13 7.4H9z" fill="currentColor" stroke-width=".6" stroke-linejoin="round"/></svg>',
-  baixo:'<svg viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4.4 3v6M1.4 6h6"/><path d="M11 8.6 13 4.6H9z" fill="currentColor" stroke-width=".6" stroke-linejoin="round"/></svg>',
+  cima:'<svg viewBox="0 0 14 14" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path fill-rule="evenodd" stroke="none" d="M7.0 1.7 L13.0 12.0 L1.0 12.0 Z M6.3 6.2 L7.7 6.2 L7.7 7.6 L9.1 7.6 L9.1 9.0 L7.7 9.0 L7.7 10.4 L6.3 10.4 L6.3 9.0 L4.9 9.0 L4.9 7.6 L6.3 7.6 Z"/><path fill="none" d="M7.0 1.7 L13.0 12.0 L1.0 12.0 Z"/></svg>',
+  baixo:'<svg viewBox="0 0 14 14" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path fill-rule="evenodd" stroke="none" d="M7.0 12.0 L13.0 1.7 L1.0 1.7 Z M6.3 7.5 L7.7 7.5 L7.7 6.1 L9.1 6.1 L9.1 4.7 L7.7 4.7 L7.7 3.3 L6.3 3.3 L6.3 4.7 L4.9 4.7 L4.9 6.1 L6.3 6.1 Z"/><path fill="none" d="M7.0 12.0 L13.0 1.7 L1.0 1.7 Z"/></svg>',
   x:'<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.6 2.6l4.8 4.8M7.4 2.6 2.6 7.4"/></svg>',
   tipo:'<svg viewBox="0 0 10 10" fill="currentColor"><circle cx="2" cy="5" r="1"/><circle cx="5" cy="5" r="1"/><circle cx="8" cy="5" r="1"/></svg>'
 };
@@ -16973,17 +17218,39 @@ async function storageMedir(forcar){
   _storageMedindo = false;
   updateStorageMeter();
 }
+// "i" no canto: mostra a versão do app e o espaço usado no Supabase (arquivos e, se disponível, o banco de dados).
+const DB_LIMITE_BYTES = 500*1024*1024;      // plano gratuito do Supabase: 500 MB de banco de dados
+let _dbMedido = null;
+async function dbMedir(){
+  const el = document.getElementById('dbMeter'); if(!el) return;
+  if(!(state.professorMode && !state.professorMode.email) || !sb){ el.textContent = ''; return; }
+  try{
+    const { data, error } = await sb.rpc('tamanho_banco');
+    if(error) throw error;
+    const b = Number(data); if(!isFinite(b)) throw new Error('resposta inesperada');
+    _dbMedido = b; const pct = Math.min(100, b/DB_LIMITE_BYTES*100);
+    el.classList.toggle('alto', pct>=80);
+    el.title = 'Banco de dados (cifras, solos, alunos…): '+storageFmt(b)+' de '+storageFmt(DB_LIMITE_BYTES)+' do plano gratuito.';
+    el.innerHTML = 'Banco de dados: '+storageFmt(b)+' / '+storageFmt(DB_LIMITE_BYTES)+'<span class="sm-bar"><i style="width:'+pct.toFixed(1)+'%"></i></span>';
+  }catch(e){ el.textContent = 'Banco de dados: tamanho indisponível (a função tamanho_banco ainda não existe no Supabase).'; }
+}
+function debugToggleClick(){
+  const pn = document.getElementById('debugPanel'); if(!pn) return;
+  pn.classList.toggle('open');
+  if(pn.classList.contains('open')){ updateStorageMeter(); if(state.professorMode && !state.professorMode.email){ storageMedir(true); dbMedir(); } }
+}
 function updateStorageMeter(){
   const el = document.getElementById('storageMeter'); if(!el) return;
-  const ativo = !!(state.professorMode && !state.professorMode.email && state.view==='professorArea');
+  const ativo = !!(state.professorMode && !state.professorMode.email);
   if(!ativo){ el.classList.remove('show'); return; }
   const m = _storageMedido;
-  if(!m || (!m.erro && Date.now()-m.quando > 10*60*1000)){ storageMedir(false); }
+  const painelAberto = !!(document.getElementById('debugPanel') && document.getElementById('debugPanel').classList.contains('open'));
+  if((painelAberto || state.view==='professorArea') && (!m || (!m.erro && Date.now()-m.quando > 10*60*1000))){ storageMedir(false); }
   if(!m || m.erro){ el.classList.remove('show'); return; }
   const pct = Math.min(100, m.bytes/STORAGE_LIMITE_BYTES*100);
   el.classList.add('show'); el.classList.toggle('alto', pct>=80);
   el.title = `Área de arquivos (PDFs de cifras e materiais): ${storageFmt(m.bytes)} de ${storageFmt(STORAGE_LIMITE_BYTES)} do plano gratuito, em ${m.n} arquivo${m.n===1?'':'s'}. Clique para atualizar. Fotos e textos ficam no banco de dados, que não entra nesta conta.`;
-  el.innerHTML = `${storageFmt(m.bytes)} / ${storageFmt(STORAGE_LIMITE_BYTES)}<span class="sm-bar"><i style="width:${pct.toFixed(1)}%"></i></span>`;
+  el.innerHTML = `Arquivos (PDFs): ${storageFmt(m.bytes)} / ${storageFmt(STORAGE_LIMITE_BYTES)}<span class="sm-bar"><i style="width:${pct.toFixed(1)}%"></i></span>`;
 }
 function updateProfessorAreaBanner(){
   const banner = document.getElementById('profAreaBanner');
@@ -17114,6 +17381,7 @@ function cancelSelectMode(){
 async function confirmDeleteSelected(){
   const type = state.selectMode;
   let ids = Array.from(state.selectedIds||[]);
+  if(type==='solo') ids = ids.filter(id=>!solPastaObj(id));
   if(type==='cifra') ids = ids.filter(id=>!cifPastaObj(id));   // pastas marcadas só servem pra mover, não são excluídas aqui
   if(!type || ids.length===0) return;
   const label = type==='cifra'
@@ -17139,8 +17407,9 @@ async function confirmDeleteSelected(){
 function selectModeBarHtml(type){
   if(state.selectMode !== type) return '';
   const n = state.selectedIds ? state.selectedIds.size : 0;
-  const temPasta = type==='cifra' && Array.from(state.selectedIds||[]).some(id=>cifPastaObj(id));
-  const nCif = type==='cifra' ? Array.from(state.selectedIds||[]).filter(id=>!cifPastaObj(id)).length : n;
+  const ehP = type==='cifra' ? cifPastaObj : (type==='solo' ? solPastaObj : null);
+  const temPasta = !!ehP && Array.from(state.selectedIds||[]).some(id=>ehP(id));
+  const nCif = ehP ? Array.from(state.selectedIds||[]).filter(id=>!ehP(id)).length : n;
   const noun = temPasta ? (n===1?'item selecionado':'itens selecionados') : (type==='cifra' ? (n===1?'cifra selecionada':'cifras selecionadas') : (n===1?'solo selecionado':'solos selecionados'));
   return `<div class="select-mode-bar no-print">
     <label class="select-all-label"><input type="checkbox" onclick="toggleSelectAllVisible()"> Selecionar todas</label>
@@ -17149,6 +17418,7 @@ function selectModeBarHtml(type){
     <div class="select-mode-actions">
       <button type="button" class="btn-ghost btn-small" onclick="cancelSelectMode()">Cancelar</button>
       ${(type==='cifra' && cifPodeGerenciar())?`<button type="button" class="btn-ghost btn-small" ${n===0?'disabled':''} onclick="cifAbrirMover(Array.from(state.selectedIds))">${FOLDER_SVG} Mover para pasta</button>`:''}
+      ${(type==='solo' && cifPodeGerenciar())?`<button type="button" class="btn-ghost btn-small" ${n===0?'disabled':''} onclick="solAbrirMover(Array.from(state.selectedIds))">${FOLDER_SVG} Mover para pasta</button>`:''}
       <button type="button" class="btn-danger-solid" style="padding:7px 16px;font-size:12px;" ${nCif===0?'disabled':''} onclick="confirmDeleteSelected()">Excluir selecionadas</button>
     </div>
   </div>`;
@@ -17170,7 +17440,7 @@ function itemContextMenuHtml(){
   const m = state.itemContextMenu; if(!m) return '';
   const vw = window.innerWidth, vh = window.innerHeight;
   const left = Math.min(m.x, vw-180);
-  const top = Math.min(m.y, vh-((m.type==='pasta'||m.type==='pastaCif')?190:150));
+  const top = Math.min(m.y, vh-((m.type==='pasta'||m.type==='pastaCif'||m.type==='pastaSol')?190:150));
   if(m.type==='pasta'){
     // [Rodada 44] Menu da linha de pasta, como o botão direito numa pasta do
     // computador: renomear ou excluir (os arquivos de dentro não são apagados).
@@ -17189,6 +17459,14 @@ function itemContextMenuHtml(){
       <button type="button" class="ctx-menu-danger" onclick="cifExcluirPasta('${m.id}')">✕ Excluir pasta</button>
     </div>`;
   }
+  if(m.type==='pastaSol'){
+    return `<div class="ctx-menu" style="left:${left}px;top:${top}px;">
+      <button type="button" onclick="solSelecionarItem('${m.id}')">${ICON_CHECK_SMALL} Selecionar</button>
+      <button type="button" onclick="solAbrirMover(['${m.id}'])">${FOLDER_SVG} Mover</button>
+      <button type="button" onclick="solRenomearPasta('${m.id}')">${EDIT_SVG} Renomear</button>
+      <button type="button" class="ctx-menu-danger" onclick="solExcluirPasta('${m.id}')">✕ Excluir pasta</button>
+    </div>`;
+  }
   if(m.type==='material'){
     return `<div class="ctx-menu" style="left:${left}px;top:${top}px;">
       <button type="button" onclick="matSelecionar('${m.id}')">${ICON_CHECK_SMALL} Selecionar</button>
@@ -17200,10 +17478,10 @@ function itemContextMenuHtml(){
   // do professor ganha a opção de ir para lá
   const item = (m.type==='solo' ? state.solosIndex : state.cifraIndex).find(x=>x.id===m.id);
   const podeSalvarNoBanco = !!(state.professorMode && state.professorMode.email && item && item.criadoPorAluno);
-  const podeMover = m.type==='cifra' && cifPodeGerenciar();
+  const podeMover = (m.type==='cifra' || m.type==='solo') && cifPodeGerenciar();
   return `<div class="ctx-menu" style="left:${left}px;top:${Math.min(m.y, vh-(podeSalvarNoBanco?170:(podeMover?170:130)))}px;">
     <button type="button" onclick="itemContextMenuEdit()">${EDIT_SVG} Editar</button>
-    ${podeMover ? `<button type="button" onclick="cifAbrirMover(['${m.id}'])">${FOLDER_SVG} Mover para pasta</button>` : ''}
+    ${podeMover ? `<button type="button" onclick="${m.type==='solo'?'sol':'cif'}AbrirMover(['${m.id}'])">${FOLDER_SVG} Mover para pasta</button>` : ''}
     <button type="button" onclick="itemContextMenuDelete()">${ICON_CHECK_SMALL} Selecionar</button>
     ${podeSalvarNoBanco ? `<button type="button" onclick="salvarNaAreaDoProfessor('${m.type}','${m.id}')">${ICON_SAVE} Salvar na área do professor</button>` : ''}
     <button type="button" class="ctx-menu-danger" onclick="itemContextMenuDelete()">✕ Excluir</button>
@@ -17607,7 +17885,11 @@ function renderApp(){
     const filtrados = state.solosIndex.filter(s=>
       podeVerNaAreaDoAluno(s.destinatarios) &&
       (!sf.busca || (s.titulo+s.artista).toLowerCase().includes(sf.busca.toLowerCase())));
-    const groups = buildDisplayGroups(filtrados, state.solosSortMode, state.solosSortDir);
+    const ehAreaProfessorRaiz = !!(state.professorMode && !state.professorMode.email);
+    const meusSolosVisiveis = state.solosIndex.filter(s=>podeVerNaAreaDoAluno(s.destinatarios));
+    const filtradosNivel = ehAreaProfessorRaiz ? solNivel(filtrados, sf) : filtrados;
+    const pastasAqui = ehAreaProfessorRaiz ? solPastasNaRaiz(meusSolosVisiveis, sf) : [];
+    const groups = buildDisplayGroups(filtradosNivel, state.solosSortMode, state.solosSortDir);
     app.innerHTML = `
       <div class="topbar">
         ${brandHtml(false)}
@@ -17620,6 +17902,7 @@ function renderApp(){
           ${(state.solosSearchOpen || sf.busca) ?
             `<div class="search-box"><span class="s-icon">${SEARCH_SVG}</span><input id="solos_busca_input" placeholder="Buscar solo ou artista…" value="${escapeHtml(sf.busca)}" oninput="setSolosFiltro('busca', this.value)" onblur="collapseSolosSearchIfEmpty()"></div>`
             : `<button class="search-icon-btn" title="Buscar" onclick="openSolosSearch()">${SEARCH_SVG}</button>`}
+          ${ehAreaProfessorRaiz?`<button class="btn-ghost" onclick="solNovaPasta()">+ Pasta</button>`:''}
           <button class="btn" onclick="openNewSolo()">+ Novo solo</button>
         </div>
       </div>
@@ -17640,7 +17923,9 @@ function renderApp(){
         </div>
         <span class="total-count no-print" style="margin-left:auto;">Total de solos: ${state.professorMode && !state.professorMode.email ? state.solosIndex.length : state.solosIndex.filter(x=>podeVerNaAreaDoAluno(x.destinatarios)).length}</span>
       </div>
-      ${filtrados.length===0?`<div class="empty"><span class="big">${NAV_ICON_SOLOS}</span>${state.solosIndex.length===0?'Nenhum solo ainda. Clique em "Novo solo" para começar.':'Nenhum solo encontrado com esse filtro.'}</div>`:
+      ${ehAreaProfessorRaiz?solBreadcrumbHtml():''}
+      ${pastasAqui.length?`<div class="cifra-list" style="margin-bottom:10px;">${pastasAqui.map(p=>solPastaRowHtml(p, solContagemRec(p.id, meusSolosVisiveis), true, solFilhas(p.id).length)).join('')}</div>`:''}
+      ${(filtradosNivel.length===0 && !pastasAqui.length)?`<div class="empty"><span class="big">${NAV_ICON_SOLOS}</span>${state.solosIndex.length===0?'Nenhum solo ainda. Clique em "Novo solo" para começar.':(state.solPastaAberta&&ehAreaProfessorRaiz&&!solBuscando(sf)?'Esta pasta está vazia. Use "Mover para pasta" no menu ⋮ de um solo, ou arraste-o para cá.':'Nenhum solo encontrado com esse filtro.')}</div>`:
       groups.map(group=>`
         <div class="letter-group">
           ${group.letter!==null?`<div class="letter-header">${escapeHtml(group.letter)}</div>`:''}
@@ -17648,7 +17933,7 @@ function renderApp(){
             ${group.items.map(s=>{
               const sel = selecting && state.selectedIds && state.selectedIds.has(s.id);
               return `
-              <div class="cifra-row ${selecting?'select-row':''} ${sel?'selected':''}" onclick="${selecting?`toggleSelectItem('${s.id}')`:`openSoloViewer('${s.id}')`}" ${selecting?'':`oncontextmenu="openItemContextMenu(event,'solo','${s.id}')"`}>
+              <div class="cifra-row ${selecting?'select-row':''} ${sel?'selected':''}" onclick="${selecting?`toggleSelectItem('${s.id}')`:`openSoloViewer('${s.id}')`}" ${selecting?'':`oncontextmenu="openItemContextMenu(event,'solo','${s.id}')"`} ${ehAreaProfessorRaiz?solDragAtrs(s.id):''}>
                 ${selecting?`<input type="checkbox" class="row-check" data-id="${s.id}" ${sel?'checked':''} onclick="event.stopPropagation();toggleSelectItem('${s.id}')">`:''}
                 <div class="avatar">${NAV_ICON_SOLOS}</div>
                 <div class="info">
@@ -18115,6 +18400,8 @@ function dialogsHtml(){
   if(state.bulk) html += bulkModalHtml();
   if(state.cifPastaModal) html += cifPastaModalHtml();
   if(state.cifMover) html += cifMoverModalHtml();
+  if(state.solPastaModal) html += solPastaModalHtml();
+  if(state.solMover) html += solMoverModalHtml();
   if(state.confirmDialog){
     html += `
     <div class="modal-bg" onclick="if(event.target===this) resolveConfirm(false)">
@@ -18600,7 +18887,7 @@ async function ncCancelar(){
 }
 
 
-document.getElementById('debugVersion').textContent = APP_VERSION;
+document.getElementById('debugVersion').textContent = 'Versão '+APP_VERSION;
 logDebug('App iniciado ('+APP_VERSION+') — storage: '+(HAS_CLAUDE_STORAGE?'Claude':HAS_IDB?'IndexedDB':'localStorage'));
 // [Rodada 78] Barra de espaço dá play/pause na Bateria Virtual. Só quando a
 // tela da bateria está aberta e o foco não está num campo de texto/seletor
