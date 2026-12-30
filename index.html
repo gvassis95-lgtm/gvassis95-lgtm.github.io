@@ -778,11 +778,15 @@
   .fonte-switch span{cursor:pointer;transition:color .15s;}
   .fonte-switch span.on{color:var(--text);}
   .nc-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 10px;}
-  .nc-tools .nc-ritmo{margin:0;width:200px;flex:0 0 auto;}
-  .nc-tools .nc-ritmo .ritmo-panel{min-width:300px;right:auto;}
+  .nc-col .nc-tools .nc-ritmo{margin:0;width:200px;flex:0 0 auto;}
+  .nc-tools{align-items:center;}
+  .nc-tools .nc-ritmo .ritmo-panel{min-width:340px;right:auto;}
+  .nc-tools .nc-ritmo .ritmo-panel.open{display:grid;grid-template-columns:1fr 1fr;column-gap:6px;align-content:start;max-height:none;overflow:visible;}
+  .nc-tools .nc-ritmo .ritmo-panel .ritmo-outro-item,.nc-tools .nc-ritmo .ritmo-panel .ritmo-outro-input,.nc-tools .nc-ritmo .ritmo-panel .ritmo-add-row{grid-column:1/-1;}
   .nc-tools .seg-toggle button{height:var(--ctl-h);}
   .nc-tools-dir{margin-left:auto;display:flex;align-items:center;gap:6px;}
   .nc-ritmo{max-width:240px;}
+  .nc-lote{display:flex;gap:8px;margin:12px 0 6px;flex-wrap:wrap;align-items:center;}
   .nc-col .field{margin-bottom:16px;}
   .nc-col input:not([type=checkbox]):not([type=radio]){font-size:14px;padding:11px 14px;border-radius:10px;font-weight:400;}
   .nc-col #f_texto{font-size:13.5px;line-height:1.65;min-height:clamp(440px,80vh,800px);padding:14px 16px;border-radius:10px;}
@@ -906,6 +910,7 @@
   /* Horizontal = vertical girado 90°, mesma escala (tamanho definido inline no SVG). */
   .chord-svg.chord-svg-h{max-width:none;}
   .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6;}
+  .modal-bg.modal-confirm{z-index:90;}
   .modal-bg{position:fixed;inset:0;background:rgba(20,15,10,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;}
   /* Fundo mais escuro/desfocado usado especificamente no modal de "Editar
      perfil" — o usuário relatou em 05/09/2026 que o calendário e o gráfico
@@ -920,7 +925,7 @@
   .ritmo-toggle span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .ritmo-toggle .chev{opacity:.55;font-size:11px;flex:0 0 auto;}
   .ritmo-panel{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--bg-panel);border-radius:10px;max-height:0;overflow:hidden;opacity:0;transition:max-height .15s,opacity .15s;z-index:30;}
-  .ritmo-panel.open{max-height:320px;overflow-y:auto;opacity:1;padding:8px;}
+  .ritmo-panel.open{max-height:min(72vh,620px);overflow-y:auto;opacity:1;padding:8px;}
   /* [Rodada 47] Cada item é um <label>: zera as heranças da regra global de
      `label` (margens, CAIXA ALTA, letter-spacing) — mesmo caso da rodada 42. */
   .ritmo-item{display:flex;align-items:center;gap:9px;margin:0;padding:7px 8px;border-radius:7px;font-size:13.5px;font-weight:500;text-transform:none;letter-spacing:normal;color:var(--text);cursor:pointer;transition:background .25s;}
@@ -2362,14 +2367,27 @@ function chordBancoModelos(name, todas){
   salvos.forEach(o=>{ if(!usados.has(chordKey(o))) lista.push({...o, label:o.label||'Desenho personalizado', _banco:true}); });
   return lista;
 }
+// [Padrão das próximas cifras] state.config.chordPadraoNovas[nome] = {frets, fingers, base, ..., desde: ms}.
+// Vale só para cifras CRIADAS depois dessa decisão (cifra.criadoTs >= desde); as antigas continuam como estavam.
+function chordPadraoParaCifra(name, local){
+  const nv = state.config && state.config.chordPadraoNovas && state.config.chordPadraoNovas[name];
+  if(nv && nv.frets && !chordEhExcluido(name, nv)){
+    const cur = (typeof chordCifraAtual==='function') ? chordCifraAtual() : null;
+    if(cur && cur.chordOverrides===local){
+      const ts = cur.criadoTs || (cur.isNew ? Date.now() : 0);
+      if(ts && ts >= (nv.desde||0)){ const g = saneiaCustom(nv); if(g) return g; }
+    }
+  }
+  return chordPadraoDe(name);
+}
 function chordEffectiveOverride(name, local){
   const ok=m=>{ const g=(m && m.frets) ? saneiaCustom(m) : null; return (g && !chordEhExcluido(name,g)) ? g : null; };
   const own=local && local[name];
-  if(own && own.padrao) return chordPadraoDe(name);
+  if(own && own.padrao) return chordPadraoParaCifra(name, local);
   const o=ok(own); if(o) return o;
   const pref=chordPrefs()[name];                                   // escolha global antiga (rodada 153): só vale se a cifra não escolheu
-  if(pref){ if(pref.padrao) return chordPadraoDe(name); const g=ok(pref); if(g) return g; }
-  return chordPadraoDe(name);          // quem não escolheu nada usa o modelo padrão (o banco só oferece modelos; não os impõe)
+  if(pref){ if(pref.padrao) return chordPadraoParaCifra(name, local); const g=ok(pref); if(g) return g; }
+  return chordPadraoParaCifra(name, local);          // quem não escolheu nada usa o modelo padrão (o banco só oferece modelos; não os impõe)
 }
 // null = o modelo padrão do app; se ele foi excluído do banco, vale o primeiro modelo que sobrou
 function chordPadraoDe(name){
@@ -3369,13 +3387,25 @@ function variantCtx(ev, i){
   ev.preventDefault(); ev.stopPropagation();
   ceMenuFechar();
   const menu = document.createElement('div'); menu.className = 'ctx-menu'; menu.id = 'ceCtx'; menu.style.minWidth = '170px';
-  menu.innerHTML = '<div class="ctx-menu-label">Modelo '+escapeHtml(m.chordName)+'</div><button type="button" data-a="editar">✎ Editar modelo</button><button type="button" data-a="excluir" class="ctx-menu-danger">🗑 Excluir modelo</button>';
-  menu.querySelectorAll('button').forEach(b=>{ b.addEventListener('mousedown', e=>e.preventDefault()); b.addEventListener('click', ()=>{ ceMenuFechar(); if(b.dataset.a==='editar') variantEditar(i); else variantExcluir(i); }); });
+  menu.innerHTML = '<div class="ctx-menu-label">Modelo '+escapeHtml(m.chordName)+'</div><button type="button" data-a="padrao">★ Usar como modelo padrão</button><button type="button" data-a="editar">✎ Editar modelo</button><button type="button" data-a="excluir" class="ctx-menu-danger">🗑 Excluir modelo</button>';
+  menu.querySelectorAll('button').forEach(b=>{ b.addEventListener('mousedown', e=>e.preventDefault()); b.addEventListener('click', ()=>{ ceMenuFechar(); if(b.dataset.a==='editar') variantEditar(i); else if(b.dataset.a==='padrao') variantPadrao(i); else variantExcluir(i); }); });
   document.body.appendChild(menu);
   menu.style.left = Math.max(8, Math.min(window.innerWidth-menu.offsetWidth-8, ev.clientX))+'px';
   menu.style.top = Math.max(8, Math.min(window.innerHeight-menu.offsetHeight-8, ev.clientY))+'px';
   document.addEventListener('mousedown', ceMenuFora, true); document.addEventListener('keydown', ceMenuTecla, true);
   window.addEventListener('scroll', ceMenuFechar, true); window.addEventListener('resize', ceMenuFechar);
+}
+// "Usar como modelo padrão": a partir de agora, TODA cifra criada daqui pra frente usa este desenho para este acorde
+// (as cifras já existentes não mudam). Escolher o modelo original do app desfaz a regra.
+async function variantPadrao(i){
+  const m = state.variantModal; if(!m || !m.options[i]) return;
+  const nome = m.chordName, o = m.options[i];
+  state.config = state.config || {}; state.config.chordPadraoNovas = state.config.chordPadraoNovas || {};
+  const p = parseChord(nome), root = SHARP_NAMES[noteIndex(p.root,p.acc)], def = getDiagram(root,p.quality,chordBassPc(p));
+  if(def && chordKey(def)===chordKey(o) && JSON.stringify(def.fingers)===JSON.stringify(o.fingers)) delete state.config.chordPadraoNovas[nome];
+  else state.config.chordPadraoNovas[nome] = {frets:o.frets.slice(), fingers:(o.fingers||[]).slice(), base:o.base||1, barre:o.barre||null, label:o.label||'Desenho personalizado', desde:Date.now()};
+  const ok = await saveConfigEscola();
+  showToast(ok===false ? 'Não consegui gravar agora. Tente de novo.' : ('Este modelo agora é o padrão de '+nome+' nas próximas cifras.'), ok===false);
 }
 function variantEditar(i){
   const m = state.variantModal; if(!m || !m.options[i]) return;
@@ -4375,7 +4405,7 @@ function bulkParseNome(nome){
   return {titulo: base, artista: ''};
 }
 function bulkAbrir(){ if(!state.professorMode || state.professorMode.email) return; state.bulk = {items:[], rodando:false, feitos:0, erros:0, fim:false, lendo:false, destino: state.cifPastaAberta||'', porSubpasta:true}; render(); }
-function bulkFechar(){ if(state.bulk && state.bulk.rodando) return; state.bulk = null; render(); }
+function bulkFechar(){ if(state.bulk && state.bulk.rodando) return; const fechaRasc = !!(state.bulk && state.bulk.fecharRascunho); state.bulk = null; if(fechaRasc) state.draft = null; render(); }
 async function bulkLerZip(file){
   const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer);
   let eocd = -1; for(let i=buf.length-22;i>=Math.max(0,buf.length-66000);i--){ if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; } }
@@ -11672,6 +11702,7 @@ async function aplicarRitmoDasPastas(){
 
 async function saveDetail(id, obj){
   if(obj && typeof obj.corpo==='string') obj.corpo = normalizaColchetes(obj.corpo);
+  if(obj && !obj.criadoTs && state._cifraKnownIds && !state._cifraKnownIds.has(id)) obj.criadoTs = Date.now();   // cifra nova: marca quando nasceu (vale para o "padrão das próximas cifras")
   if(!sb) return false;
   try{
     await insertOrUpdate('cifras', '_cifraKnownIds', id, {
@@ -12828,8 +12859,6 @@ function professorRepertorioTabHtml(){
           `<div class="search-box"><span class="s-icon">${SEARCH_SVG}</span><input id="busca_input" placeholder="Buscar música ou artista…" value="${escapeHtml(f.busca)}" oninput="setFiltro('busca', this.value)" onblur="collapseSearchIfEmpty()"></div>`
           : `<button class="search-icon-btn" title="Buscar" onclick="openSearch()">${SEARCH_SVG}</button>`}
         <button class="btn-ghost" onclick="cifNovaPasta()">+ Pasta</button>
-        <button class="btn-ghost" onclick="bulkAbrir()">Importar PDFs</button>
-        ${(state.professorMode && !state.professorMode.email) ? `<button class="btn-ghost" title="Coloca em cada cifra o ritmo da pasta em que ela está" onclick="aplicarRitmoDasPastas()">Ritmo pelas pastas</button>` : ''}
         <button class="btn" onclick="professorNewCifra()">+ Nova cifra</button>
       </div>
     </div>
@@ -15760,6 +15789,36 @@ async function handlePdfFile(input){
   const file = input.files[0]; if(!file) return;
   await processPdfFile(file);
 }
+// ---- Nova cifra > PDF: um PDF vira esta cifra; vários PDFs, uma pasta ou um .zip abrem a importação em lote ----
+function ncPodeLote(){ return !!(state.professorMode && !state.professorMode.email); }
+function ncAbreLote(arquivos){
+  bulkAbrir();
+  if(!state.bulk) return;
+  state.bulk.fecharRascunho = true;                       // ao fechar a importação, o rascunho vazio também some
+  bulkEscolhidos({files: arquivos, value:''});
+}
+function ncLoteEscolhido(input){
+  const arquivos = Array.from(input.files||[]); input.value='';
+  if(arquivos.length) ncAbreLote(arquivos);
+}
+function ncPdfEscolhidos(input){
+  const arquivos = Array.from(input.files||[]); input.value='';
+  if(!arquivos.length) return;
+  const soUmPdf = arquivos.length===1 && !/\.zip$/i.test(arquivos[0].name);
+  if(soUmPdf || !ncPodeLote()) return processPdfFile(arquivos[0]);
+  ncAbreLote(arquivos);
+}
+function ncPdfDrop(ev, el){
+  ev.preventDefault(); el.classList.remove('drag-over');
+  const arquivos = Array.from((ev.dataTransfer && ev.dataTransfer.files) || []);
+  if(!arquivos.length) return;
+  const ok = f=> f.type==='application/pdf' || /\.(pdf|zip)$/i.test(f.name);
+  const validos = arquivos.filter(ok);
+  if(!validos.length){ showToast('Arraste arquivos PDF (ou um .zip).', true); return; }
+  const soUmPdf = validos.length===1 && !/\.zip$/i.test(validos[0].name);
+  if(soUmPdf || !ncPodeLote()) return processPdfFile(validos[0]);
+  ncAbreLote(validos);
+}
 function handlePdfDrop(ev, el){
   ev.preventDefault();
   el.classList.remove('drag-over');
@@ -18504,7 +18563,7 @@ function dialogsHtml(){
   if(state.solMover) html += solMoverModalHtml();
   if(state.confirmDialog){
     html += `
-    <div class="modal-bg" onclick="if(event.target===this) resolveConfirm(false)">
+    <div class="modal-bg modal-confirm" onclick="if(event.target===this) resolveConfirm(false)">
       <div class="mini-modal">
         <p>${escapeHtml(state.confirmDialog.msg)}</p>
         <div class="form-actions">
@@ -18799,18 +18858,12 @@ function draftFormBodyHtml(d){
         <div class="field">
           <div class="cv-modos nc-tools">
             ${draftRitmosHtml(d, true)}
-            <div class="seg-toggle">
-              <button type="button" class="${d.modoVisual?'':'active'}" onclick="setCifraModo(false)">Texto</button>
-              <button type="button" class="${d.modoVisual?'active':''}" onclick="setCifraModo(true)">↔ Arrastar acordes</button>
-            </div>
             <div class="nc-tools-dir">
-              <button type="button" class="btn-ghost btn-small cv-limpar" onclick="limparCifra()" title="Remove marcações como [Refrão] e [Primeira Parte] (mantém [Intro] e [2x]) e TODOS os caracteres ocultos ou invisíveis da cifra inteira">Limpar cifra</button>
-              <button type="button" class="btn-ghost btn-small cv-limpar" onclick="moverAcordesAlternando()" title="Move cada acorde da cifra 1 caractere: o 1º para a esquerda, o 2º para a direita, o 3º para a esquerda… alternando em toda a cifra">Mover acordes</button>
+              <button type="button" class="btn-ghost cv-limpar" onclick="limparCifra()" title="Remove marcações como [Refrão] e [Primeira Parte] (mantém [Intro] e [2x]) e TODOS os caracteres ocultos ou invisíveis da cifra inteira">Limpar cifra</button>
+              <button type="button" class="btn-ghost cv-limpar" onclick="moverAcordesAlternando()" title="Move cada acorde da cifra 1 caractere: o 1º para a esquerda, o 2º para a direita, o 3º para a esquerda… alternando em toda a cifra">Mover acordes</button>
             </div>
           </div>
-          ${d.modoVisual ? `<div class="cifra-body cv-body" id="cvBody" onpointerdown="mdDown(event)" onkeydown="mdKey(event)">${cifraVisualHtml(d.corpo||'')}</div>
-          <div class="hint">Clique num acorde e arraste para os lados — ele anda sobre a letra, sem precisar digitar espaços. Com o acorde selecionado (clique ou Tab), as setas ← → também movem. Para editar a letra, volte para "Texto".</div>` : ''}
-          <div style="position:relative;${d.modoVisual?'display:none;':''}">
+          <div style="position:relative;">
             <div id="formatToolbar" class="format-toolbar">
               <button type="button" onmousedown="event.preventDefault()" onclick="applyFormat('bold')" title="Negrito"><b>B</b></button>
               <button type="button" onmousedown="event.preventDefault()" onclick="applyFormat('italic')" title="Itálico"><i>I</i></button>
@@ -18826,10 +18879,14 @@ function draftFormBodyHtml(d){
         ` : `
         <div class="field">
           <label>Arquivo PDF</label>
-          <div class="file-drop ${d.pdfData?'has-file':''}" onclick="document.getElementById('f_pdf').click()" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handlePdfDrop(event, this)">
-            ${d.pdfLoading? ICON_HOURGLASS+' Carregando arquivo…' : d.pdfData? (ICON_FILE+' '+escapeHtml(d.pdfName||'arquivo.pdf')+' — clique para trocar') : 'Clique para escolher ou arraste um arquivo PDF aqui'}
+          <div class="file-drop ${d.pdfData?'has-file':''}" onclick="document.getElementById('f_pdf').click()" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="ncPdfDrop(event, this)">
+            ${d.pdfLoading? ICON_HOURGLASS+' Carregando arquivo…' : d.pdfData? (ICON_FILE+' '+escapeHtml(d.pdfName||'arquivo.pdf')+' — clique para trocar') : (ncPodeLote() ? 'Clique para escolher ou arraste PDFs aqui — um só vira esta cifra; vários (ou um .zip) são importados em lote' : 'Clique para escolher ou arraste um arquivo PDF aqui')}
           </div>
-          <input type="file" id="f_pdf" accept="application/pdf" style="display:none" onchange="handlePdfFile(this)">
+          ${ncPodeLote() ? `<div class="nc-lote">
+            <button type="button" class="btn-ghost" onclick="this.nextElementSibling.click()">Escolher pasta</button><input type="file" webkitdirectory directory multiple style="display:none;" onchange="ncLoteEscolhido(this)">
+            <button type="button" class="btn-ghost" onclick="this.nextElementSibling.click()">Vários PDFs ou .zip</button><input type="file" accept="application/pdf,.pdf,.zip,application/zip" multiple style="display:none;" onchange="ncLoteEscolhido(this)">
+          </div>` : ''}
+          <input type="file" id="f_pdf" accept="application/pdf,.pdf,.zip,application/zip" ${ncPodeLote()?'multiple':''} style="display:none" onchange="ncPdfEscolhidos(this)">
           <div class="hint">Tamanho máximo: cerca de ${Math.round(maxPdfBytes()/1024/1024)}MB. O PDF é convertido automaticamente em cifra de texto (com tom e diagramas) — revise o resultado antes de salvar. Se o PDF for uma imagem escaneada, ele fica salvo como arquivo, sem essas opções.</div>
         </div>
         `}
@@ -18992,6 +19049,7 @@ function draftModalHtml(){
 function novaCifraAtiva(){ return !!(state.draft && state.loaded && state.view!=='login' && !ceAtivo()); }
 function renderNovaCifra(app){
   const d = state.draft;
+  d.modoVisual = false;                                  // nesta tela é só texto (arrastar acordes fica no editor visual)
   const det = !!d.telaDetalhes;                         // veio do editor visual ("Editar detalhes")
   const titulo = d.isNew ? 'Nova cifra' : (det ? 'Editar detalhes' : 'Editar cifra');
   const esq = det ? `<button type="button" class="btn-ghost btn-small" onclick="ncVoltarAoEditor()">← Voltar ao editor</button>` : `<button type="button" class="btn-ghost btn-small" onclick="ncCancelar()">Cancelar</button>`;
