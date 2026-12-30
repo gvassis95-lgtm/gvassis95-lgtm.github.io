@@ -637,7 +637,7 @@
   .tag{display:inline-block;background:var(--bg);color:var(--muted);font-size:10.5px;padding:3px 9px;border-radius:12px;margin-right:5px;margin-top:4px;font-weight:600;letter-spacing:.02em;}
   body.light .tag{background:var(--bg-panel-2);}
   .tag.tone{background:var(--soft);color:#5a3c14;}
-  .tag.pdf{background:var(--accent);color:#fff;}
+  .tag.pdf,body.light .tag.pdf{background:var(--accent);color:#fff;}
   .icon-btn{background:transparent;border:none;border-radius:6px;width:26px;height:26px;font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:color .25s;}
   .icon-btn:hover{color:var(--accent);}
   .icon-btn.on{color:var(--accent);}
@@ -669,8 +669,8 @@
   .solo-ed-art{font-size:13px;color:var(--muted);margin-top:3px;}
   .solo-vbar{margin-bottom:12px;}
   .capo-note{background:var(--pill-bg);color:var(--accent);font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:10px;display:inline-block;margin:-8px 0 18px;}
-  .viewer-title h2{margin:0 0 3px;font-size:25px;font-weight:800;color:var(--text);}
-  .viewer-title .art{color:var(--muted);font-size:15px;}
+  .viewer-title h2{margin:0 0 4px;font-size:28px;font-weight:800;color:var(--text);}
+  .viewer-title .art{color:var(--accent);font-size:20px;font-weight:700;line-height:1.25;}
   .tone-ctrl{display:flex;align-items:center;gap:10px;background:var(--bg-panel);border-radius:10px;padding:10px 14px;}
   .tone-ctrl .lbl{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600;}
   .tone-ctrl .val{font-weight:800;font-size:19px;color:var(--accent);min-width:30px;text-align:center;}
@@ -715,6 +715,10 @@
   .pdf-chk input{width:18px;height:18px;accent-color:var(--accent);}
   .pdf-swatches{display:flex;flex-wrap:wrap;gap:8px;}
   .pdf-sw{display:flex;align-items:center;gap:6px;background:transparent;border:1.5px solid var(--border);border-radius:999px;padding:5px 11px 5px 6px;color:var(--text);font-size:12px;cursor:pointer;}
+  .pdf-sw-padrao{margin-bottom:12px;}
+  .pdf-dots{display:flex;flex-wrap:wrap;gap:8px;padding:2px 2px 4px;}
+  .pdf-dot{width:25px;height:25px;border-radius:50%;border:2px solid transparent;box-shadow:0 0 0 1px rgba(128,128,128,.45);cursor:pointer;padding:0;}
+  .pdf-dot.on{border-color:var(--bg-panel,#2b2b2b);box-shadow:0 0 0 2.5px var(--accent);}
   .pdf-sw span{width:16px;height:16px;border-radius:50%;display:block;border:1px solid rgba(128,128,128,.4);}
   .pdf-sw em{font-style:normal;}
   .pdf-sw.on{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 14%, transparent);font-weight:700;}
@@ -770,21 +774,30 @@
   .nc-col #f_texto{font-size:13.5px;line-height:1.65;min-height:52vh;padding:14px 16px;border-radius:10px;}
   .nc-col .cv-body{min-height:52vh;padding:14px 16px;font-size:13.5px;}
   .nc-col .file-drop{padding:36px 20px;}
+  .nc-col input:not([type=checkbox]):not([type=radio]):not([type=range]),.nc-col textarea{background:#fff;}
   .nc-col .cv-modos{margin:2px 0 8px;}
   .nc-acoes{margin-top:22px;}
   @media(max-width:640px){ .nc-col{padding:14px 14px 80px;} .nc-h{font-size:20px;} }
   .ce-title{margin-bottom:14px;}
   .viewer-title input.ce-in{display:block;width:100%;box-sizing:border-box;background:transparent;border:none;border-bottom:1px dashed var(--border);border-radius:0;padding:3px 0;color:var(--text);font-family:'Montserrat',sans-serif;outline:none;transition:border-color .2s;}
   .viewer-title input.ce-in:hover,.viewer-title input.ce-in:focus{border-bottom-color:var(--accent);}
-  .viewer-title input.ce-in-tit{font-size:25px;font-weight:800;margin:0 0 4px;}
-  .viewer-title input.ce-in-art{font-size:15px;color:var(--muted);}
+  .viewer-title input.ce-in-tit{font-size:28px;font-weight:800;margin:0 0 4px;}
+  .viewer-title input.ce-in-art{font-size:20px;font-weight:700;color:var(--accent);}
   .ce-detalhes{margin:0 0 14px;border:1px solid var(--border);border-radius:12px;padding:0 14px;}
   .ce-detalhes summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);padding:11px 0;}
   .ce-det-corpo{padding:4px 0 14px;}
   .ce-detalhes-atalho{margin:8px 0 14px;} .ce-detalhes-modal{width:min(680px,calc(100vw - 28px));max-height:85vh;overflow:auto;} .ce-detalhes-bg{z-index:700;}
   .ce-dica{font-size:12.5px;line-height:1.5;color:var(--muted);margin:0 0 10px;}
   .ce-body{position:relative;padding:6px 4px 40px 4px;min-height:200px;}
-  .ce-row{position:relative;}
+  .ce-row{position:relative;display:flex;align-items:flex-start;}
+  .ce-row>.cifra-line{flex:1 1 auto;min-width:0;}
+  .ce-tools{flex:0 0 auto;width:82px;display:flex;align-items:center;justify-content:flex-start;gap:3px;padding:2px 8px 0 0;box-sizing:border-box;opacity:.28;transition:opacity .15s;user-select:none;-webkit-user-select:none;height:1.5em;}
+  .ce-row:hover>.ce-tools,.ce-row:focus-within>.ce-tools,.ce-tools.aberto{opacity:1;}
+  .ce-tool{width:17px;height:17px;padding:0;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;}
+  .ce-tool svg{width:12px;height:12px;display:block;pointer-events:none;}
+  .ce-tool:hover{color:var(--accent);border-color:var(--accent);}
+  .ce-tool.ce-tool-x:hover{color:#e05a4a;border-color:#e05a4a;}
+  @media (max-width:600px){ .ce-tools{width:68px;gap:2px;padding-right:5px;} .ce-tool{width:15px;height:15px;} .ce-tool svg{width:10px;height:10px;} }
   .ce-t{outline:none;min-height:1.5em;caret-color:var(--accent);border-radius:4px;}
   .ce-t:focus{background:color-mix(in srgb,var(--accent) 7%,transparent);}
   .ce-vazia{min-height:1.2em;}
@@ -792,6 +805,7 @@
   .cv-body{padding:14px 16px;border:1px solid var(--border);border-radius:8px;background:var(--pill-bg);max-height:70vh;overflow:auto;user-select:none;-webkit-user-select:none;}
   .cv-body .cv-acordes{position:relative;display:block;white-space:pre;min-height:1.5em;}   /* [Rodada 144] sem isso os acordes (position:absolute) iam todos pro canto da tela */
   .cv-body .cv-chip{cursor:grab;touch-action:none;outline:none;}
+  .cv-px{color:var(--text);font-weight:400;}
   .cv-body .cv-chip:active{cursor:grabbing;}
   .cv-body .cv-outro{color:var(--muted);}
   .cv-body .cv-vazia{height:.9em;overflow:hidden;}
@@ -813,6 +827,13 @@
   .ce-diagram-modal{max-width:720px;}
   .ce-diagram-modal .dict-draw-big svg{width:230px;max-width:100%;}
   .ce-diagram-modal .dict-draw-row{margin:16px 0;}
+  /* Desenhar acorde: janela do tamanho do desenho, com o seletor de casas colado e centralizado nele */
+  .modal.ce-draw-modal{max-width:430px;width:100%;text-align:center;}
+  .ce-draw-modal .hint{text-align:center;margin:4px auto 6px;}
+  .ce-draw-modal .dict-draw-row{flex-wrap:nowrap;justify-content:center;align-items:center;gap:14px;}
+  .ce-draw-modal .dict-neck-picker{margin-top:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+  .ce-draw-modal .dict-draw-big svg{width:210px;}
+  .ce-draw-modal .form-actions{justify-content:center;}
   .ce-fmt{display:none!important;}
   .ce-fmt.on{display:flex;}
   .ce-fmt button{background:var(--pill-bg);border:none;color:var(--text);width:28px;height:28px;border-radius:6px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;padding:0;}
@@ -2280,11 +2301,28 @@ function chordSavedModels(name){
   const lib=chordModelLibrary(), v=lib[name];
   return Array.isArray(v)?v:(v?[v]:[]);
 }
+// [Rodada 153] Modelo ESCOLHIDO de cada acorde vale para o banco inteiro (todas as músicas e todos os alunos).
+// Fica em state.config.chordPreferido[nome] (guardado na config da escola). {padrao:true} = forçar o modelo padrão.
+function chordPrefs(){ state.config=state.config||{}; state.config.chordPreferido=state.config.chordPreferido||{}; return state.config.chordPreferido; }
+function souProfessor(){ return !!state.professorMode; }
 function chordEffectiveOverride(name, local){
+  const pref=chordPrefs()[name];
+  if(pref){ if(pref.padrao) return null; const g=saneiaCustom(pref); if(g) return g; }
   const own=saneiaCustom(local&&local[name]);
   if(own) return own;
   const saved=chordSavedModels(name);
   return saneiaCustom(saved.length?saved[saved.length-1]:null);
+}
+// Aplica uma escolha (diagrama, ou null = voltar ao padrão) a TODO o banco e grava na config da escola. Só o professor.
+async function setChordGlobal(name, diag){
+  if(!souProfessor()) { showToast('Só o professor pode alterar os acordes.', true); return false; }
+  const prefs=chordPrefs();
+  prefs[name] = diag ? JSON.parse(JSON.stringify(diag)) : {padrao:true};
+  // tira a escolha antiga, só desta música, que ficaria escondida atrás da global
+  const c = state.draft || state.detailCache[state.cifraSelId];
+  let tinhaLocal=false;
+  if(c && c.chordOverrides && c.chordOverrides[name]){ delete c.chordOverrides[name]; tinhaLocal=true; }
+  return {tinhaLocal};
 }
 function parseChord(raw){
   if(!raw) return null;
@@ -3078,6 +3116,7 @@ function getDiagram(rootSharpName, quality, bassPc){
   const v = getVariations(rootSharpName, quality, bassPc);
   return v[0] || {frets:['x','x','x','x','x','x'], base:1, barre:null, fingers:[null,null,null,null,null,null], approx:true};
 }
+let _diagTema = null;   // só o PDF usa: cores fixas (papel branco) + fontes embutidas no SVG
 const STRING_THICKNESS = [2.3,1.95,1.6,1.3,1.05,0.85]; // low E (thick) -> high e (thin)
 function chordDiagramSVG(frets, base, barre, orientation, mirror, fingers, capo){
   fingers = fingers || assignFingersHeuristic(frets);
@@ -3087,8 +3126,8 @@ function chordDiagramSVG(frets, base, barre, orientation, mirror, fingers, capo)
   let f = (mirror && !horiz) ? frets.slice().reverse() : frets;
   let fg = (mirror && !horiz) ? fingers.slice().reverse() : fingers;
   let thick = (mirror && !horiz) ? STRING_THICKNESS.slice().reverse() : STRING_THICKNESS;
-  const nf=5, text=getComputedStyle(document.body).getPropertyValue('--text').trim()||'#f3efe6';
-  const accent=getComputedStyle(document.body).getPropertyValue('--accent').trim()||'#bf622c';
+  const nf=5, text=(_diagTema&&_diagTema.text)||getComputedStyle(document.body).getPropertyValue('--text').trim()||'#f3efe6';
+  const accent=(_diagTema&&_diagTema.accent)||getComputedStyle(document.body).getPropertyValue('--accent').trim()||'#bf622c';
   const showCapo = !!capo && base===1;
   let bassIdx=-1; for(let i=0;i<f.length;i++){ if(f[i]!=='x'){ bassIdx=i; break; } }
   const xs=[10,26,42,58,74,90], fyBase=32, gap=20;
@@ -3099,13 +3138,13 @@ function chordDiagramSVG(frets, base, barre, orientation, mirror, fingers, capo)
   const vbTop = showCapo ? 0 : 12;
   const vbH = 136 + yOff - vbTop;
   const PX = 145/vbW;   // px por unidade (igual nas duas orientações)
-  // Mapeamento: vertical = identidade; horizontal = giro de 90° anti-horário (nut à esquerda, corda grave embaixo).
+  // Mapeamento: vertical = identidade; horizontal = vertical deitado (nut à esquerda, corda grave em cima).
   // Na horizontal a caixa é simétrica em volta do CENTRO DA GRADE (e não dos símbolos × ○), pra o nome ficar centralizado nela.
   const gC = fy + gap*nf/2;                    // centro da grade (no eixo vertical original)
   const hLo = vbTop, hHi = 2*gC - vbTop;       // intervalo simétrico em volta de gC
   const hW = hHi - hLo;
   const M = horiz
-    ? (x,y)=>{ let X = y - hLo; if(mirror) X = hW - X; return [X, (vbX0+vbW) - x]; }
+    ? (x,y)=>{ let X = y - hLo; if(mirror) X = hW - X; return [X, x - vbX0]; }   // nut à esquerda e corda grave (E) EM CIMA, como sempre foi na horizontal
     : (x,y)=>[x,y];
   const n = v=>Math.round(v*100)/100;
   const line = (x1,y1,x2,y2,sw,extra)=>{ const [a,b]=M(x1,y1), [c,d]=M(x2,y2); return `<line x1="${n(a)}" y1="${n(b)}" x2="${n(c)}" y2="${n(d)}" stroke="${extra&&extra.col||text}" stroke-width="${sw}"${extra&&extra.cap?' stroke-linecap="round"':''}/>`; };
@@ -3114,6 +3153,7 @@ function chordDiagramSVG(frets, base, barre, orientation, mirror, fingers, capo)
   let s = horiz
     ? `<svg viewBox="0 0 ${hW} ${vbW}" class="chord-svg chord-svg-h" style="width:${n(hW*PX)}px;height:${n(vbW*PX)}px" xmlns="http://www.w3.org/2000/svg">`
     : `<svg viewBox="${vbX0} ${vbTop} ${vbW} ${vbH}" class="chord-svg" xmlns="http://www.w3.org/2000/svg">`;
+  if(_diagTema && _diagTema.css) s += `<style>${_diagTema.css} text{font-family:'Montserrat',sans-serif;}</style>`;
   xs.forEach((x,i)=> s+=line(x,fy,x,fy+gap*nf,thick[i]));
   for(let fr=0; fr<=nf; fr++){ const y=fy+fr*gap; s+=line(10,y,90,y,(base===1&&fr===0)?3:1); }
   if(base>1){ s+= horiz
@@ -3171,11 +3211,12 @@ function customConfirm(msg){
 function resolveConfirm(val){ const c=state.confirmDialog; state.confirmDialog=null; render(); if(c) c.resolve(val); }
 
 function openVariantModal(chordName){
+  if(!souProfessor()) return;
   const p = parseChord(chordName); if(!p) return;
   const rootSharp = SHARP_NAMES[noteIndex(p.root,p.acc)];
   const options = getVariations(rootSharp, p.quality, chordBassPc(p));
   const c = state.detailCache[state.cifraSelId];
-  const currentOverride = c && c.chordOverrides && c.chordOverrides[chordName];
+  const currentOverride = chordEffectiveOverride(chordName, c && c.chordOverrides);
   let selectedIndex = 0;
   if(currentOverride){
     const idx = options.findIndex(o=>JSON.stringify(o.frets)===JSON.stringify(currentOverride.frets));
@@ -3188,31 +3229,46 @@ function selectVariantOption(idx){ state.variantModal.selectedIndex = idx; rende
 function closeVariantModal(){ state.variantModal=null; render(); }
 async function confirmVariant(){
   const m = state.variantModal; if(!m) return;
-  const c = state.detailCache[state.cifraSelId]; if(!c) { closeVariantModal(); return; }
-  c.chordOverrides = c.chordOverrides || {};
-  c.chordOverrides[m.chordName] = m.options[m.selectedIndex];
-  state.variantModal = null;
-  render();
-  await saveDetail(c.id, c);
-  showToast('Modelo de "'+m.chordName+'" atualizado nesta música.');
+  const c = state.detailCache[state.cifraSelId];
+  const r = await setChordGlobal(m.chordName, m.options[m.selectedIndex]);
+  state.variantModal = null; render();
+  if(!r) return;
+  if(r.tinhaLocal && c) await saveDetail(c.id, c);
+  const ok = await saveConfigEscola();
+  showToast(ok ? 'Modelo de "'+m.chordName+'" atualizado em todas as músicas.' : 'O modelo já aparece aqui, mas não consegui gravar para todos agora (sem conexão ou sem permissão). Tente de novo.', !ok);
 }
 async function revertVariant(){
   const m = state.variantModal; if(!m) return;
   const c = state.detailCache[state.cifraSelId];
-  if(c && c.chordOverrides){ delete c.chordOverrides[m.chordName]; }
-  state.variantModal = null;
-  render();
-  if(c) await saveDetail(c.id, c);
-  showToast('Voltou ao modelo original.');
+  const r = await setChordGlobal(m.chordName, null);
+  state.variantModal = null; render();
+  if(!r) return;
+  if(r.tinhaLocal && c) await saveDetail(c.id, c);
+  const ok = await saveConfigEscola();
+  showToast(ok ? 'Voltou ao modelo original em todas as músicas.' : 'Voltou ao original aqui, mas não consegui gravar para todos agora. Tente de novo.', !ok);
 }
 async function clearAllChordOverrides(){
+  if(!souProfessor()) return;
   const c = state.detailCache[state.cifraSelId]; if(!c) return;
-  const ok = await customConfirm('Voltar todos os acordes desta música ao modelo padrão? Isso apaga as variações personalizadas salvas aqui.');
+  const ok = await customConfirm('Voltar todos os acordes desta música ao modelo padrão? Isso vale para todas as músicas e alunos que usam esses acordes.');
   if(!ok) return;
+  const nomes = new Set([...(extraiAcordesDoCorpo(c.corpo)), ...Object.keys(c.chordOverrides||{})]);
+  const prefs = chordPrefs();
+  nomes.forEach(n=>{ prefs[n] = {padrao:true}; });
   c.chordOverrides = {};
   render();
   await saveDetail(c.id, c);
-  showToast('Todos os acordes voltaram ao padrão.');
+  const g = await saveConfigEscola();
+  showToast(g ? 'Todos os acordes voltaram ao padrão.' : 'Voltaram ao padrão aqui, mas não consegui gravar para todos agora. Tente de novo.', !g);
+}
+// nomes (como escritos) dos acordes que aparecem no corpo da cifra
+function extraiAcordesDoCorpo(corpo){
+  const out=[];
+  String(corpo||'').split('\n').map(cleanPastedLine).forEach(l=>{
+    if(!isChordLine(l)) return;
+    for(const m of l.matchAll(/\S+/g)){ const cp=chordTokenParts(m[0]); if(cp && parseChord(cp.chord) && !out.includes(cp.chord)) out.push(cp.chord); }
+  });
+  return out;
 }
 function showChordPopup(name){ state.chordPopup = {name}; render(); }
 function closeChordPopup(){ state.chordPopup = null; render(); }
@@ -11196,6 +11252,59 @@ async function loadCifraIndex(){
 // completa), saveIndex() não precisa mais persistir nada — mantida só porque é
 // chamada em vários pontos do código depois de mexer no array local em memória.
 async function saveIndex(){ return true; }
+// Coloca em cada cifra o ritmo (da lista do sistema) que é o nome da pasta onde ela está.
+// Se a pasta direta não for um ritmo, sobe pelas pastas-mãe até achar uma que seja.
+// Só ACRESCENTA o ritmo (não tira os que a cifra já tem) e só mexe nas colunas de ritmo — o PDF/corpo não é tocado.
+function ritmoDaPasta(pid){
+  const norm = x=>String(x||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const lista = getRitmos(); let n = 0;
+  while(pid && n++<20){
+    const p = cifPastaObj(pid); if(!p) return null;
+    const achou = lista.find(r=>norm(r)===norm(p.nome));
+    if(achou) return achou;
+    pid = cifPai(p);
+  }
+  return null;
+}
+async function aplicarRitmoDasPastas(){
+  if(!(state.professorMode && !state.professorMode.email) || !sb) return;
+  if(state._ritmoPastasRodando) return;
+  const plano = [], semRitmo = new Set();
+  let jaTinham = 0, naoEmPasta = 0;
+  state.cifraIndex.forEach(c=>{
+    const pid = cifPastaDe(c.id);
+    if(!pid){ naoEmPasta++; return; }
+    const r = ritmoDaPasta(pid);
+    if(!r){ semRitmo.add(cifCaminhoNome(pid) || cifPastaNome(pid)); return; }
+    if((c.ritmos||[]).includes(r)){ jaTinham++; return; }
+    plano.push({c, r});
+  });
+  if(!plano.length){ showToast('Nada a fazer: '+jaTinham+' cifra(s) já têm o ritmo da pasta.'+(semRitmo.size?' Pastas que não são ritmo: '+[...semRitmo].join(', ')+'.':'')); return; }
+  const aviso = plano.length+' cifra(s) vão receber o ritmo da pasta em que estão ('+jaTinham+' já tinham)'+(semRitmo.size?'.\nPastas ignoradas (nome não é um ritmo): '+[...semRitmo].join(', '):'')+'.\n\nContinuar?';
+  if(!window.confirm(aviso)) return;
+  state._ritmoPastasRodando = true;
+  let ok = 0, erro = 0;
+  for(let i=0;i<plano.length;i++){
+    const {c, r} = plano[i];
+    showToast('Aplicando ritmo das pastas… '+(i+1)+'/'+plano.length);
+    try{
+      const novos = (c.ritmos||[]).concat([r]);
+      const { data, error } = await sb.from('cifras').select('dados').eq('id', c.id).single();
+      if(error) throw error;
+      const dados = Object.assign({}, data && data.dados || {}, {ritmos: novos});
+      const up = await sb.from('cifras').update({ritmos: novos, dados}).eq('id', c.id).select('id').maybeSingle();
+      if(up.error) throw up.error;
+      if(!up.data) throw new Error('sem permissão para atualizar');
+      c.ritmos = novos;
+      if(state.detailCache[c.id]) state.detailCache[c.id].ritmos = novos;
+      ok++;
+    }catch(e){ console.error('Ritmo da pasta falhou', c.id, e); erro++; }
+  }
+  state._ritmoPastasRodando = false;
+  render();
+  showToast('Ritmo das pastas: '+ok+' cifra(s) atualizada(s)'+(erro?'; '+erro+' falharam (veja o console)':'')+'.', !!erro);
+}
+
 async function saveDetail(id, obj){
   if(!sb) return false;
   try{
@@ -11605,7 +11714,7 @@ function mobileSongToolbarHtml(c, tomAtual, tomSoante){
       ${state.semis!==0?`<button class="rail-reset" onclick="resetSemis()">Voltar ao tom original</button>`:''}
       <span class="rail-label" style="margin-top:10px;">Capotraste</span>
       <select onchange="setCapo('${c.id}', this.value)" style="width:100%;">
-        <option value="0" ${capo===0?'selected':''}>Sem capotraste</option>
+        <option value="0" ${capo===0?'selected':''}>Sem</option>
         ${Array.from({length:11},(_,i)=>i+1).map(n=>`<option value="${n}" ${capo===n?'selected':''}>${n}ª casa</option>`).join('')}
       </select>`;
   } else if(panel==='scroll'){
@@ -12267,11 +12376,12 @@ async function loadConfigEscola(){
   }catch(e){ console.error('Erro ao carregar configurações', e); state.config = defaults; }
 }
 async function saveConfigEscola(){
-  if(!sb) return;
+  if(!sb) return false;
   try{
     const { error } = await sb.from('config_escola').upsert({ id: 1, dados: state.config||{} });
     if(error) throw error;
-  }catch(e){ console.error('Erro ao salvar configurações', e); }
+    return true;
+  }catch(e){ console.error('Erro ao salvar configurações', e); return false; }
 }
 async function submitConfiguracoes(ev, secao){
   if(ev) ev.preventDefault();
@@ -12351,6 +12461,7 @@ function professorRepertorioTabHtml(){
           : `<button class="search-icon-btn" title="Buscar" onclick="openSearch()">${SEARCH_SVG}</button>`}
         <button class="btn-ghost" onclick="cifNovaPasta()">+ Pasta</button>
         <button class="btn-ghost" onclick="bulkAbrir()">Importar PDFs</button>
+        ${(state.professorMode && !state.professorMode.email) ? `<button class="btn-ghost" title="Coloca em cada cifra o ritmo da pasta em que ela está" onclick="aplicarRitmoDasPastas()">Ritmo pelas pastas</button>` : ''}
         <button class="btn" onclick="professorNewCifra()">+ Nova cifra</button>
       </div>
     </div>
@@ -13095,6 +13206,66 @@ function drawChordDiagramPdf(doc, ox, oy, w, name, semis, preferFlat, overrides,
   return 34*scale + yOff + gap*nf + 12*scale;
 }
 
+
+// [PDF idêntico à tela] O diagrama do PDF é o MESMO SVG da tela (chordDiagramSVG), desenhado em alta resolução
+// com as cores do tema claro e a fonte Montserrat embutida; nome e nome por extenso seguem as medidas do .diagram-box.
+let _diagFontCss = null;
+function diagFontCss(){
+  if(_diagFontCss!==null) return _diagFontCss;
+  let css = '';
+  try{
+    for(const sh of Array.from(document.styleSheets)){
+      let rules; try{ rules = sh.cssRules; }catch(e){ continue; }
+      for(const r of Array.from(rules||[])){
+        if(r.type===5 && /montserrat/i.test(r.style.getPropertyValue('font-family')) && ['400','700'].includes(String(r.style.getPropertyValue('font-weight')).trim())) css += r.cssText+' ';
+      }
+    }
+  }catch(e){}
+  return (_diagFontCss = css);
+}
+const DIAG_PDF = {PX:145/124, nomeH:22*1.1, nomeMb:10, fullMt:8, fullH:13, fullFs:10, nomeFs:22};
+function diagPdfAltura(capo, k){
+  const vbH = capo ? 146 : 124;
+  return (DIAG_PDF.nomeH + DIAG_PDF.nomeMb + vbH*DIAG_PDF.PX + DIAG_PDF.fullMt + DIAG_PDF.fullH)*k;
+}
+async function diagPdfPng(d, capo){
+  _diagTema = {text:'#2b2b2b', accent:(getComputedStyle(document.body).getPropertyValue('--accent').trim()||'#bf622c'), css:diagFontCss()};
+  let svg; try{ svg = chordDiagramSVG(d.frets, d.base, d.barre, 'v', false, d.fingers, capo); } finally { _diagTema = null; }
+  const m = svg.match(/viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/);
+  const vw = +m[3], vh = +m[4], esc = 6;                 // 6 px de imagem para cada px da tela
+  const W = Math.round(145*esc), H = Math.round(145*vh/vw*esc);
+  svg = svg.replace('<svg ', `<svg width="${W}" height="${H}" `);
+  const img = new Image();
+  await new Promise((ok,er)=>{ img.onload=ok; img.onerror=()=>er(new Error('svg')); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); });
+  if(img.decode){ try{ await img.decode(); }catch(e){} }
+  const cv = document.createElement('canvas'); cv.width=W; cv.height=H;
+  const cx = cv.getContext('2d'); cx.drawImage(img,0,0,W,H);
+  return {url: cv.toDataURL('image/png'), W, H};
+}
+async function drawChordDiagramPdfImg(doc, ox, oy, w, name, overrides, fontName, capo){
+  // w = largura (mm) do SVG; k = mm por px da tela
+  const k = w/145, p = parseChord(name);
+  const rootSharp = p ? SHARP_NAMES[noteIndex(p.root,p.acc)] : null;
+  const custom = chordEffectiveOverride(name, overrides);
+  const d = custom || (p ? getDiagram(rootSharp, p.quality, chordBassPc(p)) : null);
+  const mm2pt = 72/25.4;
+  doc.setFont(fontName,'bold'); doc.setFontSize(DIAG_PDF.nomeFs*k*mm2pt); doc.setTextColor(43,43,43);
+  doc.text(name, ox+w/2, oy+DIAG_PDF.nomeH*k/2, {align:'center', baseline:'middle'});
+  let y = oy + (DIAG_PDF.nomeH+DIAG_PDF.nomeMb)*k;
+  if(d){
+    const showCapo = !!capo && d.base===1;
+    const png = await diagPdfPng(d, showCapo ? capo : 0);
+    const h = png.H/png.W*w;
+    doc.addImage(png.url, 'PNG', ox, y, w, h, undefined, 'FAST');
+    y += h;
+  }
+  const full = (p ? chordFullNamePt(name) : '').replace(/(^|\s)(\S)/g,(a,b,c)=>b+c.toUpperCase());
+  if(full){
+    doc.setFont(fontName,'normal'); doc.setFontSize(DIAG_PDF.fullFs*k*mm2pt); doc.setTextColor(110,115,122);
+    doc.text(full, ox+w/2, y+DIAG_PDF.fullMt*k, {align:'center', baseline:'top'});
+  }
+}
+
 function drawBlankDiagramGrid(doc, ox, oy, w){
   const scale = w/100;
   const xs=[10,26,42,58,74,90].map(v=>ox+v*scale);
@@ -13158,7 +13329,8 @@ async function downloadBlankTabPdf(){
   }catch(err){ console.error(err); showToast('Erro ao gerar o PDF: '+(err&&err.message?err.message:err), true); }
 }
 
-let ROBOTO_MONO_B64 = null;
+// [Rodada 152] Roboto Mono embutida (mesmas letras da tela, em TTF) — o PDF usa exatamente a fonte e o peso do leitor, sem depender de rede.
+let ROBOTO_MONO_B64 = {regular:'AAEAAAAOAIAAAwBgR1NVQpMNggIAAFkoAAAANE9TLzJ1DlF0AAABaAAAAGBTVEFU54TLEQAAWVwAAABIY21hcGPJAMgAAAOUAAACTmdhc3AAAAAQAABZIAAAAAhnbHlmNVlH3AAAB7gAAEysaGVhZBUZdKkAAADsAAAANmhoZWEKEwJLAAABJAAAACRobXR4UBtD4AAAAcgAAAHKbG9jYVb8RVQAAAXsAAABym1heHAA8QEIAAABSAAAACBuYW1lOtdYpwAAVGQAAAJYcG9zdF9IRS0AAFa8AAACYXByZXBoBoyFAAAF5AAAAAcAAQAAAAMAQo7a6tlfDzz1CAsIAAAAAADE8BEuAAAAAOdaGAT8iP3VBSYIYgAAAAkAAgAAAAAAAAABAAAIYv3VAAAEzfyI/6cFJgABAAAAAAAAAAAAAAAAAAAAAQABAAAA5ACMAAUAegAEAAEAAAAAAAAAAAAAAAAAAwABAAQEzQGQAAUAAAWaBTMAAAEfBZoFMwAAA9EAZgIAAAAAAAAJAAAAAAAAgAAAZwAAAEoAAAAgAAAAAEdPT0cAQAAN//0IYv3VAAAIYgIrIAABn08BAAAEOgWwAAAAIAABBM0AAAAAAFEArABrAJsAtgC/AGQAjQCuAGIArADGAJQAjwBqAL8AXgC1AHYATACLAEcASQBXAD0AcgCcAK8AjwCLAIcAmACMAK4AywDTALAAywBdAK4AegCtAIwBSQCvAI4AtABiADAAbgBEAKAAkQDQAFUAXgBLALsAjQBwALEAlQGCATwBQwEcARAAJAAwACYAIAArAE8ALgBJAKgArQCpAKIAkwBxACEAZwHmAfIAvwDMAWIB8AIiAeYBCQH4AZoAmwDaAEoATwHuAWIB7AHNAbwBSQEtAS8B7gFiAWUBQAGqAZUBQwFDAYwBjAB3AKkAnAC1AHMArQCqALIAvQD8AOcBKwAsAhwB/wBaAFcAZwFpAKAAPQBrAEAAVwDTAOcAMABRAFEAUQBRAFEAUQBrALYAtgC2ALb/xQCuAK4ArgCuAI8AagBqAGoAagBHAGoAiwCLAIsAiwA9AJwAnACcAJwAnACcAI8AhwCHAIcAhwDLAMsAywDLAK4AegB6AHoAegB6AHoAtAC0ALQAtABEAEQBnwGaAMEAigEBAR8Bmv0nAc0AAADUALwA8QDL/Mr9aPyI/VkAAAAAAAAAfwAAAA8AAADaAc0AAAAAAAIAAAADAAAAFAADAAEAAAAUAAQCOgAAAEoAQAAFAAoADQAvADkAQABaAGAAegB+AP8BMQFTArwCxgLaAtwDAQMDAwkDIyACIAkgCyAUIBogHiAiICYgMyA6IEQgrCEiIhIiFf7///3//wAAAA0AIAAwADoAQQBbAGEAewCgATEBUgK8AsYC2gLcAwADAwMJAyMgAiAJIAsgEyAYIBwgIiAmIDIgOSBEIKwhIiISIhX+///9//8AxQAAAAYAAP/BAAD/uwAAAAD/pf74/if+Bf31/fD91/3W/dH9reDZ4NPg0uBP4E7gTeA94DfgOuA74D3gMt9l3mXeagHgAOMAAQAAAEgAAABkAAAAbgAAAHYAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAVQBlAIoAUACCAIsAZABuAG8AiQB2AFkAYQBaAH8AWwBcAHwAewB9AFcAjABwAIAAcQCPAGAAyQByAIMAcwCQAOEAVgBRAFIAVABTAIQAjQDOAIUAQwDTAH4A4gCGAM0AiAB4AEEAQgDKANQAjgBeANEAQABEANUARgBFAEcAWACUAJEAkgCWAJMAlQBIAJcAmwCYAJkAmgCgAJ0AngCfAJwAoQClAKIAowCnAKQAeQCmAKsAqACpAKoArABNAE8AsACtAK4AsgCvALEASQCzALcAtAC1ALYAuwC4ALkAugBMALwAwAC9AL4AwgC/AHoAwQDGAMMAxADFAMcATgDIAAC4Af+FsASNAAAAAAAAAAAcAHkA2gEhAToBUAG6AdIB6gIaAjgCSAJoAoAC9QMsA6UD4gRRBGQElwStBNEE8AUIBSAFjAX0BkIGhgbSBwUHfAexB98IIQg/CFQIrQjgCS4JhAnaCgEKbgqoCtYK7AsRCzALZAt7C9cL6QwsDJsMug0FDWcNeQ4IDmoOfA6/Dy4Pmw/pEEIQdREFESwR6RI2EuMTUROIE94UVhTLFSEVcBWdFfkWFxY1FpIW7xcEFxoXJhczF0QXWxeGF5MXoBetF7oXyhfkF/4YGBgxGD4YSxh3GH8YhxjJGQsZHhkwGXIZxRnZGe0aBRoSGjEaUhqAGpQaqhrBGtIa4RrwGwAbnxutG8EcURy/HOYdMB1UHY0eJh7ZH6gfxh/cICogNiBCIE4gWiBmIHIgfSCJIJUgoSCtIOwg+CEEIRAhHCEoITQhQCFMIVghyyHXIeMh7yH7IgciEyIfIisiNiJBIkwiWCJjIm4ieSKEIo8imyKnIrIivSLIItMi3iLpIvQjWiNmI3EjfCOHI5IjniOpI7gjxyPbJBckJCRLJJUkqyTZJNkk5iUYJSUlOiVJJVglYSWQJZAlkCWQJd8l3yY+JkYmTiZWAAAAAgBRAAAEkAWwAAcACgAAARMzASMBMxM3ExMDZXO4/jKb/iq5dTLDwAF5/ocFsPpQAXmhAnj9iAADAKwAAARgBbAAGwAqADkAADMhNjY3NjYnNCYnJiYnNTY2NzY2NzYmJyYmJyETIRYWFxYWBxQGBwYGByERETMWFhcWFhUUBgcGBgesAdJdr0NDUAEnIyFmNzVLHx4jAQFQQ0OsWv5PugEnO2YmJisBLygoaDr+4/02ZygnLzAnJ2Q0ATg1NJxmQXAtKUQNAxc0JiVeOWaSLy8tAfz5AiQhImA+PWAhISUBAqYBzwEaGxxWPTlWHR4fAQABAGv/7ARdBcQAPwAAASMGBgcGBiMiJicmJicmJjU1NDY3NjY3NjYzMhYXFhYXMyYmJyYmIyIGBwYGBwYGBxUWFhcWFhcWFjMyNjc2NgRduQksJSVrSUNkJSUwDw8NDQ8PMSUkZUJJayUlLAm5DEs+PqxtW5I5OlMbHBsBARscG1M6OZNaaas/Pk4BtkJxKSouKyYlYjg3czbNNnM3N2IlJSsxKytyQmisPj1DMy0te0hInlHLUZ5ISHotLTNDPTypAAIAmwAABHAFsAAVACsAADMhNjY3NjY3NjY1NSYmJyYmJyYmJyEXMxYWFxYWFxYWFxUGBgcGBgcGBgcjmwFRabVIRG4kIyUBJyUpiVlAl1X+r7yVRXQvQlsbFRUBARQUF082M4NQlQEwLSt6S0isYGtksEpXhSkeIQGYAR0aI3FGNn1EbUN7NUFpJCMmAQABALYAAAQ0BbAACwAAATUhESE1IREhNSERA8/9oAK8/IsDfv07AqGdAdSe+lCdAgQAAAEAvwAABD0FsAAJAAABNSERITUhETMRA9j9ogLD/IK7AoOdAfKe+lACgwAAAQBk/+sEXAXEAEMAACUDIRUhAwYGBwYGJyYmJyYmJyYmJzU0Njc2Njc2NjMyFhcWFhczJiYnJiYjIgYHBgYHBgYHFRYWFxYWFxYWFxY2NzY2BFwD/igBKAIXRCcnUyZCaCcoOBISEQEOEBAyJiZmQkVoJiUuC7cJTkBArGZclDo7VBwcGwEBHx8eWjw8l1pZokYpTL8CFpz+uSEpDAwIAQEtJiZkODh1N6s2dDg4ZSYmLSsmJms/ZqU7Oj82Li9/SkqhUalSoUlKfi4vNQEBKSoYQQABAI0AAAQ/BbAACwAAIREjESERIxEzESERBD+v/auurgJVBbD9jgJy+lACof1fAAABAK4AAAQeBbAACwAAExUhESEVITUhESE1rgFV/qsDcP6jAV0FsKH7kaCgBG+hAAABAGL/7AQWBbAAGwAAAREGBgcGBiMiJicmJicjFhYXFhYzMjY3NjY3EQNZAickJWhCQGclJSsDvAlKPj2nZmWrPz9JAgWw/As+byoqMSonJmg9ZaM5Oj5FPj2qZQP1AAABAKwAAASkBbAADAAAAQEzAQEjAQcRIxEzEQILAbjh/eEB/eH+VY29vQKk/VwDMwJ9/emwAsf6UAHsAAABAMYAAARHBbAABQAAJREjESE1AX+5A4GdBRP6UJ0AAAEAlAAABEwFsAAOAAABIxEzEQMTMwEDETMRIwEBeeW0D/dqAQ0PtOb/AAWw+lACRQJL/QUDEP2g/bsFsP0oAAABAI8AAAQ+BbAACQAAIREjAwEjETMTAQQ+uwP9y7y7AwI1BbD7wgQ++lAEQPvAAAACAGr/7ARhBcQAJQBLAAABNSYmJyYmJyYmIyIGBwYGBwYGBxUWFhcWFhcWFjMyNjc2Njc2NicVBgYHBgYHBgYjIiYnJiYnJiYnNTY2NzY2NzY2MzIWFxYWFxYWBGEBGRobUTg4klpakTg4URobGQEBGhsaUjg4kVpakTg4URoaGbYBCw4PLyMkY0FBYiQkMA8PDQEBDQ8OMCQkYkBBYiQkMA8ODAKEpk6gSkqBMDA3NzAxgUpKn06mTp5KSoEwMDc3MDCASkqf9qg0cjc4ZSYnLi4nJmY4N3IzqDNxODdlJyYuLSYnZTc4cQACAL8AAAR5BbAAEAAfAAABITY2NzY2NTQmJyYmJyERMxERIRYWFxYWFRQGBwYGBwF4AR9ir0JCTU1CQq9i/ii5AR9AbSgnLS0oKGxAAkgBOjc3oWlpojc3OgL6UALgAjgBKCUlakJCZyQkJwEAAAIAXv8KBIwFxAAoAE4AAAE1JiYnJiYnJiYjIgYHBgYHBgYHFRYWFxYWFxYWMzI2NwU3JzY2NzY2JxUGBgcGBgcGBiMiJicmJicmJjU1NDY3NjY3NjYzMhYXFhYXFhYEbgEaGhtTOTqVXV2VOTpSGxsaAQEaGxtUOjmUXSRDHwEgf/s6UxsaGrcBCw4PMCUlZ0VEZyUlMQ8PDQ0PDzElJWZERWclJTEPDgsCl4BQpUxMhTExOTkxMoVMTKRQgFCjTEyFMTE5CQn0edExhUxMpNOCN3c6OmgnKC8vKChoOjp3NoI2dzo5aCgnLy4nKGg5OncAAgC1AAAEcgWwABQAIwAAAQEzNwE2Njc2NjU0JicmJichETMRNREzFhYXFhYVFAYHBgYHApABHsMB/ss8ZCQkKU1DRLRm/lW480NxKSkuMCkqbj4CUv2uDAJuGkowMHZHbqM2NjYC+lACUpgCLgEkIyRpRkJlIyMlAQABAHb/7ARpBcQASQAAARQGBwYGIyImJyYmJyMWFhcWFjMyNjc2NjU0JicmJicmJicmJic0Njc2NjMyFhcWFhczJiYnJiYjIgYHBgYVFBYXFhYXFhYXFhYDqDQpKWk2RHMsLDgJvQNNQkrJaFeuRUVXUUJDolExby8wPgEvKCdlNUJpJiYuCL4CUkREsF9WqkNDU1NCQZ9NNXMwMD0BcDxXHB0bJSUkaURemTlCRjExMJJiYZQzN0cZDygeHlc/OlgeHh4pJSVnP2SiOTk/NTMzlF5eizMyRxkRKh8gXAABAEwAAASEBbAABwAAATUhFSERMxEEhPvIAcK0BRKenvruBRIAAAEAi//sBEIFsAAdAAABIwMGBgcGBiMiJicmJicDIwMWFhcWFjMyNjc2NjUEQLMDAiYkJWxHR20kJScBBLACAUY+Pq5qaK4/P0gFsPwmQXguLzc4Li54QQPa/CZms0JDTE1DQrJmAAEARwAABH8FsAAIAAAhMwEjAQcnASMCE6EBy8X+vhYV/sDGBbD7w0lHBD8AAQBJAAAEngWwABIAADMzEzcXEzMTIwMHJwMjAwcnAyP6vrILCrG9sa9pBguxobALBmmwBAs+Pfv0BbD8Fjw7A+v8Fjw6A+wAAQBXAAAEjwWwAAsAAAEBIwEBMwEBMwEBIwJx/srZAaf+TtsBQwFC2P5PAafaA3UCO/0u/SICRv26At4C0gABAD0AAAR5BbAACAAAAQEjARMzEwEjAlv+tdMBxQOsAwHF0gLVAtv8b/3hAh8DkQABAHIAAAQ3BbAACQAAJQEnIRUhARchNQFFAtcC/GUCyP0rAgPDnQSGjZ77fpCdAAACAJz/7AQ2BE4ANQBJAAAhMzUmJjURNCYnJiYjIgYHBgYHMzQ2NzY2MzIWFxYWFRUjIgYHBgYVFBYXFhYzMjY3NjY3FhYlIiYnJiY1NDY3NjYzMxUGBgcGBgN1wRIUQjk6nlxlnzc4OwG6IR4eVzc7XyEhJMpxt0FBRzUxMItWNV4qKUUcAw3+xDZSGxsbHx4qj2CsEDgmJ14QLXk2AfdbiC4tLTgtLnI7Ij8XFxweGxxOMVUsLC2GWUR1KisyFhMTMhwiP3gcGRhEKCpCGCIh2yA7FxccAAACAK//7ARDBgAAIwBDAAABNTQmJyYmJyYmIyIGBwYGBxEjETM3FhYXFhYzMjY3NjY3NjYnFRQGBwYGBwYGIyImJyYmJxE2Njc2NjMyFhcWFhcWFgRDHBsaRCswdkY4YCggOBe5qgkSKBYuc0Y9aSw9VxsUFbkMDRA2KB5MLjBQICAxEhExIB9QMCxIHSo6Eg0NAhEVVZk/OFsgIiYWFREvHQI6+gB7FyYQICIeGyd3SzmDXBUwXCg1VhwWFxkXFz0kAdkkPRcWGRQSGVg1K2EAAQCP/+wEMwROADMAACUiJicmJjU1NDY3NjYzMhYXFhYXMzQmJyYmIyIGBwYGFRUUFhcWFjMyNjc2NjcjBgYHBgYCe1d1IyQfHyQkdVY4YSMjKQGvQjo7oWB7uD0+Pj4+Pbh7Vp49PUkBrwEtJSVfgkU4N4tHKkaKODdFJiEhVzFSkDU0PVhKS8RrKmzDSktYOzIxg0gtTRwdIAAAAgCL/+wEHAYAABcAKwAAExUUFhcWFjMyNjcXMxEjESYmIyIGBwYGFzU0Njc2NjMyFhcRBgYjIiYnJiaLPjg4n2JkljYIqrk1kWFjoDg5PbkiJCNvTlt6JCR6XU1uIyQiAiYVdMlKSlREQnIGAP3PPkFSSUnLjhVPjzc2QFVC/gpHVD82No4AAAIAh//sBEUETgAiADAAAAUyNjcnBgYjIiYnJiYnNSE1NCYnJiYjIgYHBgYVFRQWFxYWEzIWFxYWFRUhNjY3NjYCjJ7XNnEzmmNLfCwrMQcDBTk6Oq91XbFFRlRMRES/WkdnIiIm/boLNygoZBR/UlhCUDgxLnhPB1NxwkhHUUxHSM+DKnHARkZOA8o0KipzMglLcygnKQAAAQCYAAAEawYrACAAACEzESE1ITU0Njc2NjMyFhc3JiYnJiYjIgYHBgYVFSEVIQHCugGh/l8jIiBhPz5tKRYaMhkmTihgnDc4Pf7WASoDq49MRGYgHx8VDpkHCwUHCTY1NZ1oTI8AAgCM/lYEHQROADUATwAAExUUFhcWFjMyNjc2NjcVFAYHBgYjIiYnJiYnBxYWFxYWMzI2NzY2NREjByYmJyYmIyIGBwYGFzU0Njc2NjMyFhcWFhcRBgYHBgYjIiYnJiaMPDg3oGM7ZiobLxUoJSZqQiVKJSVIImAlZzg3bCpmqD08Q6gJEysYLG1BZaA4ODu5ISQjb04uTB8fMBISMB4fTTBNbiMkIQImFXTJSkpUGRcPKBhdRmwkJSYPERE5KW81SBUWEzw6OqZrBCN2GCgPHR5SSUnLjhVPjzc2QBcUFTgi/hAjOhUVFz82No4AAAEArgAABCwGAAAfAAABESMRMxE2Njc2NjM2FhcWFhURMxE0JicmJiMGBgcGBgFnubkUMx4mWjI9Xh8dHrk1MTGLVUFzMB42A5kCZ/oAAxIgNRQaHAEjIyBhQP1VAqltnzQ0MQEkIxU3AAACAMsAAARVBcMACQAbAAATFSERIRUhNSERAxQWMzI2NTQmJyYmIyIGBwYGywFw/pADiv6f0Tc4NzgQEA0oGhopDRAPBDqh/QegoAOaARwtPDwtGSoODQ8PDQ8qAAIA0/5LA1gFwwAdACkAAAEVIREUBgcGBiMiJicmJicHFhYXFhYzMjY3NjY1EQMUFjMyNjU0JiMiBgErAWknIiJcNA4xGhs0EQ0ZLhccOh9knTc2OdM2ODg4ODg4NgQ6ofxgTWkgIBsBAgEFA5gEBwICAjk3NqBoBEEBHS09PS0tPz8AAAEAsAAABGoGAAAMAAABATMBASMBBxEjETMRAfIBjev+BwG24f6debq6Afn+BwJ3AcP+nIIDrPoAAXYAAAEAywAABFUGAAAJAAATFSERIRUhNSERywFw/pADiv6fBgCh+0GgoAVgAAEAXQAABHIETgA6AAABIxEzETY2NzY2MzIWFxYWFREzETQ0NTY2NzY2MzIWFxYWFREzETQmJyYmIwYGBwYGByYmJyYmIwYGBwEDprAGEw0RMSEeLQ8QD7ADEhAQMCEfLxAPELAkIh9aOClFHBYmDgsfExpFK0xrIQQ6+8YDXRAcCw4PDxARNCL81QMqBgkFGSkQDxIQEBE0IvzWAyhOcyQgIQEUEQ8oFxkoDhITAUA5AAABAK4AAAQpBE4AHwAAMzMRNjY3NjYzMhYXFhYVETMRNCYnJiYjBgYHBgYHJyOuuRMzHiVYMztbIB8guTUxMYtVP3EwIDkYDaYDCCM6FhkdHB8fZEj9VQKvbJ0zMzABIyAVOSKgAAACAHr/7ARSBE4AGQAzAAATFRQWFxYWMzI2NzY2NTU0JicmJiMiBgcGBhc1NDY3NjYzMhYXFhYVFRQGBwYGIyImJyYmekRAP7dzcrZAP0REP0C3c3K2P0BEuSYnJnJNTXMnJicmJidzTE10JicmAicWdchKSlRUSkrIdRZ1yUpKVVVKSsmLFk+RNzdBQTc3kU8WUJE3N0BANzeRAAACAK3+YAQ/BE4AHQA3AAATMxEWFhcWFjMyNjc2NjU1NCYnJiYjIgYHBgYHJyMBFRQGBwYGIyImJyYmJxE2Njc2NjMyFhcWFq25FC4aK2s+Zp82Njg4NjagaDtnKh40FgmpAtkjJCRwTTBPIBwsERMyIB1JK05wJSQj/mACCBYlDxgaVEpKyXQVectJSVIZGBAtHHb97BVPkDc3QRgVEjQeAgkiOBMTFEA2N48AAgCM/mAEHAROAB0ANwAAExUUFhcWFjMyNjc2NjcRMxEjByYmJyYmIyIGBwYGFzU0Njc2NjMyFhcWFhcRBgYHBgYjIiYnJiaMOzg4oWc1XCcfNRi5qggVMBsqZTpoozg4OrkjJSRwTStJHx4xExQyIB5IK01vJCQjAiYVdMlKSlQUEw4oGf3+BdprGCgPGBhSSUnLjhVPkDg3QhUTEzMf/eohNxMRFEE3N5AAAAEBSQAABDEETgAVAAABIgYHJycjETMRNjY3NjYzMhYXNyYmA3N2uUIBCLC6EjclKW5ENWE2GRxvBE5nWRuR+8YCtjJRHCAhCwy1DA4AAAEAr//sBDYETgBJAAABFAYHBgYjIiYnJiYnIxQWFxYWMzI2NzY2NTQmJyYmJyYmJyYmNTQ2NzY2MzIWFxYWFTM0JicmJiMiBgcGBhUUFhcWFhcWFhcWFgN9FBMfbkovYCcoNQS5Pzw7rG5gojo6QTk2Np5kTGMdHhgeHh1ZOzlbICAkuT04OKBkXZs4OD48NzaZXUxmHx8aAR8aLhMfIxQYGE45RYAwMTsuKip2SENmJyY3FQ8gFBQyIB86FhYaIBoaQyNHey4uNDIrK3NCQ2UlJjYTDyUWFjUAAQCO/+wEKQVAACMAAAEjESEVIREUFhcWFjMyNjc2NjcnBgYHBgYjIiYnJiY1ESE1IQJkuv7kARw1Li59SCtXJydCFxoRNR4fQB4pSRwcIAGc/mQFQP76j/20ZI0sLSkICAcVDoMECwUFBxQZGFI/AkyPAAABALT/7AQfBDoAHAAAITMRIxEGBgcGBiMiJicmJjURIxEUFhcWFjMyNjcDd6i6Dy0eJGI+NVEcHBy5NTExilVqojYEOvz4IzsVGh0cIyJ0WAKF/X15rTg4NVlQAAEAYgAABGUEOgAIAAAhMwEjAQcnASMCH40Bub3+0RIR/sq+BDr80ENDAzAAAQAwAAAEpwQ6ABIAACEzEzcXEzMTIwMHJwMjAwcnAyMBFpKnGxypkuakeBsdrHetGxZ+pAKXqKj9aQQ6/U6qqgKy/U6bmwKyAAABAG4AAARyBDoACwAAAQEjAQEzAQEzAQEjAm3+4tYBk/5i2AErASvW/mIBk9kCqQGR/en93QGc/mQCIwIXAAEARP5LBIUEOgAbAAABMjY3NjY3ASMBBycBIwEHBgYHBgYjIiYnBxYWAQVJcCoqOxMCJc/+6TMw/tfPAdJKCiMYGT8mDjEZHhJG/ks2KCheKgTh/UJ/gwK6+/mQFD4dHSoDApcEDAAAAQCgAAAEPQQ6AAkAACUBNSEVIQEVITUBjAKN/JACff16A52XAyCDmfzniJcAAAMAkf/sBEAFxQAZACoAOwAAARE0JicmJiMiBgcGBhURFBYXFhYzMjY3NjYlNDQ1NTQ2NzY2MzIWFxYWFxMUBgcGBiMiJicmJicBFBQVBEBAPD2vcG+vPD1AQD09sG9wrjw8QP0LKSojZUJBYyIjKQgEKy4iYj88YCIlLgkCNgItAVWL10pKTU1KSteL/quL10lLS0xKSdewGjIZ9GabMScpJiYlb0j+AWueMSQmIyIkb0kBsRxVDwABANAAAAMGBbAABgAAIREjBRUlEQMGD/3ZAX0FsNSpkfs8AAABAFUAAAQrBcQAKgAAITUhATY2NzY2NTQmJyYmIyIGBwYGFTM0Njc2NjMyFhcWFhUUBgcGBgcBFQQr/SUBhzdjJiUsPTk5pWdwrzw9QLojJCNrSTxfIiEjFhoaVkD+I5cBqDx5Pj5/QVeUNjY9SD09o1xEbicmKikjI182LFMuL25H/e6FAAEAXv/sA/kFxABMAAABFTMyFhcWFhUUBgcGBiMiJicmJjUjFBYXFhYzMjY3NjY1NCYnJiYnNjY3NjY1NCYnJiYjIgYHBgYVMzQ2NzY2MzIWFxYWFRQGBwYGIwGGhEVzKSgtJyQkZj8/ZyQkJ7lJPj6pYGKpPj5GFxwdX0c7VRsbGkA6OqJiZaU7O0G6JiMiYTs9XyAhIiYkJWtGAzGWICEhY0RFZSIiISQhIV45YJY0NDY5NzaeZjJmLi5KFxlLKypaKmWaNDQ1PzY3k1M5XCEhIx8fIGFBN1whISYAAAIASwAABGcFsAAKAA4AAAERIwEVIREzETM1IQE3EQOcxf10Api5y/yxAa0eAekDx/wPbf6uAVKXApk4/S8AAQC7/+wETwWwADAAABMXNjY3NjYzMhYXFhYVFAYHBgYjIiYnIxYWFxYWMzI2NzY2NTQmJyYmIyIGBxMhNSHwlBkvGxtDLkZsJSUnIyIjZkJ1lRGwCk8+PZ5ZdKw5ODg8ODigZU94KykCT/0VAtomFiIMDA0yKyx2REt6KywvgHxlmDIyMklBQLJobrRAP0YmGQGEtAAAAgCN/+wEJQWxACcAQAAAASMiBgcGAhUVFBYXFhYzMjY3NjY1NCYnJiYjIgYHBgYHNjY3NjYzMwMyFhcWFhUUBgcGBiMiJicmJjU1NjY3NjYDWBCc9lZ9VkBBOqpwb6k5OTkwMzOebTJbJyhEGgZBPzy4hBDyQ2QhISAjIiNkQThmJycuETomJlgFsVdWff6gtldq009IWk5EQ7RmWaxERFMXExQ1H2C2Qj9L/hY4Ly95QEh7LCwyNTMzlWA+LkwbGx4AAAEAcAAABEgFsAAGAAABNSEVIQEzBEj8KAMU/afCBUhoovryAAMAsf/sBE8FxAAvAEcAXwAAATQmJyYmIyIGBwYGFRQWFxYWFwYGBwYGFRQWFxYWMzI2NzY2NTQmJyYmJzY2NzY2AxQGBwYGIyImJyYmNTQ2NzY2MzIWFxYWAxQGBwYGIyImJyYmNTQ2NzY2MzIWFxYWBC5COjqeXF2dODlAHhsbTjA4WiAgIkg/PqliYKg/PkkjICFbOCA4FzA2lykkJWY9QGckJCcnJCRmPz1nJSUpIiQgIVo1NlkgISMjICBYNjZaISAlBDRflTMzNjYzM5VfNmIpKkMYGEgtLm09ZJo0NTY3NTSaYz1sLi5HGBAoFzB//aI/YyIiJCQiImM/PWYlJCgoJCVmAmc4XCAhIyMhIFs5OV0hISMlISJcAAACAJX//wQpBcQAKABBAAAlIxUzMjY3NhI1NTQmJyYmIyIGBwYGFRQWFxYWMzI2NzY2NxUGBgcGBhMiJicmJjU0Njc2NjMyFhcWFhUVBgYHBgYBdRMTtPtHdkhCQjilcHCpODk5MDMznWw4XycnPhgFMEU5u1FDYyAhICQjImRBOWUnJi0ROyUmWaSlY1CEAVWpQ3fvUERTUURFt2dYrkVFVRcUFDUeAlysSz1DAdw7MDB7QEh9Li00ODQ1mGE8L00cHR8AAQGCApkC9gWuAAYAAAERIwUVNxEC9hL+ntcCmQMVdYA5/acAAQE8ApsDpgW7ACoAAAE1ITc2Njc2NjU0JicmJiMiBgcGBhUzNDY3NjYzMhYXFhYVFAYHBgYHARUDpv5xrytHGhkbKCUlakJFbycnKp4SEhI3JR0vEBAQExUOKRr+4AKbgJEnRyMiRyg3Vx8fISkjJGA2HTEREhQQDw8oGBUvHBMrGP7xbAABAUMCjwOfBboATAAAARUzMhYXFhYVFAYHBgYjIiYnJiY1IxQWFxYWMzI2NzY2NTQmJyYmJzY2NzY2NTQmJyYmIyIGBwYGFTM0Njc2NjMyFhcWFhUUBgcGBiMCDlQtRRQMDRAQEjkkIzkTEBKeMyopazlAcCopLxQVEjckGywQGBkrJydsQDxoJictnQ0LETgjIDERERIXFxIzHwRldBQWDSQYGCcOEBISEA4kFT1YHB0bHx0dVjglPRcVIAoKHBEYOyE3VB0cHR8cHVIzER0KEhIODQ4nFxwsDgsMAAACARwCswOxBcQANABIAAABMyYmNRE0JicmJiMiBgcGBgcXNDY3NjYzMhYXFhYXFSMiBgcGBhUUFhcWFjM2Njc2NjcWFiciJicmJjU0Njc2NjMzFQYGBwYGAwylDgwqJSZrQUVyKCktAaESEBM7JR8uEBAQAY1NeyorLiAfIF48ME4eFiMNAwvJIzMQDAwSEhVFLIwIJxkaOwLBLVgwATpEaCMiIyIfH1YzDBclDRAQERARNCE0HRwdWDk0Ux0eIQEYEw4jEhoxZRAPCyAUFiYPEhZtEiQODxEAAAIBEAKyA7wFxAAZADMAAAEVFBYXFhYzMjY3NjY1NTQmJyYmIyIGBwYGFzU0Njc2NjMyFhcWFhUVFAYHBgYjIiYnJiYBEDAtLH9QT34sLC8vLC1/T09+LC0woxYXFkMtLUMXFhcXFhZDLC5EFhcWBHV1SHssLTIyLSx7SHVJey0sMjIsLXu+dSlHGxoeHhobRyl1KkcaGh4eGhpHAAMAJAAABJYFsQAGADEANQAAAREjBRU3EQE1ITc2Njc2NjU0JicmJiMiBgcGBhUzNjY3NjYzMhYXFhYVFAYHBgYHBRUlAScBAXMQ/sHCA7D+mZ0nQBcXGCQhIl87PmQjJCWOARAREDEgGikODxAODw0oG/79/tsCAnL9/wLrAsZpczP94/0Vc4MjQB8fQCQxTxscHiUfIVYxGywRDxEODA4lFhElFhMsGfRh3QO6QvxGAAAEADAAAASMBbUABgARABUAGQAAAREjBRU3EQERIwEXIRUzNTM1ITc3EQUBJwEBfxD+wcIDOpH+rQUBUo1g/kq6D/3zAgJy/f8C7wLGaXMz/eP+HgG5/i5cmJh16xn+/DADukL8RgAEACYAAAStBbgACgAOAFsAXwAAAREjARchFTM1MzUhNzcRARUzMhYXFhYVFAYHBgYjIiYnJiY1IxQWFxYWMzI2NzY2NTQmJyYmJzY2NzY2NTQmJyYmIyIGBwYGFTM0Njc2NjMyFhcWFhUUBgcGBiMTAScBBE2R/q0FAVKNYP5Kug/9HUsiNxMREg8OEjEgIjQRDg6OLiYkYTM6ZCYlKhUWEC4eGScQFBcnIyNhOjZdIyMojQ4MEDAdHy8PDQ4TEhEvH60CAnL9/wENAbn+LlyYmHXrGf78A3hoDQ0MJxsVJA0OEBIQCyASN08ZGxgcGhpOMiQ7FRAaCAkZDxY1HjFMGhkaHBkaSi4RHAsNDg8ODCETFyYNCw38VwO6QvxGAAACACAAAASrBbAADwASAAAhNSEDITUhAyE1IQEzEyETAxMTBKv+mwEBLv7SAgFR/bz90MZ7ATYB+vcClwITlwHXmPpQAWH+nwIPAsL9PgADACv/7ASpBE4AVwBwAIIAAAUyNjc2NjcnBgYHBgYjBiYnJiYnJiY1NSE1NCYnJiYjIgYHBgYHJiYnJiYjIgYHBgYVFzQ2NzY2MzIWFxYWFRUjIgYHBgYVFBYXFhYzMjY3NjY3FhYXFhYlIiYnJiY1NDY3NjYzMxQWFRQUFQYGBwYGASE1NDY3NjY3NjYzMhYXFhYVA4A7XSMiLg0uECYXGDsmPFccFRoGBwkB+SsqKntRL1IiFCUQECcWI1UySHYpKi2zExITNSAfLhATEj9lmjMxMiclJWxHMFAhITMTESsZKmr+MyQ3EhMTHx0dVDU9AQ0eEBQqAnL+twkICh0XETEdJToUFBQUEw0NHQqICxgKCw4BIRsUMBocQCRW6lSJMTA1FhYMIBMVIwwUEysnKG9FCCU6FBUWExIWQiqUMS4tgVFFcScoLBgUFDUdGywSHB2WGBUUNx8rTR4dI0FCPysnEQ0YCgsOAf5FHjoaHi0VDxAfGRpBIwACAE//7ASmBcQAHQAxAAAhNSERITUhESE1ISYmIyIGBwYGFREUFhcWFjMyNjclIiYnJiY1ETQ2NzY2MzIWFxEGBgSm/mkBWP6oAY3+Xj6GRWGbNjY6Ozc2m2FFhD7++TlYHh4eHh0dWDkaMhkZMZcCDZgB3JgIDERCQsOA/j2Aw0JCQw0HgyUrK49pAcVpjSsrJQIC+14BAgAAAwAu/+wEsAROAEMAYwB1AAATFRQWFxYWMzI2NzY2NxYWFxYWMzI2NzY2NycGBgcGBiMiJicmJicmJjU1ITU0JicmJiMiBgcGBgcmJicmJiMiBgcGBhM1NDY3NjYzMhYXFhYXFhYVFRQGBwYGBwYGIyImJyYmATIWFxYWFRUhNTQ2NzY2NzY2Li0sLIBTNFklFScQDyQUJmE5MEweHi0RNxAkFxc6Ix0uEhMeCggFAcomJyh5UytQIhYnEQ8kFSVcN1KAKywtuhITEjsqKj0TCQ4FBAUJBgUdGA4sGis8ExMRAoclMxEQD/7vBgQHHxUPIgJ/xmmqPDxCGhkPJhcVJA4cHBANDSISfg4YCgoMExMUPikfRydAtVucOTlAGRkPKBgWJQ4bHUI9Par+0cZDcykpLy4pFDEbHEEjxixQIh0/GhATLikpcwJBJR4fTipVBCI/Gy1OFg8PAAIASf/sBCoF8QArAEcAAAE3JwcmJicHFhYXBxclFhYXJiYjIgYHBgYVFBYXFhYzMjY3NjY3NjY1NTQCASImJyYmNTQ2NzY2MzIWFxQWFRUUBgcGBgcGBgNN00nmP49QOS5XKe9JAQo+Whc5mVhps0FCSUhCQbVsR4A3P2IiGRt1/oRKcycoKiooJ3BFfaAiARIQFT0nIU8FBnlkhDNJFp8QKRuJY5g/qG44RElDQ7xzZrJCQksjISd4TD2RUj7OAUn78jswL3k+SYIxMTlWNg0YDUA+cC86VhsYGQACAKgAAAReBbAAEgAhAAABIxEzESEyNjc2NjU0JicmJiMhFSEyFhcWFhUUBgcGBiMhAWG5uQEVdbU/PkFBPj+1df7rARVOcyUlJCQlJnJO/usFsPpQATk/OTicXV2cOTg/mC0mJ2M2NWIlJi0AAAIArf5gBD8GFgAdADcAAAE1NCYnJiYjIgYHBgYHESMRMxEWFhcWFjMyNjc2NicVFAYHBgYjIiYnJiYnETY2NzY2MzIWFxYWBD82NTWeaDplKh41F7m5FzUeK2Y7Zpw2NTa5IiMjbkwyUiAcLBISLx4fTy9NbiQjIgIRFXnLSUlSFxcQKxsCTPhKAgsaKQ8WF1RKSsmJFU+QNzdBGRYTMx4CBiA2ExUXQDY3jwABAKn/6wRMBhYAUQAAIRE2NjMyFhcWFhUUBgcGBgcGBhUUFhcWFhcWFhUUBgcGBiMiJicmJicHFhYXFhYzMjY3NjY1NCYnJiYnJiY1NDY3NjY1NCYnJiYjIgYHBgYVEQFhAXdjID8ZGB4UDxAkDxAULiIiUCIiLRUWFkQvIkUfIDUSKhREKShYKUx/Li4zLSIiUCIiLScYGCg4MTGCS1WQNDU7BD+bpBoZGksyJj8dHjcdHkInRGcpKkciI00vJkAYGBsPDAsbC5sQGgkKCyoqKn5VQWQpKUYjI0ouMk0qKmtPVn8qKik/PDywcPvBAAABAKL/MARFBpwATwAAARQGBwYGIyImJyYmNSMUFhcWFhcVMzU2Njc2NjU0JicmJicmJicmJjU0Njc2NjMyFhcWFhUzJiYnJiYnNSMVBgYHBgYVFBYXFhYXFhYXFhYDiyckJGhBM2QnKDK5Qjc3j06VV48yMjc3NDSWXk1tIiMgHRweX0A7XCAfIbgBPDkseEmVUYUuLzM6NjWWXUpsIiIfAXc3Vx4fIBwhIW9UcaI1NjgIv8AJPDIxildZhjMzTB8aNyAgTjIzUx4hJC4oKXFDc7E8LTkK3NwKPjIziFRZiDQ1TB0YOSEhTQABAJP/CwQ3BSYAOQAAJSImJyYmNTU0Njc2NjMyFhcWFhczNCYnJiYnNSMVBgYHBgYVFRQWFxYWFxUzNTY2NzY2NyMGBgcGBgJ/V3UjJB8fJCR1VjhhIyMpAa81MDCEULlgkTAwMTEwMJFguUmDMTE6Aa8BLSUlX4JFODeLRypGijg3RSYhIVcxSYIzM0UM3uISY0dIr18qX7BHR2MS6+gMQjAvdUAtTRwdIAAAAQBxAAAEfAXEADMAAAEhNSEDNDY3NjYzMhYXFhYVMzQmJyYmIyIGBwYGFRMjFTMXFAYHBgYHIxUhNyE2Njc2NjUBzwE7/sAIJSAgWTMwVyIhJ7o4NDWYYGCkOztDCaClCAgLCyUbSwQGAf0eDRMHCwsCcpgBBUNrJSQnGxwdWT9XjjMzODw4OaJm/vuY4iBRJCU4B5eXEywYJVMqAAABACEAAASrBbAAGQAAITMRITUhNSE1IQEjAQcjJwEjASEVIRUhFSECBrkBhf57AYX+wgGl1P6+LgIu/r7UAaX+xAF8/oQBfAFGeKl5AtD9sVVWAk79MHmpeAACAGf/5QSSBDgAIwA7AAAlFzcnNjY1NCYnNycHJiYjIgYHJwcXBgYVFBYXBxc3FhYzMjYBNDY3NjYzMhYXFhYVFAYHBgYjIiYnJiYDo2uEdCQoLCh8hHg8kFBQjzx1g3gqLCgmcINoPpVVVZb90DIsK3dFRXYsKzExKyx2RUV3KywyVG+Idz6RUFWYQICIfS0xMCx6h3xBmlZRkz9zh2wwNjYB4UqEMjE6OjEyhEpKhDEyOzsyMYQAAgHm//UCzAWwAAMADwAAAREjEQMUFjMyNjU0JiMiBgKyuhI5OTk7Ozk5OQHXA9n8J/6KLj4+LjBAQAAAAgHy/owC2ARPAAMADwAAAREzERM0JiMiBhUUFjMyNgIKuRU7ODk6Ojk4OwJj/CkD1wF7MEFBMC4/PwAAAgC///UEGwXEADEAPQAAATM0Njc2Njc2Njc2NjU0JicmJiMiBgcGBgczNDY3NjYzMhYXFhYVFAYHBgYHBgYHBgYDFBYzMjY1NCYjIgYB/7kECAghHi9hJycyOjc3n2VbnTk6RAG5KiMiWS89Xh8cHSYdHkciMjwQEAoWOTk5Ozs5OTkBmic9Gxs0HSpiOTh/SFqMMTEzMS4vhlQ0SxkYFyAfHFE0MlooKUojLkMkJV3+fy4+Pi4wQEAAAgDM/ngEAARNADEAPQAAASMUBgcGBgcGBgcGBhUUFhcWFjMyNjc2NjcjFAYHBgYjIiYnJiY1NDY3NjY3NjY3NjYDFBYzMjY1NCYjIgYC1LkDBwggHS1bJCUvNzU0mWFXlTc3PwG5Jh8gUSs4VxwbGyMcG0IfMTsPDwnWOjk5Ojo5OToCoSc8GhsyHStjODmASFqMMTEzMS8uhlQ0SxgZFx8eHFI1M1opKUsjLUMkJFwBgi4/Py4wQUEAAQFi/rACgwDbAAkAACU1IxUUBgcXNjYCg8koMHNQXiuws1WeRj9H0AAAAQHw/+0DFAEHAAsAACUUFjMyNjU0JiMiBgHwSUhHTEtISUh4OlFQOzxTVP//AiL/7QNGBHMAJgBaMgAABwBaADIDbP//Aeb+sAM9BHMAJwBaACkDbAAHAFkAhAAA//8BCf/tBSYBBwAnAFr/GQAAACcAWgCcAAAABwBaAhIAAAABAfgCawLeA0kACwAAARQWMzI2NTQmIyIGAfg6OTg7Ozg5OgLZLz8/LzBAQAAAAQGaAhcDMQPcABkAAAEVFBYXFhYzMjY3NjY1NTQmJyYmIyIGBwYGAZodGxpLLy9LGxocHBobTC8vSxoaHQMWOitIGhsdHRsaSCs6K0kaGh4eGhpJAAABAJv/aQQwAAAAAwAABTUhFQQw/GuXl5cAAAEA2gIxA9cCyQADAAABNSEVA9f9AwIxmJgAAQBKAosEhwMiAAMAAAE1IRUEh/vDAouXlwABAE8CiwSMAyIAAwAAATUhFQSM+8MCi5eXAAEB7gQhAo0GAAAFAAABNSMVAzMCjZ4BigWRb3/+oAAAAgFiBCEDXwYAAAUACwAAATUjFQMzATcjFQMzAfmWAYIBegGWAYEFk219/p4Bcm19/p4AAAEB7AQPAv8GHQAMAAABFTM1NDY3JwYGBwYGAey1Ly9lKkAWFxcEoZKVVpRHSCRcMjNoAAABAc0EBwLgBhYADAAAATUjFRQGBxc2Njc2NgLgtS8vZSpAFxYXBYOTllaUR0gkXDMyaAAAAQG8/tEC0wDhAAwAACU1IxUUBgcXNjY3NjYC07kvL2kqQBcWF0yVl1aURkkkXTIyZ///AUkEDwOhBh0AJwBm/10AAAAHAGYAogAA//8BLQQHA4wGFgAnAGf/YAAAAAcAZwCsAAAAAgEv/s8DaADfAAwAGQAAJTUjFRQGBxc2Njc2NiU1IxUUBgcXNjY3NjYCRrkvL2kqQBcWFwEiuS8vaSpAFxYXS5SXVpRGSSRdMjJoL5SXVpRGSSRdMjJo//8B7gQhAo0GAAIGAGQAAP//AWIEIQNfBgACBgBlAAAAAQFl/ioDdQZrACcAAAEVFBYXFhYXFhYXNyYmJyYmJyYmNTU0Njc2Njc2NjcnBgYHBgYHBgYBZS0mJWM3Nm8yJylRJiVEGhgcHhscVC4fQSAnMm42N2MmJi0CTwqP/GtssUVGYRxxIV08P59dXNp9DoLiXmivQSpEGHocYkVFsmts/AAAAQFA/ioDUQZrACcAAAE1NCYnJiYnJiYnBxYWFxYWFxYWFRUUBgcGBgcGBgcXNjY3NjY3NjYDUS8kJWI4NnAyJyFGIStSHRQhGRcWRSUnVionMm83NmMmJi0CRQqZ9WltrkdFYhxxG00zQa9uTdyHDnfRWmGjQUBiH3EcYUZFsWxr/AAAAQGq/sgDNgaAAAcAAAE1IREhNSMRAzb+dAGM3QXomPhImAaIAAABAZX+yAMiBoAABwAAARUzESMVIREBld7eAY0GgJj5eJgHuAABAUP+kgPnBj0AKgAAATcmJicmJjU1JiYnNjY1NTQ2NzY2NycGBgcGBhUVFAYjFRYWFRUUFhcWFgPSFT5RGBkUAW50dG8MFhVVSBVljiwvK4mNjYkuLS+O/pJzAkAyMXs+qXe1Li+1eKo9fDIxQAJzA1FAQ6lRqpGBkQGCkKlQo0JFVAABAUP+kgPnBj0ANgAABRc2Njc2NjU1NDY3NjY3NSImJyYmNTU0JicmJicHFhYXFhYVFRQWFxYWFwYGBwYGFRUUBgcGBgFDFWKOLy4sICEia0hSdSEXFy0zLYthFEhUFhUNLjAZQygnQRoxLxUYGVL7cwJWQ0OjUKlGZiIjIQGRKy8hWzyqVKxFPUwDcwJAMTJ8PapOhTIbLBAQKhoxhk+pPnsxMkAAAQGMAJkDQAO1AAYAAAEBIwEVATMCPgECjf7ZASeNAiYBj/57E/58AAEBjACYA0ADtQAGAAABIwEBMwE1AhqOAQL+/o4BJgO1/nH+cgGFEwABAHcAkgRdBLYACwAAAREjESEVIREzESE1Asa5/moBlrkBlwMNAan+V7j+PQHDuAABAKkCiwPsAyIAAwAAATUhFQPs/L0Ci5eXAAIAnAABBDAE8wALAA8AAAERIxEhFSERMxEhNQM1IRUCxaj+fwGBqAFrKvy9A1cBnP5kmP5iAZ6Y/KqXlwAAAQC1AM4EOgRjAAsAABMXAQE3AQEnAQEHAbV3AUsBTHf+tQFId/63/rh3AUcBSXsBUf6vewFRAU57/rEBT3v+sgAAAwBzALEEWQS0AAMADwAbAAABNSEVARQWMzI2NTQmIyIGAxQWMzI2NTQmIyIGBFn8GgGINzY2ODg2NjcCNzY2ODg2NjcCWLi4AfEtPDwtLT4+/KQsPT0sLT4+AAACAK0BbQQqA60AAwAHAAABNSEVATUhFQQq/IMDffyDAwyhof5hoKAAAQCqAMQD+gRLAAgAACU1JSc3JTUBFQP6/Zw1NQJk/LDExOwSEfDE/oaSAAABALIAxQQlBEwACAAANwE1ARUFFwcFsgNz/I0Chzw8/XnFAXuSAXq/8BMR9AAAAQC9AXcD+wMgAAUAAAERIRUhEQP7/MIChQF3Aamh/vgAAAEA/P+DBAEFsAADAAAFASMBAaICX6X9oH0GLfnTAAEA5/+DA+4FsAADAAATATMB5wJgp/2gBbD50wYtAAEBKwDVA54E0QADAAAlAScBAZwCAnL9/9UDukL8RgAABQAs/+sEngXFABkAMwBNAGcAawAAExUUFhcWFjMyNjc2NjU1NCYnJiYjIgYHBgYXNTQ2NzY2MzIWFxYWFRUUBgcGBiMiJicmJgEVFBYXFhYzMjY3NjY1NTQmJyYmIyIGBwYGFzU0Njc2NjMyFhcWFhUVFAYHBgYjIiYnJiYFAScBLCMiImVBQWQiISMjISJlQkFkISIjig4QDzEjJDEQDw8PDw8xIyQxEBAOAc8jIiJlQkFjIiIjIyIiZEJBZCIiI4oOEA8xJCMyEA8ODg8PMSMkMg8QD/5/Ajdv/ckEqk05ZiYnLS0nJmY5TTlnJyctLScnZ4ZNHzsXFhsbFhc7H00fORYXGxsXFjn9FE45ZiYnLS0nJmY5TjlmJyctLScnZodOHzoXFhsbFhc6H04fOhYXGxsXFjopBA0++/MAAQIc/nICsQWwAAMAAAERIxECsZX+cgc++MIAAAIB//7yArgFsAADAAcAAAEzESM3ESMRAf+5ubm5/vIDF7EC9v0KAAADAFr/6wSDBE4AMwBLAGMAAAEjFAYHBgYjIiYnJiY1NTQ2NzY2MzIWFxYWFTM0JicmJiMiBgcGBhUVFBYXFhYzMjY3NjYlNDY3NjYzMhYXFhYVFAYHBgYjIiYnJiYnFBYXFhYzMjY3NjY1NCYnJiYjIgYHBgYDXm4QEBA2JSY5ExMSEhMTOSYlNhEQEG4eHCBhPz5gISEkJCEhYD4+YCAdHv1TRDw8o19eozw8REQ8PKNeX6M8PERXUkhHw3FxwkhHUlJHSMJxa8JISVYBuyMzERIRHhoaRilYKEcaGR4REhEzIjZUHiEiLCcnaz5XP2omJywhIB1WmmGrQEBJSUBAq2FirEBBS0pBQK1idc1MTVhYTUzNdXXMTEtYU0pKzwAEAFf/6wSABE0AFwAvAD0ASQAAExQWFxYWMzI2NzY2NTQmJyYmIyIGBwYGFzQ2NzY2MzIWFxYWFRQGBwYGIyImJyYmJTMXMwM2NjU0JiMjETMRNTMyFhUUBgcGBgdXUkhHw3FxwkhHUlJHSMJxccNHSFJXRDw8o19eozw8REQ8PKNeX6M8PEQBTn14bpNCRoNt02toSTwTDxAsGAIcdc1LTFhYTEvNdXXNTExXV0xMzXVirEA/SUk/QKxiYqtAQEpKQECrK/0BHxZOOGFf/YUBXrwsNxUgDAsMAQAAAgBnA5cENwWwAAwAFAAAAREzESMDAyMRMxETMwE1IRUzETMRA91acJCPcFqLNP6Y/n6TWwUh/nYCGf5xAY/95wGJ/ncByFFR/jgByAAAAgFpA8ADYgXEABcALwAAARQWFxYWMzI2NzY2NTQmJyYmIyIGBwYGFzQ2NzY2MzIWFxYWFRQGBwYGIyImJyYmAWkpIyJdNDNbIiIoKCIiWzM0XSIjKXwVEhEwGxsuEhETExESLhsbMBESFQTANl0iIygoIyJeNTVfJCMpKSMkXzUcMRISFBQSEjEcGy8REhMTEhEvAAEAoAHZBGAFsAAOAAABARcTEzcBJScFEyMTJQcCGf77ktTWkv8AAX42/pUdshn+kzYDk/65agFi/pVuAURespYBq/5bl68AAAIAPQAABJkFsAAbAB8AAAEDMxMzNSMTMzUjEyMDIRMjAyEVIQMhFTMDMxM3EyEDAsNQj1D84kXozVKPUv74Uo9S/uMBAkX+9+9Qj1AaRQEIRQGa/mYBmokBYosBoP5gAaD+YIv+non+ZgGaiQFi/p4AAAMAa//sBKkFxQA2AEoAYwAAExQWFxYWMzI2NzY2NxczJzY2NSMGBgcBNzY2NzY2NTQmJyYmIyIGBwYGFRQWFxYWFwcGBgcGBgEiJicmJjU0Njc2Njc3AQYGBwYGAzQ2NzY2MzIWFxYWFRQGBwYGBwcmJicmJms9ODigYz1zNSA9HFPdtUZJpwEoI/7NXixMHBsfLCgpdEdShC8vMxEPEzolJDFRHyQoAbA9XB8fIAsRED4yHAFDGDMbJVCgFhYVQSshNBMSEwkLCygfdRkmDAoKAXVWkTQ0OhoZDygYbu1Y24BYmEABk1AhRCYmVzU+cCsqMi4sLYNVKEwlLV0yGiVMKjJy/somISFYMxM5IyJOKRj+URQhDBESA+YoRxsbIBsVFjkeFzAXGC4VXSREIRkzAAIAQP/4BIsFsgBeAHUAAAE2JicmJiMiBgcGAgcGEhcWFjMyNjc2NjcnBgYHBgYjIiYnJiY3NjY3NjYzMhYXFhYHBgYHBgYjIiYnJiY3EyYmIyIGBwYGBwYWFxYWMzI2NzY2NxYWFxYWMzI2NzY2BTY2NzY2MzIWFwMHBgYHBgYjIiYnJiYEhwRAQEG+en3PTFBfBgU7Q0LTkyBIIyNAGSAWNh4ePh5wpTU1MAUESkM/n2FgljQzMgQBFBMTOSUQHAkKCgMsGlhDR3YsLTgJBhEXFkgxIj4bFicQBxYPFTokSmYhICD9UgghGxtPNQ8dDiYBCxoOFzceGCMLCwgDFZf3WFhfcmRp/uCgmf7/XV1nCQoJHBN1DxgICQlNSknUiJHzVlBXSkZGyn9JgjAxOQoPDjMpAfgkNUM+P7NvToIvLzQUEhAqGRgnDxUWVkREpyNShS8uMwYH/k0KGCUOFhQdHBtRAAACAFf+EQR0BcQAagCLAAABNCYnJiYnJiYnJiYnJiYnJiY1NDY3NjYzMhYXFhYVMzQmJyYmIyIGBwYGFRQWFxYWFwYGBwYGFRQWFxYWFxYWFxYWFxYWFRQGBwYGIyImJyYmNQcUFhcWFjMyNjc2NjU0JicmJic2Njc2NgEWFhcWFhcWFhUGBgcGBgcmJicmJicmJjU0Njc2NjcWFgR0QT0fSisrYTYvTyEkOhUpIiYnJnFLSXMnJym5RT9AtnJttEBARx4dECcXHjUUJilCPSFTLzuMPD9eIComKicocEY8eDAwPLlaSUm7Ym2zQUBHGRgRLx0dMxUpLP3iNFckHjIUKygBHBoUNyElUCw+ZCZVRRoaEzUhJVEBr16FMBgpEhIgDw0YDA4cDxxINC1OHRwhLCUmZzpooTc2OTMwMIdUQWYpFScRDyQVKGU9X4YxGywTGCcUFSgWHUYwL04cHCAdIiFrTgJ4pTIzLTEvL4hYOl4lHC8UDSITKGgBRRAdDwwaDh5JMChDGRQdCQ4YDREgESVYSSlEGhMbCA4ZAAABANMAAAPQBbAAEAAAITMRISIGBwYGFRQWFxYWMzMDFrr+73a3Pz9BQT8/t3ZXBbBHPj+rZWasPj5GAAABAOcCpQPlBbAACAAAEzMTNxcTMwEj56zDDw/Gq/7BfwKlAeZERP4aAwsAAAEAMAGSBJwDIgAxAAABJxQGBwYGIwYmJyYmJyYmJyYmIyIGBwYGFRc0Njc2NjMyFhcWFhcWFhcWFjMyNjc2NgSchhoWFz0jHjgbFzAaJ0snJ1MuQ24nKCyGGhYWPSMXKxUePSEoSycmUS9DbigoLALkEiZGGhsgAQ8PDCMWIDQSEhM1LS14QhEmQxkYHQgJDCkbIjQSEhI4Ly96//8AUQAABJAHIAImAAIAAAAHAMoAhQFX//8AUQAABJAHSAImAAIAAAAHAMsAhwFb//8AUQAABJAHIAImAAIAAAAHAM4ADwFb//8AUQAABJAHIwImAAIAAAAHAMn/mQFa//8AUQAABJAHiwImAAIAAAAHAM8ADgGk//8AUQAABJAHUgImAAIAAAAHAMwAkwFh//8Aa/5NBF0FxAImAAQAAAAGANE2AP//ALYAAAQ0ByACJgAGAAAABwDKAHsBV///ALYAAAQ0B0gCJgAGAAAABwDLAH0BW///ALYAAAQ0ByACJgAGAAAABwDOAAUBW///ALYAAAQ0ByMCJgAGAAAABwDJ/48BWgAC/8UAAAR/BbAAEwAnAAAzITY2NzY2NzUmJicmJichESMVMyE1IxEzFhYXFhYXFQYGBwYGByMRqgFRmO9TUlcBAVdSU++Y/q/l5QGY3JV2rDg4OAEBNzg5rHaVAWNZWPeWa5b3WVhjAv2Bl5cB5wJQRUa9b21vvkZGUQECA///AK4AAAQeByACJgAKAAAABwDKAEcBV///AK4AAAQeB0gCJgAKAAAABwDLAEkBW///AK4AAAQeByACJgAKAAAABwDO/9IBW///AK4AAAQeByMCJgAKAAAABwDJ/1sBWv//AI8AAAQ+B1ICJgAPAAAABwDMAGwBYf//AGr/7ARhBzUCJgAQAAAABwDKAIkBbP//AGr/7ARhB10CJgAQAAAABwDLAIsBcP//AGr/7ARhBzUCJgAQAAAABwDOABMBcP//AGr/7ARhBzgCJgAQAAAABwDJ/50BbwADAEf/owSMBewAJQA5AEcAAAE3NiYnEyMHJiYnJiYjIgYHBgYHFRQWFxYWFwMzNxYWMzI2NzY2JTU0Njc2NjMyFhcWFhcBJiYnJiYlFQYGBwYGIyImJwEWFgRYAQE3OKGOYxg3HyxoPIK8O0M9AhAREDIioI5oOY5bfLg9RkL8wCMpJXlbKkYdGioR/g4LEQYKCQKKAiU8Jm1NQmQlAesTDwKEpm/kXwEQqBgpEBYZcVhe+XqmPX08PHAx/vKwMDdqVWD9fKhQu01AWxMSDykZ/LUaORwuXtOoX89TNEAvKQM+PoEA//8Aav/sBGEHZwImABAAAAAHAMwAlwF2//8Ai//sBEIHFAImABYAAAAHAMoAowFL//8Ai//sBEIHPAImABYAAAAHAMsApQFP//8Ai//sBEIHFAImABYAAAAHAM4ALQFP//8Ai//sBEIHFwImABYAAAAHAMn/twFO//8APQAABHkHHwImABoAAAAHAMoAcQFW//8AnP/sBDYF3gImABwAAAAHAMoAgQAV//8AnP/sBDYGBgImABwAAAAHAMsAgwAZ//8AnP/sBDYF3gImABwAAAAGAM4LGf//AJz/7AQ2BeECJgAcAAAABgDJlRj//wCc/+wENgZJAiYAHAAAAAYAzwpi//8AnP/sBDYGEAImABwAAAAHAMwAjwAf//8Aj/5NBDMETgImAB4AAAAGANFLAP//AIf/7ARFBd8CJgAgAAAABgDKfBb//wCH/+wERQYHAiYAIAAAAAYAy34a//8Ah//sBEUF3wImACAAAAAGAM4GGv//AIf/7ARFBeICJgAgAAAABgDJkBn//wDLAAAEVQXJAiYA1gAAAAcAygCqAAD//wDLAAAEVQXxAiYA1gAAAAcAywCsAAT//wDLAAAEVQXJAiYA1gAAAAYAzjQE//8AywAABFUFzAImANYAAAAGAMm+A///AK4AAAQpBhACJgApAAAABgDMex///wB6/+wEUgXeAiYAKgAAAAYAynYV//8Aev/sBFIGBgImACoAAAAGAMt4Gf//AHr/7ARSBd4CJgAqAAAABgDOABn//wB6/+wEUgXhAiYAKgAAAAYAyYoYAAMAev95BFIEuQAiADAAQQAAExUUFhcHMzcWFjMyNjc2NjU1NCYnJiYnNyMHJiYjIgYHBgYXNTQ2NzY2MzIWFwEmJiUVFAYHBgYjIiYnARYWFxYWempjZXtKK182crZAP0QdGxhHLGV7SS1lOXK2P0BEuSYnJnJNJkEd/qowMAJmJiYnc0wiPRwBVBIcCxAQAicWlO5JzZcRE1RKSsh1FkyLOzVbI82UFBVVSkrJixZPkTc3QREP/Uo5nXEWUJE3N0ANDQKxFjQcK2EA//8Aev/sBFIGEAImACoAAAAHAMwAhAAf//8AtP/sBB8FygImADAAAAAGAMp1Af//ALT/7AQfBfICJgAwAAAABgDLdwX//wC0/+wEHwXKAiYAMAAAAAYAzgAF//8AtP/sBB8FzQImADAAAAAGAMmJBP//AET+SwSFBcoCJgA0AAAABwDKAIkAAf//AET+SwSFBcoCJgA0AAAABgDOEwUAAQGfBL8DLQXJAAMAAAEDIxMDLa/f+AS/AQr+9gAAAQGaBL8DMgXJAAMAAAEDMwECUriMAQwFyf72AQoAAQDBBOQDHgXtAAgAAAEnIwcVMzcXMwMe+HD1mJWWmgT98O8al5cAAAEAigTjAzoF8QAlAAABJxQGBwYGIyImJyYmIyIGBwYGFRc2NjMyFhcWFhcWFjMyNjc2NgM6ZxENDiYVJ0EfIEMqLksbGx9oATksGywUEyYWFTQhLUwbGx8F0x4XKQ8PEh4SER4mHyBTLRguQQ4KCxkKCw4kHx5SAAEBAQUhA8sFsAADAAABNSEVA8v9NgUhj48AAgEfBPADqAXFAAsAFwAAARQWMzI2NTQmIyIGBRQWMzI2NTQmIyIGAR83NjY4ODY2NwGuNzY2ODg2NjcFWy08PC0tPT0vLD09LC0+PgAAAgGaBF4DMQXnABcALwAAARQWFxYWMzI2NzY2NTQmJyYmIyIGBwYGFzQ2NzY2MzIWFxYWFRQGBwYGIyImJyYmAZohHBtLKipJHBsgIBscSSoqSxscIWMSDw4mFRYlDg4QEA4OJRYWJg4PEQUgK0gZGhwcGhlIKytJGxoeHhobSSsZKQ8NDw8ODykYFyYODhAQDw4mAAH9J/6o/g3/hQALAAAFFBYzMjY1NCYjIgb9Jzo5OTo6OTk66y4/Py4wQEAAAQHN/k0DAwAAABsAACEjBxYWFxYWFRQGBwYGIxcyNjc2NjU0JicmJicCdoUfKDwVFBQbFhc8Igc9ZSUyNhoVFjcdhgMMCgsiGRslDAwLaxYTG1Y4Kz0UFBgFAP//ANQAdgPXA5IAJwB0/0j/3QAHAHQAl//dAAEAvP5gBBAEOgAeAAABIxEzERYWMzI2NzY2NxczESMRBgYHBgYjIiYnJiY1AXW5uSlySTRXJBksEwmnugsgFiFiQTBRHR4gBDr6JgHVJCUYFxEtG3QEOvzhHC4THR8cJSWAZP//APEAmAP+A7UAJwB1/2UAAAAHAHUAvgAAAAEAywAABFUEOgAJAAATFSERIRUhNSERywFw/pADiv6fBDqh/QegoAOaAAH8ygS8/fsGFgADAAABAyMT/ft/srMEvAFa/qYAAAH9aAS8/pYGFwADAAABAzMT/eqCdLoGF/6lAVsA///8iATj/zgF8QAHAMz7/gAAAAH9WQTZ/o8GdAAbAAABMzc2Njc2NjU0JicmJiMHMhYXFhYVFAYHBgYH/W+EARw4FhYbMS4maUEHITwXFxsVFRI0IQTZRwQUEhI2JjBLGBQVaggJCR4WFhsIBwgCAAABAH//6wQ5BcQANwAAATUhNSE1ITU0Njc2NjMyFhc3JiYjIgYHBgYVFSMVMxUjFTMVFBYXFhYzMjY3JwYGIyImJyYmNTUDbv5+AYL+fjYtLX5OPG80Ej11P3TARkVXs7Ozs1ZERsN1P3g4EjRuO0+ALSs3Ah96insBVqQxMTITEJsOEUZFRN53AnuKegWA3ERHSBAPmhERNDQxol0FAAUAD/3VBK8IYgADAC8AMwA3ADsAAAkDBSM0Njc2Njc2Njc2NjU0JiMiBgcjNjY3NjYzMhYXFhYVFAYHBgYHBgYHBgYVFSM1ExUzNQMVMzUCYv2tAlMCTf4ayggLCiMdChsMDBEgJRgpAssBKyUkYThAZiMiJRcSEi0WCxEGBgbKXgQGBAZS/DH8MQPP+zAyExMoJA0nGBczGjRAMDdGZSEgHickJWdAKUAcHTcfEB0PECd0qqr8rAQECokEBP//AAAAAAAAAAACBgABAAD//wDaAjED1wLJAgYAYQAA//8BzQQHAuAGFgIGAGcAAAAAAAsAigADAAEECQAAALQAAAADAAEECQABABYAtAADAAEECQACAA4AygADAAEECQADADoA2AADAAEECQAEACYBEgADAAEECQAFABoBOAADAAEECQAGACQBUgADAAEECQAOADYBdgADAAEECQEAAAwBrAADAAEECQEPAAwBuAADAAEECQEQAAoBxABDAG8AcAB5AHIAaQBnAGgAdAAgADIAMAAxADUAIABUAGgAZQAgAFIAbwBiAG8AdABvACAATQBvAG4AbwAgAFAAcgBvAGoAZQBjAHQAIABBAHUAdABoAG8AcgBzACAAKABoAHQAdABwAHMAOgAvAC8AZwBpAHQAaAB1AGIALgBjAG8AbQAvAGcAbwBvAGcAbABlAGYAbwBuAHQAcwAvAHIAbwBiAG8AdABvAG0AbwBuAG8AKQBSAG8AYgBvAHQAbwAgAE0AbwBuAG8AUgBlAGcAdQBsAGEAcgAzAC4AMAAwADEAOwBHAE8ATwBHADsAUgBvAGIAbwB0AG8ATQBvAG4AbwAtAFIAZQBnAHUAbABhAHIAUgBvAGIAbwB0AG8AIABNAG8AbgBvACAAUgBlAGcAdQBsAGEAcgBWAGUAcgBzAGkAbwBuACAAMwAuADAAMAAxAFIAbwBiAG8AdABvAE0AbwBuAG8ALQBSAGUAZwB1AGwAYQByAGgAdAB0AHAAcwA6AC8ALwBvAHAAZQBuAGYAbwBuAHQAbABpAGMAZQBuAHMAZQAuAG8AcgBnAFcAZQBpAGcAaAB0AEkAdABhAGwAaQBjAFIAbwBtAGEAbgACAAAAAAAA/2oAZAAAAAAAAAAAAAAAAAAAAAAAAAAAAOQAAAADACQAJQAmACcAKAApACoAKwAsAC0ALgAvADAAMQAyADMANAA1ADYANwA4ADkAOgA7ADwAPQBEAEUARgBHAEgASQBKAEsATABNAE4ATwBQAFEAUgBTAFQAVQBWAFcAWABZAFoAWwBcAF0AEwAUABUAFgAXABgAGQAaABsAHADxAPIA8wCdAJ4A9AD1APYAkACgALAAsQDqAO0A7gCJAAcAhACFAJYAvQAEAKMAIgCiAA8AEQAdAB4AqwDDAIcAQgAQALIAswAKAAUAtgC3AMQAtAC1AMUBAgEDAAsADAA+AEAAXgBgAL4AvwAOAO8AkwDwALgAIAAfACEApAASAD8AvAAIAF8A6ACLAIoAjACDAA0ABgAJACMAhgCIAEEAYQDJAMcAYgCtAGMArgBkAGUAyADKAMsA6QDMAM0AzgDPAGYA0ADRAGcA0wCRAK8A1ADVAGgA1gDrAGkAawBsAGoAbgBtAG8AcAByAHMAcQB0AHYAdwB1AHgAeQB7AHwAegChAH0AfgCAAIEAfwDsALoAQwCNANgA2QDaAI4A3QEEAN4AAgCpAJcAqgDXAQUBBgEHAQgBCQEKAQsBDAENAQ4ArAEPARAGbWludXRlBnNlY29uZAhkb3RiZWxvdwlncmF2ZWNvbWIJYWN1dGVjb21iCXRpbGRlY29tYgRob29rB3VuaTIwMDIHdW5pMjAwOQd1bmkyMDBCBEV1cm8HdW5pRkVGRgd1bmlGRkZEB3VuaTAwQUQHdW5pMDJCQwAAAAABAAH//wAPAAEAAAAKADIAMgAEREZMVAAeY3lybAAaZ3JlawAabGF0bgAaAAAAAAAEAAAAAP//AAAAAAABAAEACAACAAAAFAACAAAAJAACd2dodAEAAABpdGFsAQ8AAQAUAAQAAwABAAIBEAAAAAAAAQAAAAMAAAACAAIBkAAAArwAAA==', bold:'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'};
 async function ensureRobotoMonoLoaded(){
   if(ROBOTO_MONO_B64) return ROBOTO_MONO_B64;
   try{
@@ -13180,9 +13352,9 @@ async function ensureRobotoMonoLoaded(){
 
 // ---------- opções do PDF da cifra (popup) + rodapé ----------
 let PDF_OPTS = {size:10.5, cor:'padrao', cols:1};
-const PDF_CIFRA_CORES = [['padrao','Laranja','#bf622c'],['#8c4a2f','Terracota','#8c4a2f'],['#5e3b25','Café','#5e3b25'],['#3a3a3a','Grafite','#3a3a3a']];
+const PDF_CIFRA_CORES = [['#83322d','Pantone 181 C'],['#be8b3f','Pantone 4026 C'],['#bb6748','Pantone 4014 C'],['#c68572','Pantone 2439 C'],['#debb8c','Pantone 3596 C'],['#9f9260','Pantone 451 C'],['#b9bab5','Pantone 4288 C'],['#393957','Pantone 4144 C']];
 try{ const sv = JSON.parse(localStorage.getItem('pdfOptsCifra')||'null'); if(sv && typeof sv==='object') PDF_OPTS = Object.assign(PDF_OPTS, sv); }catch(e){}
-if(!PDF_CIFRA_CORES.some(c=>c[0]===PDF_OPTS.cor)) PDF_OPTS.cor = 'padrao';
+if(PDF_OPTS.cor!=='padrao' && !PDF_CIFRA_CORES.some(c=>c[0]===PDF_OPTS.cor)) PDF_OPTS.cor = 'padrao';
 const PDFPREV = {doc:null, pagina:1, total:0, token:0, timer:null};
 function abrirOpcoesPdf(){
   if(!state.detailCache[state.cifraSelId]){ showToast('Cifra não carregada ainda, tente de novo em instantes.', true); return; }
@@ -13201,7 +13373,10 @@ function abrirOpcoesPdf(){
         </div>
         <div class="pdf-opt">
           <label>Cor dos acordes</label>
-          <div class="pdf-swatches" id="pdfOptCores">${PDF_CIFRA_CORES.map(([v,n,hex])=>`<button type="button" class="pdf-sw${o.cor===v?' on':''}" data-v="${v}" title="${n}" onclick="pdfOptSet('cor','${v}')"><span style="background:${hex}"></span><em>${n}</em></button>`).join('')}</div>
+          <div id="pdfOptCores">
+            <button type="button" class="pdf-sw pdf-sw-padrao${o.cor==='padrao'?' on':''}" data-v="padrao" onclick="pdfOptSet('cor','padrao')"><span style="background:#bf622c"></span><em>Padrão</em></button>
+            <div class="pdf-dots">${PDF_CIFRA_CORES.map(([v,n])=>`<button type="button" class="pdf-dot${o.cor===v?' on':''}" data-v="${v}" title="${n}" aria-label="${n}" onclick="pdfOptSet('cor','${v}')" style="background:${v}"></button>`).join('')}</div>
+          </div>
         </div>
         <div class="pdf-opt">
           <label class="pdf-chk"><input type="checkbox" id="pdfOptCols" ${o.cols===2?'checked':''} onchange="pdfOptSet('cols', this.checked?2:1)"> Cifra em 2 colunas</label>
@@ -13228,7 +13403,7 @@ function fechaOpcoesPdf(){
 function pdfOptSet(k, v){
   PDF_OPTS[k] = v;
   if(k==='size'){ const e = document.getElementById('pdfOptSizeVal'); if(e) e.textContent = v; }
-  if(k==='cor') document.querySelectorAll('#pdfOptCores .pdf-sw').forEach(b=>b.classList.toggle('on', b.dataset.v===String(v)));
+  if(k==='cor') document.querySelectorAll('#pdfOptCores [data-v]').forEach(b=>b.classList.toggle('on', b.dataset.v===String(v)));
   pdfOptPreview();
 }
 // Prévia: gera o PDF de verdade em memória e desenha a página inteira (pdf.js) numa miniatura.
@@ -13304,14 +13479,16 @@ async function pdfLogoPreparada(){
     return {url: cv.toDataURL('image/png'), w, h};
   }catch(e){ console.error('logo do PDF', e); return null; }
 }
+// Troca só os poucos símbolos que a Roboto Mono embutida não tem (♯ ♭ Δ setas), pra não saírem como quadradinhos no PDF.
+function pdfTxt(t){ return String(t).replace(/\u266F/g,'#').replace(/\u266D/g,'b').replace(/\u0394/g,'7M').replace(/\u2192/g,'->').replace(/\u2190/g,'<-').replace(/[\u266A\u266B]/g,''); }
 function pdfRodape(doc, n, logo, fonte, marginX, pageW){
   const H = 297, hasGS = typeof doc.GState==='function';
   const op = v=>{ if(hasGS) doc.setGState(new doc.GState({opacity:v})); };
-  const A = [110,110,110], B = [200,200,200];
+  const A = [70,70,70], B = [150,150,150];
   // véu cinza suave de baixo pra cima (retângulos empilhados até a borda: sem emendas visíveis)
   const strips = 24, y0 = H-17, hs = 17/strips;
-  if(hasGS){ doc.setFillColor(A[0],A[1],A[2]); op(0.0075); for(let i=0;i<strips;i++){ doc.rect(0, y0+i*hs, pageW, H-(y0+i*hs), 'F'); } }
-  else{ doc.setFillColor(242,242,242); doc.rect(0, H-10, pageW, 10, 'F'); }
+  if(hasGS){ doc.setFillColor(A[0],A[1],A[2]); op(0.016); for(let i=0;i<strips;i++){ doc.rect(0, y0+i*hs, pageW, H-(y0+i*hs), 'F'); } }
+  else{ doc.setFillColor(228,228,228); doc.rect(0, H-10, pageW, 10, 'F'); }
   // faixa fina com gradiente horizontal (cinza escuro → claro)
   const seg = 60, sw = pageW/seg;
   for(let i=0;i<seg;i++){
@@ -13424,26 +13601,32 @@ async function construirPdfCifra(o){
         doc.text(line, x0, y);
         doc.setFont(monoFont,'normal'); doc.setFontSize(fs);
       } else if(isCh){
-        doc.setFont(monoFont,'bold');
+        // Só o ACORDE leva cor e negrito; parênteses, colchetes, [2x], barras etc. ficam na cor e no peso do texto (igual ao leitor).
         let cursorX = x0;
         const chordParts = line.matchAll(/(\s*)(\S+)/g);
+        const pecas = [];
         for(const part of chordParts){
           const spaces = part[1], token = part[2], info = chordColorInfo(token);
           cursorX += doc.getTextWidth(spaces);
           const cp = chordTokenParts(token);
-          const nt = cp ? (state.semis===0 ? cp.chord : transposeToken(cp.chord, state.semis, preferFlat)) : info.chord;
-          const p = cp ? parseChord(cp.chord) : null; if(p && !chordSeen.includes(nt)) chordSeen.push(nt);
-          const rgb = /^#[0-9a-f]{6}$/i.test(opts.cor||'') ? opts.cor : (info.colorIdx ? FORMAT_COLORS[info.colorIdx-1] : '#bf622c');
-          const rr = parseInt(rgb.slice(1,3),16), gg = parseInt(rgb.slice(3,5),16), bb = parseInt(rgb.slice(5,7),16);
-          doc.setTextColor(rr,gg,bb);
-          const shown = cp ? cp.prefix + nt + cp.suffix : nt;
-          doc.text(shown, cursorX, y);
-          cursorX += doc.getTextWidth(shown);
+          const p = cp ? parseChord(cp.chord) : null;
+          if(cp && p){
+            const nt = state.semis===0 ? cp.chord : transposeToken(cp.chord, state.semis, preferFlat);
+            if(!chordSeen.includes(nt)) chordSeen.push(nt);
+            const rgb = /^#[0-9a-f]{6}$/i.test(opts.cor||'') ? opts.cor : (info.colorIdx ? FORMAT_COLORS[info.colorIdx-1] : '#bf622c');
+            const rr = parseInt(rgb.slice(1,3),16), gg = parseInt(rgb.slice(3,5),16), bb = parseInt(rgb.slice(5,7),16);
+            if(cp.prefix){ doc.setFont(monoFont,'normal'); doc.setTextColor(30,30,30); doc.text(pdfTxt(cp.prefix), cursorX, y); cursorX += doc.getTextWidth(pdfTxt(cp.prefix)); }
+            doc.setFont(monoFont,'bold'); doc.setTextColor(rr,gg,bb); doc.text(pdfTxt(nt), cursorX, y); cursorX += doc.getTextWidth(pdfTxt(nt));
+            if(cp.suffix){ doc.setFont(monoFont,'normal'); doc.setTextColor(30,30,30); doc.text(pdfTxt(cp.suffix), cursorX, y); cursorX += doc.getTextWidth(pdfTxt(cp.suffix)); }
+          } else {
+            const shown = pdfTxt(info.chord!==undefined && !cp ? info.chord : token);
+            doc.setFont(monoFont,'normal'); doc.setTextColor(30,30,30); doc.text(shown, cursorX, y); cursorX += doc.getTextWidth(shown);
+          }
         }
         doc.setFont(monoFont,'normal');
       } else {
-        doc.setTextColor(30,30,30);
-        doc.text(line, x0, y);
+        doc.setFont(monoFont,'normal'); doc.setTextColor(30,30,30);
+        doc.text(pdfTxt(line), x0, y);
       }
       y += lineHeight;
     });
@@ -13452,23 +13635,23 @@ async function construirPdfCifra(o){
     // Chord diagrams, drawn natively so the PDF looks like the app's own diagram row: 4 per row, centered.
     if(chordSeen.length){
       y += 8;
-      const boxW = 38, gapX = 7, perRow = 4;
+      const boxW = 40, gapX = 6, perRow = 4;      // boxW = largura do desenho (mm): 145px da tela
       const contentW = perRow*boxW + (perRow-1)*gapX;
       const startX = (pageW-contentW)/2;
-      const rowH = (146 + (c.capo?15:0))*(boxW/100) + 6;
+      const rowH = diagPdfAltura(!!c.capo, boxW/145) + 8;
       // [Rodada 147] Se os diagramas não cabem inteiros no que resta da página, vão TODOS juntos pra uma página nova.
       const nRows = Math.ceil(chordSeen.length/perRow);
-      if(y + 9 + nRows*rowH > pageBottom + 4){ doc.addPage(); y = 20; }
+      if(y + 9 + nRows*rowH > pageBottom){ doc.addPage(); y = 20; }   // mesma conta do laço abaixo: se não cabe TUDO, todos vão juntos para a página nova
       doc.setFont(uiFont,'bold'); doc.setFontSize(14); doc.setTextColor(30,30,30);
       doc.text('Acordes desta música', pageW/2, y, {align:'center'}); y += 9;
       let col = 0;
-      chordSeen.forEach(name=>{
+      for(const name of chordSeen){
         if(col>=perRow){ col=0; y += rowH; }
         if(y+rowH > pageBottom){ doc.addPage(); y = 20; col = 0; }
         const x = startX + col*(boxW+gapX);
-        drawChordDiagramPdf(doc, x, y, boxW, name, state.semis, preferFlat, c.chordOverrides, uiFont, c.capo||0);
+        await drawChordDiagramPdfImg(doc, x, y, boxW, name, c.chordOverrides, uiFont, c.capo||0);
         col++;
-      });
+      }
     }
 
     // [Rodada 146] Rodapé discreto em TODAS as páginas: gradiente suave, logo à esquerda e bolinha com o nº da página à direita.
@@ -13965,8 +14148,14 @@ function draftCorpoAtual(){
   const ta = document.getElementById('f_texto');
   return ta ? ta.value : ((state.draft && state.draft.corpo) || '');
 }
+function ceEstado(){ return ceTexto()+'\u0002'+JSON.stringify((state.draft && state.draft.chordOverrides) || {}); }
+function ceAplicaEstado(e){
+  const j = e.indexOf('\u0002'), t = j<0 ? e : e.slice(0,j);
+  CE.lines = t.split('\n'); CE.fixedStarts = {};
+  if(j>=0 && state.draft){ try{ state.draft.chordOverrides = JSON.parse(e.slice(j+1)||'{}'); }catch(er){} }
+}
 function ceSnap(){
-  const t = ceTexto();
+  const t = ceEstado();
   if(CE.hist.length && CE.hist[CE.hist.length-1]===t) return false;
   CE.hist.push(t); if(CE.hist.length>150) CE.hist.shift();
   CE.redo = [];                                   // uma alteração nova encerra o "refazer"
@@ -13978,15 +14167,15 @@ function ceBarra(){
 }
 function ceDesfazer(){
   if(!CE.hist.length) return;
-  CE.redo.push(ceTexto());
-  CE.lines = CE.hist.pop().split('\n');
+  CE.redo.push(ceEstado());
+  ceAplicaEstado(CE.hist.pop());
   CE.digitando = false; clearTimeout(CE.tDig);
   ceRender(); ceBarra();
 }
 function ceRefazer(){
   if(!CE.redo.length) return;
-  CE.hist.push(ceTexto());
-  CE.lines = CE.redo.pop().split('\n');
+  CE.hist.push(ceEstado());
+  ceAplicaEstado(CE.redo.pop());
   CE.digitando = false; clearTimeout(CE.tDig);
   ceRender(); ceBarra();
 }
@@ -14007,12 +14196,95 @@ function ceKind(l){
   if(isChordLine(l)) return 'c';
   return 't';
 }
+const CE_ICO = {
+  mais:'<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5 2.2v5.6M2.2 5h5.6"/></svg>',
+  cima:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1.4v3M4.4 2.9 6 1.3l1.6 1.6"/><path d="M6 6.2v4.4M3.8 8.4h4.4"/></svg>',
+  baixo:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1.4v4.4M3.8 3.6h4.4"/><path d="M6 8.6v3M4.4 9.1 6 10.7l1.6-1.6"/></svg>',
+  x:'<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.6 2.6l4.8 4.8M7.4 2.6 2.6 7.4"/></svg>',
+  tipo:'<svg viewBox="0 0 10 10" fill="currentColor"><circle cx="2" cy="5" r="1"/><circle cx="5" cy="5" r="1"/><circle cx="8" cy="5" r="1"/></svg>'
+};
+function ceToolsHtml(i){
+  return `<div class="ce-tools" contenteditable="false">`
+    + `<button type="button" class="ce-tool" title="Tipo da linha: acorde, texto ou espaço" onclick="ceTipoMenu(${i}, this)">${CE_ICO.tipo}</button>`
+    + `<button type="button" class="ce-tool" title="Adicionar linha em branco acima" onclick="ceAddLinha(${i}, -1)">${CE_ICO.cima}</button>`
+    + `<button type="button" class="ce-tool" title="Adicionar linha em branco abaixo" onclick="ceAddLinha(${i}, 1)">${CE_ICO.baixo}</button>`
+    + `<button type="button" class="ce-tool ce-tool-x" title="Excluir esta linha" onclick="ceExcluiLinha(${i})">${CE_ICO.x}</button>`
+    + `</div>`;
+}
 function ceBodyHtml(){
   return CE.lines.map((l,i)=>{
     const k = ceKind(l);
-    if(k==='c') return `<div class="ce-row"><div class="cifra-line ce-acordes" data-i="${i}" data-kind="c">${cvLinhaHtml(cvTokens(l),CE.fixedStarts[i])}</div></div>`;
-    return `<div class="ce-row"><div class="cifra-line ce-t${k==='s'?' section-line':''}${k==='v'?' ce-vazia':''}" data-i="${i}" data-kind="${k}" contenteditable="${CE_EDIT}" spellcheck="false">${escapeHtml(l)}</div></div>`;
+    if(k==='c') return `<div class="ce-row">${ceToolsHtml(i)}<div class="cifra-line ce-acordes" data-i="${i}" data-kind="c">${cvLinhaHtml(cvTokens(l),CE.fixedStarts[i])}</div></div>`;
+    return `<div class="ce-row">${ceToolsHtml(i)}<div class="cifra-line ce-t${k==='s'?' section-line':''}${k==='v'?' ce-vazia':''}" data-i="${i}" data-kind="${k}" contenteditable="${CE_EDIT}" spellcheck="false">${escapeHtml(l)}</div></div>`;
   }).join('');
+}
+// ---- ferramentas à esquerda de cada linha: tipo, + acima, + abaixo, excluir ----
+function ceShiftFixed(i, delta){          // mantém as posições fixas dos acordes coladas às suas linhas quando linhas entram/saem
+  const n = {}; Object.keys(CE.fixedStarts||{}).forEach(k=>{ k=Number(k); if(delta>0 ? k>=i : k>i){ n[k+delta]=CE.fixedStarts[k]; } else if(delta<0 && k===i){ /* linha removida */ } else n[k]=CE.fixedStarts[k]; });
+  CE.fixedStarts = n;
+}
+function ceAddLinha(i, dir){
+  ceMenuFechar(); ceBoxFechar(); ceSnap();
+  const pos = dir<0 ? i : i+1;
+  ceShiftFixed(pos, 1);
+  CE.lines.splice(pos, 0, '');
+  ceRender({focus:pos, off:0});
+}
+async function ceExcluiLinha(i){
+  ceMenuFechar(); ceBoxFechar();
+  const txt = CE.lines[i]||'';
+  if(txt.trim()!=='' && !(await customConfirm('Excluir esta linha? (dá pra desfazer com Ctrl+Z)'))) return;
+  ceSnap();
+  if(CE.lines.length<=1){ CE.lines = ['']; CE.fixedStarts = {}; ceRender({focus:0, off:0}); return; }
+  ceShiftFixed(i, -1);
+  CE.lines.splice(i,1);
+  ceRender({focus:Math.min(i, CE.lines.length-1)>=0 && ceKind(CE.lines[Math.min(i,CE.lines.length-1)])!=='c' ? Math.min(i, CE.lines.length-1) : null});
+}
+function ceTipoMenu(i, btn){
+  ceBoxFechar();
+  const jaAberto = document.getElementById('ceCtx') && btn.parentElement.classList.contains('aberto');
+  ceMenuFechar(); document.querySelectorAll('.ce-tools.aberto').forEach(x=>x.classList.remove('aberto'));
+  if(jaAberto) return;
+  const atual = ceKind(CE.lines[i]||''), tipoAtual = atual==='v' ? 'v' : (atual==='c' ? 'c' : 't');
+  const m = document.createElement('div'); m.className = 'ctx-menu'; m.id = 'ceCtx'; m.style.minWidth = '150px';
+  const item = (k, nome)=> `<button type="button" data-tipo="${k}"${tipoAtual===k?' style="color:var(--accent)"':''}>${tipoAtual===k?'✓ ':'&nbsp;&nbsp;&nbsp;'}${nome}</button>`;
+  m.innerHTML = '<div class="ctx-menu-label">Tipo da linha</div>' + item('c','Acorde') + item('t','Texto') + item('v','Espaço');
+  m.querySelectorAll('button').forEach(b=>{ b.addEventListener('mousedown', ev=>ev.preventDefault()); b.addEventListener('click', ()=>{ ceMenuFechar(); btn.parentElement.classList.remove('aberto'); ceMudaTipo(i, b.dataset.tipo); }); });
+  const r = btn.getBoundingClientRect();
+  document.body.appendChild(m);
+  m.style.left = Math.max(8, Math.min(window.innerWidth-m.offsetWidth-8, r.left))+'px';
+  m.style.top = Math.min(window.innerHeight-m.offsetHeight-8, r.bottom+4)+'px';
+  btn.parentElement.classList.add('aberto');
+  const fecha = ()=>{ const t = document.querySelector('.ce-tools.aberto'); if(t) t.classList.remove('aberto'); };
+  document.addEventListener('mousedown', ceMenuFora, true); document.addEventListener('keydown', ceMenuTecla, true);
+  window.addEventListener('scroll', ceMenuFechar, true); window.addEventListener('resize', ceMenuFechar);
+  setTimeout(()=>{ document.addEventListener('mousedown', function f(){ document.removeEventListener('mousedown', f, true); fecha(); }, true); }, 0);
+}
+async function ceMudaTipo(i, tipo){
+  const txt = CE.lines[i]||'', atual = ceKind(txt), tem = txt.trim()!=='';
+  if(tipo==='v'){
+    if(!tem) return ceFocaLetra(i);
+    if(!(await customConfirm('Transformar esta linha em espaço apaga o conteúdo dela. (dá pra desfazer com Ctrl+Z) Continuar?'))) return;
+    ceSnap(); CE.lines[i] = ''; delete CE.fixedStarts[i]; ceRender({focus:i, off:0}); return;
+  }
+  if(tipo==='t'){
+    if(atual!=='c'){ if(atual==='v') ceFocaLetra(i); else ceFocaLetra(i); return; }   // já é texto: só leva o cursor
+    // o app decide "acorde" pelo conteúdo; a linha de acordes vira uma linha vazia pra escrever texto
+    if(!(await customConfirm('Transformar esta linha de acordes em texto apaga os acordes dela. (dá pra desfazer com Ctrl+Z) Continuar?'))) return;
+    ceSnap(); CE.lines[i] = ''; delete CE.fixedStarts[i]; ceRender({focus:i, off:0}); return;
+  }
+  // acorde
+  if(atual==='c') return;
+  const el = document.querySelector(`#ceBody .ce-t[data-i="${i}"]`); if(!el) return;
+  const r = el.getBoundingClientRect();
+  ceBoxAbrir({ancora:{x:r.left, top:r.top, bottom:r.bottom}, valor:'', onOk:(nome)=>{
+    if(!nome) return ceFocaLetra(i);
+    ceSnap();
+    if(!tem){ CE.lines[i] = nome; ceRender({chip:{i, k:0}}); return; }      // linha vazia: ela mesma vira a linha de acordes
+    if(i>0 && ceKind(CE.lines[i-1])==='c'){ CE.hist.pop(); ceInserirAcordeX(i-1, r.left, nome); return; }
+    ceShiftFixed(i, 1); CE.lines.splice(i, 0, nome);                         // linha com texto: o acorde entra numa linha nova ACIMA dela
+    ceRender({chip:{i, k:0}});
+  }, onCancel:()=>ceFocaLetra(i)});
 }
 function ceRefreshDiagramSection(){
   const body=document.getElementById('ceBody'); if(!body) return;
@@ -14182,7 +14454,7 @@ function cvLinhaHtml(toks, startsFixos){
     coluna = startsFixos && Number.isFinite(startsFixos[k]) ? startsFixos[k] : coluna + Math.max(0,Number(t.gap)||0);
     const info = chordColorInfo(t.txt), parts=chordTokenParts(t.txt), isChord=!!parts;
     const style = `position:absolute;left:${coluna}ch;top:0;white-space:pre;${isChord && info.colorIdx ? `color:${FORMAT_COLORS[info.colorIdx-1]};` : ''}`;
-    const html=`<span class="${isChord?'chord':'cv-outro'} cv-chip" style="${style}" data-k="${k}" tabindex="0">${escapeHtml(isChord?parts.prefix+parts.chord+parts.suffix:t.txt)}</span>`;
+    const html=`<span class="${isChord?'chord':'cv-outro'} cv-chip" style="${style}" data-k="${k}" tabindex="0">${isChord?`${parts.prefix?`<span class="cv-px">${escapeHtml(parts.prefix)}</span>`:''}${escapeHtml(parts.chord)}${parts.suffix?`<span class="cv-px">${escapeHtml(parts.suffix)}</span>`:''}`:escapeHtml(t.txt)}</span>`;
     coluna += cvTokenVisualLen(t);
     return html;
   }).join('');
@@ -14480,6 +14752,30 @@ function ceDbl(e){
 }
 
 // ---- arrastar acordes ----
+// [Rodada 152] Arrasto LISO: o(s) acorde(s) acompanham o ponteiro em frações de coluna (sem "baques" de espaço em espaço);
+// só ao soltar eles encaixam na coluna inteira mais próxima, e é aí que o texto é gravado.
+function cvArrastoPrepara(D){
+  const base = D.toks.map(t=>({gap:t.gap, txt:t.txt}));
+  D.starts = cvStarts(base);
+  const col = g => cvStarts(g.map((x,j)=>({gap:x, txt:D.toks[j].txt})))[D.k] - D.starts[D.k];
+  D.lo = col(cvArrasta(D.toks, D.k, -100000, D.bloco));
+  D.hi = col(cvArrasta(D.toks, D.k, 100000, D.bloco));
+  D.chips = [...D.linha.querySelectorAll('.cv-chip')];
+  D.cont = 0;
+}
+function cvArrastoPos(D, cont){
+  cont = Math.max(D.lo, Math.min(D.hi, cont)); D.cont = cont;
+  D.chips.forEach((c,j)=>{ if(j===D.k || (D.bloco && j>D.k)) c.style.left = (D.starts[j] + cont) + 'ch'; });
+}
+// Soltou: encaixa na coluna inteira (com uma animaçãozinha curta) e devolve os novos "espaços antes".
+function cvArrastoEncaixa(D){
+  const snap = Math.round(D.cont);
+  const g = cvArrasta(D.toks, D.k, snap, D.bloco);
+  const novos = cvStarts(g.map((x,j)=>({gap:x, txt:D.toks[j].txt})));
+  D.chips.forEach((c,j)=>{ c.style.transition = 'left .09s ease-out'; c.style.left = novos[j] + 'ch'; });
+  setTimeout(()=>{ D.chips.forEach(c=>{ c.style.transition = ''; }); }, 140);
+  return {g, snap};
+}
 let CVDRAG = null;
 function cvDown(e){
   if(e.button!==undefined && e.button!==0) return;
@@ -14492,22 +14788,21 @@ function cvDown(e){
   const pushed = ceSnap();
   try{ linha.setPointerCapture(e.pointerId); }catch(er){}
   CVDRAG = {i, k, toks, linha, x0: e.clientX, bloco: !!e.shiftKey, sw: cvLarguraEspaco(linha), ult: 0, id: e.pointerId, pushed};
+  cvArrastoPrepara(CVDRAG);
   linha.onpointermove = cvMove; linha.onpointerup = linha.onpointercancel = cvUp;
 }
 function cvMove(e){
   const D = CVDRAG; if(!D || e.pointerId !== D.id) return;
-  const delta = Math.round((e.clientX - D.x0) / D.sw);
-  if(delta === D.ult) return;
-  D.ult = delta;
-  const g = cvArrasta(D.toks, D.k, delta, D.bloco);
-  D.linha.innerHTML = cvLinhaHtml(D.toks.map((t,j)=>({gap:g[j], txt:t.txt})));
-  CE.lines[D.i] = D.toks.map((t,j)=> ' '.repeat(g[j]) + t.txt).join('');
+  cvArrastoPos(D, (e.clientX - D.x0) / D.sw);
 }
 function cvUp(e){
   const D = CVDRAG; if(!D) return;
   CVDRAG = null;
   D.linha.onpointermove = D.linha.onpointerup = D.linha.onpointercancel = null;
   try{ D.linha.releasePointerCapture(D.id); }catch(er){}
+  const {g, snap} = cvArrastoEncaixa(D);
+  D.ult = snap;
+  if(snap!==0) CE.lines[D.i] = D.toks.map((t,j)=> ' '.repeat(g[j]) + t.txt).join('');
   if(D.ult===0 && D.pushed){ CE.hist.pop(); ceBarra(); }          // só clicou, não moveu: não conta como alteração
   const c = D.linha.querySelector(`.cv-chip[data-k="${D.k}"]`); if(c) c.focus({preventScroll:true});
   setTimeout(ceReclassifica, 0);
@@ -14606,17 +14901,17 @@ function ceDiagramSectionHtml(){
     <p class="hint">Os diagramas aparecem abaixo da cifra. Você pode escolher outro modelo ou desenhar uma posição personalizada. As alterações serão gravadas ao clicar em <b>Salvar</b>.</p>
     <div class="diagrams-row ce-diagrams-row">${nomes.map(name=>{
       const p=parseChord(name), root=SHARP_NAMES[noteIndex(p.root,p.acc)];
-      const custom=saneiaCustom(overrides[name]);
+      const custom=chordEffectiveOverride(name,overrides);
       const d=custom||getDiagram(root,p.quality,chordBassPc(p));
       return `<div class="diagram-box ce-diagram-box">
         <div class="name" title="Clique para renomear este acorde em toda a cifra" style="cursor:pointer" onclick="ceRenomearDiagrama('${name.replace(/'/g,"\\'")}')">${escapeHtml(name)}</div>
         ${chordDiagramSVG(d.frets,d.base,d.barre,'v',false,d.fingers,state.draft.capo||0)}
         ${d.approx?'<div class="approx">aprox.</div>':''}
         <div class="chord-fullname">${escapeHtml(chordFullNamePt(name))}</div>
-        <div class="ce-diagram-actions">
+        ${souProfessor()?`<div class="ce-diagram-actions">
           <button type="button" class="variant-btn ${custom?'customized':''}" onclick="ceAbrirModelos('${name.replace(/'/g,"\\'")}')">Escolher modelo</button>
           <button type="button" class="variant-btn" onclick="ceAbrirDesenho('${name.replace(/'/g,"\\'")}')">${custom?'Editar desenho':'Desenhar acorde'}</button>
-        </div>
+        </div>`:''}
       </div>`;
     }).join('')}</div>
     ${ceDiagramModalHtml()}
@@ -14626,25 +14921,33 @@ function ceAbrirModelos(name){
   const p=parseChord(name); if(!p) return;
   const root=SHARP_NAMES[noteIndex(p.root,p.acc)];
   const options=getVariations(root,p.quality,chordBassPc(p),true);
-  const atual=state.draft.chordOverrides&&state.draft.chordOverrides[name];
+  const atual=chordEffectiveOverride(name,state.draft.chordOverrides);
   let selectedIndex=0;
   if(atual){ const ix=options.findIndex(o=>JSON.stringify(o.frets)===JSON.stringify(atual.frets)); if(ix>=0) selectedIndex=ix; }
   CE.diagramModal={mode:'models',name,options,selectedIndex}; render();
 }
-function ceSelecionarModelo(idx){
+async function ceSelecionarModelo(idx){
   const m=CE.diagramModal; if(!m||m.mode!=='models'||!m.options[idx]) return;
-  state.draft.chordOverrides=state.draft.chordOverrides||{};
-  state.draft.chordOverrides[m.name]=m.options[idx];
+  const r=await setChordGlobal(m.name, m.options[idx]);
   CE.diagramModal=null; render();
+  if(!r) return;
+  const ok=await saveConfigEscola();
+  showToast(ok ? 'Modelo de "'+m.name+'" atualizado em todas as músicas.' : 'O modelo já aparece aqui, mas não consegui gravar para todos agora. Tente de novo.', !ok);
 }
-function ceRestaurarModelo(name){
-  if(state.draft&&state.draft.chordOverrides) delete state.draft.chordOverrides[name];
+async function ceRestaurarModelo(name){
+  const r=await setChordGlobal(name, null);
   CE.diagramModal=null; render();
+  if(!r) return;
+  const ok=await saveConfigEscola();
+  showToast(ok ? 'Voltou ao modelo original em todas as músicas.' : 'Voltou ao original aqui, mas não consegui gravar para todos agora. Tente de novo.', !ok);
 }
+// Abre o desenho de acorde direto do leitor (sem entrar no editor)
+function leitorAbrirDesenho(name){ state.variantModal=null; ceAbrirDesenho(name); }
 function ceAbrirDesenho(name){
   const p=parseChord(name); if(!p) return;
   const root=SHARP_NAMES[noteIndex(p.root,p.acc)];
-  const cur=chordEffectiveOverride(name,state.draft.chordOverrides)||getDiagram(root,p.quality,chordBassPc(p));
+  const localOv = state.draft ? state.draft.chordOverrides : ((state.detailCache[state.cifraSelId]||{}).chordOverrides);
+  const cur=chordEffectiveOverride(name,localOv)||getDiagram(root,p.quality,chordBassPc(p));
   CE.diagramModal={mode:'draw',name};
   state.dictDrawFrets=cur.frets.slice(); state.dictDrawBase=cur.base||1;
   const fg0 = (cur.fingers && cur.fingers.length===6) ? cur.fingers : assignFingersHeuristic(cur.frets);
@@ -14678,15 +14981,19 @@ async function ceSalvarDesenho(){
   // dedos impossíveis (ex.: dois dedos 2, ordem trocada): usa os sugeridos pelo app em vez de ignorar o desenho
   if(!dedosValidos(frets, fingers)){ fingers=analise.fingers.slice(); avisoDedos=true; }
   const barre = barreDe(frets, fingers);
-  state.draft.chordOverrides=state.draft.chordOverrides||{};
   const desenho={frets,base:state.dictDrawBase||1,barre,fingers,approx:false,label:'Desenho personalizado'};
-  state.draft.chordOverrides[m.name]=desenho;
-  // sempre guarda também no Dicionário de Acordes (sem duplicar o mesmo desenho)
+  const r=await setChordGlobal(m.name, desenho);      // vale para todo o banco, não só esta música
+  if(!r){ CE.diagramModal=null; render(); return; }
+  // também fica guardado no Dicionário de Acordes (sem duplicar o mesmo desenho)
   const lib=chordModelLibrary(), lista=chordSavedModels(m.name);
   const jaTem=lista.some(o=>JSON.stringify(o.frets)===JSON.stringify(frets) && JSON.stringify(o.fingers)===JSON.stringify(fingers));
-  if(!jaTem){ lista.push(JSON.parse(JSON.stringify(desenho))); lib[m.name]=lista; await saveConfigEscola(); }
-  showToast(avisoDedos ? 'Modelo salvo no Dicionário. Os números dos dedos não formavam uma posição possível, então usei os sugeridos.' : 'Modelo selecionado e salvo no Dicionário de Acordes.');
+  if(!jaTem){ lista.push(JSON.parse(JSON.stringify(desenho))); lib[m.name]=lista; }
+  // aplica na tela na hora (não depende da rede) e só depois grava
   CE.diagramModal=null; render();
+  const gravou = await saveConfigEscola();
+  if(!gravou) showToast('O modelo já aparece aqui, mas não consegui gravar para todos agora (sem conexão ou sem permissão). Tente de novo.', true);
+  else showToast(avisoDedos ? 'Modelo aplicado a todas as músicas e salvo no Dicionário. Os números dos dedos não formavam uma posição possível, então usei os sugeridos.' : 'Modelo aplicado a todas as músicas e salvo no Dicionário de Acordes.');
+  if(r.tinhaLocal && !state.draft){ const c=state.detailCache[state.cifraSelId]; if(c) await saveDetail(c.id, c); }
 }
 function ceDrawSvg(){
   const frets=state.dictDrawFrets||[0,0,0,0,0,0],base=state.dictDrawBase||1;
@@ -14704,7 +15011,7 @@ function ceDrawSvg(){
 function ceDiagramModalHtml(){
   const m=CE.diagramModal; if(!m) return '';
   if(m.mode==='models') return `<div class="modal-bg" onclick="if(event.target===this){CE.diagramModal=null;render();}"><div class="modal ce-diagram-modal"><h3>Modelos de ${escapeHtml(m.name)}</h3><p class="hint">Escolha qual desenho será o padrão desta música.</p><div class="variant-grid">${m.options.map((o,i)=>`<div class="variant-option ${i===m.selectedIndex?'selected':''}" onclick="ceSelecionarModelo(${i})">${chordDiagramSVG(o.frets,o.base,o.barre,'v',false,o.fingers,state.draft.capo||0)}<div class="variant-label">${escapeHtml(o.label||'Opção '+(i+1))}</div></div>`).join('')}</div><div class="form-actions" style="justify-content:space-between;"><button type="button" class="btn-ghost btn-small" onclick="ceRestaurarModelo('${m.name.replace(/'/g,"\\'")}')">Restaurar padrão</button><button type="button" class="btn-ghost" onclick="CE.diagramModal=null;render()">Fechar</button></div></div></div>`;
-  return `<div class="modal-bg" onclick="if(event.target===this){CE.diagramModal=null;render();}"><div class="modal ce-diagram-modal"><h3>Desenhar ${escapeHtml(m.name)}</h3><p class="hint">Clique nas casas para posicionar os dedos. Clique de novo na mesma bolinha para trocar o dedo (1, 2, 3, 4) e, depois do 4, ela some. Clique nas marcações acima das cordas para alternar entre corda solta e abafada.</p><div class="dict-draw-row"><div class="dict-neck-picker"><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(-1)" ${state.dictDrawBase<=1?'disabled':''}>${ICON_CHEV_UP}</button><span class="dict-neck-label">Casa ${state.dictDrawBase}–${state.dictDrawBase+4}</span><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(1)" ${state.dictDrawBase>=DICT_NECK_FRETS-4?'disabled':''}>${ICON_CHEV_DOWN}</button></div><div class="dict-draw-big">${ceDrawSvg()}</div></div><div class="form-actions"><button type="button" class="btn-ghost" onclick="CE.diagramModal=null;render()">Cancelar</button><button type="button" class="btn" onclick="ceSalvarDesenho()">Selecionar modelo</button></div></div></div>`;
+  return `<div class="modal-bg" onclick="if(event.target===this){CE.diagramModal=null;render();}"><div class="modal ce-diagram-modal ce-draw-modal"><h3>Desenhar ${escapeHtml(m.name)}</h3><p class="hint">Clique nas casas para posicionar os dedos. Clique de novo na mesma bolinha para trocar o dedo (1, 2, 3, 4) e, depois do 4, ela some. Clique nas marcações acima das cordas para alternar entre corda solta e abafada.</p><div class="dict-draw-row"><div class="dict-neck-picker"><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(-1)" ${state.dictDrawBase<=1?'disabled':''}>${ICON_CHEV_UP}</button><span class="dict-neck-label">Casa ${state.dictDrawBase}–${state.dictDrawBase+4}</span><button type="button" class="dict-neck-arrow" onclick="ceDrawChangeBase(1)" ${state.dictDrawBase>=DICT_NECK_FRETS-4?'disabled':''}>${ICON_CHEV_DOWN}</button></div><div class="dict-draw-big">${ceDrawSvg()}</div></div><div class="form-actions"><button type="button" class="btn-ghost" onclick="CE.diagramModal=null;render()">Cancelar</button><button type="button" class="btn" onclick="ceSalvarDesenho()">Selecionar modelo</button></div></div></div>`;
 }
 
 function ceAbrirDetalhes(){
@@ -14777,6 +15084,56 @@ function renderCifraEditor(app){
 }
 // ==== EDITOR DA CIFRA NA PRÓPRIA TELA (fim) ====
 
+
+// ==== Desfazer / Refazer na tela de Nova cifra / Editar detalhes (campo "Texto" e modo "Mover acordes") ====
+// Ctrl+Z desfaz o passo anterior (digitar, colar, limpar cifra, formatar, mover acordes…); Ctrl+Shift+Z (ou Ctrl+Y) refaz.
+const NU = {draft:null, hist:[], redo:[], ultimo:'', burst:false, tBurst:null};
+function nuAtivo(){ return !!(novaCifraAtiva() && state.draft && document.getElementById('f_texto')); }
+function nuInit(){
+  const ta = document.getElementById('f_texto'); if(!ta) return false;
+  if(NU.draft!==state.draft){ NU.draft = state.draft; NU.hist = []; NU.redo = []; NU.ultimo = ta.value; NU.burst = false; }
+  return true;
+}
+// forca=true: mudança feita pelo app (cada uma é um passo); false: digitação (vários toques seguidos = um passo)
+function nuCommit(forca){
+  if(!nuInit()) return;
+  const ta = document.getElementById('f_texto'), v = ta.value;
+  if(v===NU.ultimo) return;
+  if(forca || !NU.burst){ NU.hist.push(NU.ultimo); if(NU.hist.length>200) NU.hist.shift(); NU.redo = []; }
+  NU.ultimo = v;
+  if(forca){ NU.burst = false; clearTimeout(NU.tBurst); }
+  else { NU.burst = true; clearTimeout(NU.tBurst); NU.tBurst = setTimeout(()=>{ NU.burst = false; }, 900); }
+}
+// chamado ANTES de uma mudança do app: garante que o que já foi digitado vira um passo à parte
+function nuAntes(){ if(nuInit()){ const ta = document.getElementById('f_texto'); if(ta && ta.value!==NU.ultimo) nuCommit(false); NU.burst = false; clearTimeout(NU.tBurst); } }
+function nuAplica(v){
+  const ta = document.getElementById('f_texto'); if(!ta) return;
+  ta.value = v; NU.ultimo = v; NU.burst = false; clearTimeout(NU.tBurst);
+  if(state.draft){ state.draft.corpo = v; if(state.draft.modoVisual){ render(); return; } }
+  ta.focus(); try{ ta.setSelectionRange(v.length, v.length); }catch(e){}
+}
+function nuDesfazer(){
+  if(!nuInit()) return; nuCommit(false);
+  if(!NU.hist.length){ showToast('Nada para desfazer.'); return; }
+  const ta = document.getElementById('f_texto'); NU.redo.push(ta.value);
+  nuAplica(NU.hist.pop());
+}
+function nuRefazer(){
+  if(!nuInit()) return;
+  if(!NU.redo.length){ showToast('Nada para refazer.'); return; }
+  const ta = document.getElementById('f_texto'); NU.hist.push(ta.value);
+  nuAplica(NU.redo.pop());
+}
+document.addEventListener('input', (e)=>{ if(e.target && e.target.id==='f_texto'){ nuInit(); nuCommit(false); } }, true);
+document.addEventListener('keydown', (e)=>{
+  if(!(e.ctrlKey||e.metaKey) || e.altKey || !nuAtivo()) return;
+  const k = (e.key||'').toLowerCase(); if(k!=='z' && k!=='y') return;
+  const t = e.target, tag = t && t.tagName;
+  if((tag==='INPUT' || tag==='SELECT') && t.id!=='f_texto') return;   // título, artista, vídeo…: desfazer do próprio navegador
+  e.preventDefault();
+  if(k==='y' || e.shiftKey) nuRefazer(); else nuDesfazer();
+}, true);
+
 // ==== Modal "Nova cifra": modo "Mover acordes" (restaurado) ====
 // Os acordes são arrastados na pré-visualização e os espaços são recalculados e gravados de volta no campo "Texto".
 function setCifraModo(vis){
@@ -14795,10 +15152,12 @@ function cifraVisualHtml(corpo){
 }
 function mdGravaLinha(i, toks, gaps){
   const ta = document.getElementById('f_texto'); if(!ta) return;
+  nuAntes();
   const linhas = ta.value.split('\n');
   linhas[i] = toks.map((t,k)=> ' '.repeat(gaps[k]) + t.txt).join('');
   ta.value = linhas.join('\n');
   if(state.draft) state.draft.corpo = ta.value;
+  nuCommit(true);
 }
 let MDDRAG = null;
 function mdDown(e){
@@ -14813,22 +15172,20 @@ function mdDown(e){
   chip.focus({preventScroll:true});
   try{ linha.setPointerCapture(e.pointerId); }catch(er){}
   MDDRAG = {i, k, toks, linha, x0: e.clientX, bloco: !!e.shiftKey, sw: cvLarguraEspaco(linha), ult: 0, id: e.pointerId};
+  cvArrastoPrepara(MDDRAG);
   linha.onpointermove = mdMove; linha.onpointerup = linha.onpointercancel = mdUp;
 }
 function mdMove(e){
   const D = MDDRAG; if(!D || e.pointerId !== D.id) return;
-  const delta = Math.round((e.clientX - D.x0) / D.sw);
-  if(delta === D.ult) return;
-  D.ult = delta;
-  const g = cvArrasta(D.toks, D.k, delta, D.bloco);
-  D.linha.innerHTML = cvLinhaHtml(D.toks.map((t,j)=>({gap:g[j], txt:t.txt})));
-  mdGravaLinha(D.i, D.toks, g);
+  cvArrastoPos(D, (e.clientX - D.x0) / D.sw);
 }
 function mdUp(e){
   const D = MDDRAG; if(!D) return;
   MDDRAG = null;
   D.linha.onpointermove = D.linha.onpointerup = D.linha.onpointercancel = null;
   try{ D.linha.releasePointerCapture(D.id); }catch(er){}
+  const {g, snap} = cvArrastoEncaixa(D);
+  if(snap!==0) mdGravaLinha(D.i, D.toks, g);
 }
 function mdKey(e){
   if(e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
@@ -14868,8 +15225,10 @@ function applyFormat(type, colorIdx){
   else if(type==='color') wrapped = '{{c'+colorIdx+':'+selected+'}}';
   else if(type==='chordColor') wrapped = selected.replace(/\S+/g, tok=>parseChord(tok) ? '{{a'+colorIdx+':'+chordColorInfo(tok).chord+'}}' : tok);
   else return;
+  nuAntes();
   ta.value = ta.value.slice(0,start) + wrapped + ta.value.slice(end);
   const newPos = start + wrapped.length;
+  nuCommit(true);
   ta.focus();
   ta.setSelectionRange(newPos, newPos);
   const toolbar = document.getElementById('formatToolbar');
@@ -15570,14 +15929,14 @@ function diagramsRowHtml(chordNames, orient, mirror, overrides, capo){
   return '<div class="diagrams-row">' + chordNames.map(name=>{
     const p = parseChord(name); if(!p) return '';
     const rootSharp = SHARP_NAMES[noteIndex(p.root,p.acc)];
-    const custom = saneiaCustom(overrides[name]);
+    const custom = chordEffectiveOverride(name, overrides);
     const d = custom || getDiagram(rootSharp, p.quality, chordBassPc(p));
     return `<div class="diagram-box">
       <div class="name">${escapeHtml(name)}</div>
       ${chordDiagramSVG(d.frets, d.base, d.barre, orient, mirror, d.fingers, capo)}
       ${d.approx?'<div class="approx">aprox.</div>':''}
       <div class="chord-fullname">${escapeHtml(chordFullNamePt(name))}</div>
-      <button type="button" class="variant-btn ${custom?'customized':''}" onclick="openVariantModal('${escapeHtml(name).replace(/'/g,"\\'")}')">Variações</button>
+      ${souProfessor()?`<button type="button" class="variant-btn ${custom?'customized':''}" onclick="openVariantModal('${escapeHtml(name).replace(/'/g,"\\'")}')">Variações</button>`:''}
     </div>`;
   }).join('') + '</div>';
 }
@@ -17552,7 +17911,7 @@ function renderApp(){
             <div class="rail-compact-row">
               <span class="rail-label" style="margin:0;">Capotraste</span>
               <select onchange="setCapo('${c.id}', this.value)" style="width:auto;min-width:100px;">
-                <option value="0" ${capo===0?'selected':''}>Sem capo</option>
+                <option value="0" ${capo===0?'selected':''}>Sem</option>
                 ${Array.from({length:11},(_,i)=>i+1).map(n=>`<option value="${n}" ${capo===n?'selected':''}>${n}ª casa</option>`).join('')}
               </select>
             </div>
@@ -17617,7 +17976,7 @@ function renderApp(){
             <button class="${state.diagOrient==='h'?'active':''}" onclick="setDiagOrient('h')">Horizontal</button>
           </div>
           ${state.diagOrient==='h'?`<button type="button" class="btn-ghost btn-small ${state.diagMirror?'mirror-on':''}" onclick="toggleMirror()" title="Espelhar os diagramas (pestana à direita)">⇄ Espelhar</button>`:''}
-          ${c.chordOverrides && Object.keys(c.chordOverrides).length ? `<button type="button" class="btn-ghost btn-small" onclick="clearAllChordOverrides()">Restaurar todos ao padrão</button>` : ''}
+          ${souProfessor() && chordSeen.some(n=>chordEffectiveOverride(n,c.chordOverrides)) ? `<button type="button" class="btn-ghost btn-small" onclick="clearAllChordOverrides()">Restaurar todos ao padrão</button>` : ''}
         </div>
         ${diagramsRowHtml(chordSeen, state.diagOrient, state.diagOrient==='h' && state.diagMirror, c.chordOverrides, c.capo||0)}
       </div>
@@ -17644,13 +18003,14 @@ function dialogsHtml(){
       </div>
     </div>`;
   }
+  if(CE.diagramModal && CE.diagramModal.mode==='draw' && !state.draft && souProfessor()) html += ceDiagramModalHtml();
   if(state.variantModal){
     const m = state.variantModal;
     html += `
     <div class="modal-bg" onclick="if(event.target===this) closeVariantModal()">
       <div class="modal" style="max-width:520px;">
         <h3 style="margin-top:0;">Variações de ${escapeHtml(m.chordName)}</h3>
-        <p class="hint" style="margin-top:-6px;">Escolha outra forma de tocar esse acorde. A escolha fica salva só nesta música.</p>
+        <p class="hint" style="margin-top:-6px;">Escolha outra forma de tocar esse acorde. A escolha vale para <b>todas as músicas e todos os alunos</b>.</p>
         <div class="variant-grid">
           ${m.options.map((o,i)=>`
             <div class="variant-option ${i===m.selectedIndex?'selected':''}" onclick="selectVariantOption(${i})">
@@ -17659,7 +18019,10 @@ function dialogsHtml(){
             </div>`).join('')}
         </div>
         <div class="form-actions" style="justify-content:space-between;">
-          <button type="button" class="btn-ghost btn-small" onclick="revertVariant()">↺ Voltar ao original</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-ghost btn-small" onclick="revertVariant()">↺ Voltar ao original</button>
+            <button type="button" class="btn-ghost btn-small" onclick="leitorAbrirDesenho('${m.chordName.replace(/'/g,"\\'")}')">✎ Desenhar acorde</button>
+          </div>
           <div style="display:flex;gap:10px;">
             <button type="button" class="btn-ghost" onclick="closeVariantModal()">Cancelar</button>
             <button type="button" class="btn" onclick="confirmVariant()">Selecionar modelo</button>
@@ -17680,7 +18043,7 @@ function dialogsHtml(){
       body = `
         <div class="chord-popup-svg">${chordDiagramSVG(d.frets, d.base, d.barre, 'v', false, d.fingers, c&&c.capo||0)}</div>
         <div class="chord-fullname" style="font-size:13px;">${escapeHtml(chordFullNamePt(name))}</div>
-        ${state.chordPopup.semVariacoes ? '' : `<button type="button" class="variant-btn" style="margin-top:14px;" onclick="openVariantModalFromPopup('${name.replace(/'/g,"\\'")}')">Variações</button>`}`;
+        ${(state.chordPopup.semVariacoes || !souProfessor()) ? '' : `<button type="button" class="variant-btn" style="margin-top:14px;" onclick="openVariantModalFromPopup('${name.replace(/'/g,"\\'")}')">Variações</button>`}`;
     }
     html += `
     <div class="modal-bg" onclick="if(event.target===this) closeChordPopup()">
@@ -17969,7 +18332,7 @@ function draftFormBodyHtml(d){
 // [Rodada 146] "Limpar cifra": tira marcações [Refrão], [Primeira Parte]… (mantém [Intro] e repetições como [2x])
 // e caracteres invisíveis/ocultos. O espaço comum é mantido; espaços "exóticos" (ex.: espaço sem quebra) viram espaço comum.
 function limpaCifraTexto(txt){
-  let ocultos = 0, marcas = 0, acima = 0, repet = 0, parens = 0;
+  let ocultos = 0, marcas = 0, acima = 0, repet = 0, parens = 0, recuos = 0;
   let t = String(txt||'').replace(/\r\n?/g, '\n');
   // espaços especiais → espaço comum (preserva o alinhamento dos acordes)
   t = t.replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, ()=>{ ocultos++; return ' '; });
@@ -18015,7 +18378,25 @@ function limpaCifraTexto(txt){
     else { parens++; fim.push(pr.ind+pr.inner); }
     i = j;
   }
-  return {texto: fim.join('\n'), ocultos, marcas, acima, repet, parens};
+  // 4) linhas de LETRA que começam com espaços: o recuo passa a ser sempre 3 espaços.
+  //    A linha de acordes logo acima (se houver) anda junto, pra os acordes continuarem sobre as mesmas sílabas.
+  const larg = l => { let n=0; for(const ch of l.match(/^[ \t]*/)[0]) n += (ch==='\t'?4:1); return n; };
+  const ehLetra = l => l.trim()!=='' && /^[ \t]+\S/.test(l) && !/^\s*[eBGDAEb]\|/.test(l) && !isChordLine(cleanPastedLine(l));
+  for(let i=0;i<fim.length;i++){
+    const l = fim[i];
+    if(!ehLetra(l)) continue;
+    const n = larg(l), delta = 3 - n;
+    if(/^ {3}\S/.test(l)) continue;      // já está com 3 espaços
+    fim[i] = '   ' + l.replace(/^[ \t]+/, '');
+    recuos++;
+    if(delta!==0 && i>0 && fim[i-1].trim()!=='' && isChordLine(cleanPastedLine(fim[i-1]))){
+      const acima = fim[i-1], lead = larg(acima);
+      const sh = delta>0 ? delta : -Math.min(-delta, lead);      // nunca corta acorde: só tira espaços do começo
+      const semTab = acima.replace(/^[ \t]*/, ' '.repeat(lead));
+      fim[i-1] = sh>=0 ? ' '.repeat(sh) + semTab : semTab.slice(-sh);
+    }
+  }
+  return {texto: fim.join('\n'), ocultos, marcas, acima, repet, parens, recuos};
 }
 function limparCifra(){
   const d = state.draft; if(!d) return;
@@ -18023,7 +18404,8 @@ function limparCifra(){
   const atual = ta ? ta.value : (d.corpo||'');
   const r = limpaCifraTexto(atual);
   if(r.texto===atual){ showToast('Nada para limpar: não há marcações nem caracteres ocultos.'); return; }
-  if(ta){ ta.value = r.texto; }
+  nuAntes();
+  if(ta){ ta.value = r.texto; nuCommit(true); }
   d.corpo = r.texto;
   if(d.modoVisual || !ta) render();
   const partes = [];
@@ -18031,6 +18413,7 @@ function limparCifra(){
   if(r.marcas) partes.push(r.marcas+(r.marcas===1?' marcação removida':' marcações removidas'));
   if(r.repet) partes.push(r.repet+(r.repet===1?' sequência repetida agrupada':' sequências repetidas agrupadas'));
   if(r.parens) partes.push('parênteses retirados de '+r.parens+(r.parens===1?' linha':' linhas'));
+  if(r.recuos) partes.push(r.recuos+(r.recuos===1?' linha de letra com recuo padronizado em 3 espaços':' linhas de letra com recuo padronizado em 3 espaços'));
   if(r.ocultos) partes.push(r.ocultos+(r.ocultos===1?' caractere oculto tratado':' caracteres ocultos tratados'));
   showToast('Cifra limpa: '+partes.join('; ')+'.');
 }
