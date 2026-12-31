@@ -610,6 +610,16 @@
   .cifra-row:hover{background:var(--bg-panel);}
   .cifra-row .avatar{width:38px;height:38px;border-radius:8px;background:var(--bg-panel-2);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
   .cifra-row .avatar svg{width:19px;height:19px;}
+  .afin-line{font-family:'Roboto Mono',ui-monospace,Menlo,Consolas,monospace;color:var(--muted);font-size:14px;margin-top:6px;}
+  .nc-meta{display:grid;grid-template-columns:1fr 1fr 2fr;gap:14px;margin-bottom:6px;}
+  .nc-meta{align-items:start;}
+  .nc-meta .field{margin-bottom:0;margin-top:0;}
+  .nc-meta .field label{margin-top:0;margin-bottom:6px;}
+  .nc-meta input,.nc-meta select{height:var(--ctl-h);font-size:var(--ctl-fs);box-sizing:border-box;}
+  .nc-meta input{padding-top:0;padding-bottom:0;}
+  @media(max-width:620px){.nc-meta{grid-template-columns:1fr 1fr;} .nc-meta-afin{grid-column:1 / -1;}}
+  .cifra-row .avatar{overflow:hidden;}
+  .cifra-row .avatar img.foto-av{width:100%;height:100%;object-fit:cover;display:block;}
   .cifra-row .info{flex:1;min-width:0;}
   .aluno-row-tasks{font-size:11px;color:var(--muted);margin-top:2px;}
   /* Correção de 18/09/2026: título/artista longos nas listas de músicas, solos
@@ -786,6 +796,23 @@
   .nc-tools .seg-toggle button{height:var(--ctl-h);}
   .nc-tools-dir{margin-left:auto;display:flex;align-items:center;gap:6px;}
   .nc-ritmo{max-width:240px;}
+  .modal-bg.modal-bg-top{z-index:85;}
+  .foto-tiles{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+  .foto-t-wrap{position:relative;}
+  .foto-t{width:56px;height:56px;border-radius:12px;border:2px solid transparent;background:var(--bg-panel-2);color:var(--accent);padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;font-family:inherit;}
+  .foto-t svg{width:24px;height:24px;}
+  .foto-t img{width:100%;height:100%;object-fit:cover;display:block;}
+  .foto-t.on{border-color:var(--accent);}
+  .foto-t:hover{filter:brightness(1.15);}
+  .foto-pad{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:15px;text-align:center;}
+  .foto-t{position:relative;}
+  .foto-add{font-size:26px;font-weight:300;color:var(--muted);border:2px dashed var(--border);background:transparent;}
+  .foto-x{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:none;background:#e05a4a;color:#fff;font-size:14px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .15s;}
+  .foto-t-wrap:hover .foto-x,.foto-x:focus{opacity:1;}
+  @media(hover:none){ .foto-x{opacity:.9;} }
+  .foto-dica{font-size:12px;color:var(--muted);margin-top:8px;}
+  .foto-dica b{color:var(--text);font-weight:600;}
+  .foto-field label{margin-bottom:10px;}
   .nc-lote{display:flex;gap:8px;margin:12px 0 6px;flex-wrap:wrap;align-items:center;}
   .nc-col .field{margin-bottom:16px;}
   .nc-col input:not([type=checkbox]):not([type=radio]){font-size:14px;padding:11px 14px;border-radius:10px;font-weight:400;}
@@ -2722,6 +2749,62 @@ function dedupeEchoedLyrics(text){
   // estrofes legítimas (inclusive com a mesma letra e acordes diferentes).
   return String(text||'').replace(/\r\n?/g,'\n');
 }
+// ===== Tom / Afinação informados na criação da cifra =====
+const AFIN_PADRAO = 'E A D G B E';
+// 15 afinações mais usadas (cordas da 6ª para a 1ª)
+const AFINACOES = [
+  ['Padrão','E A D G B E'],['Drop D','D A D G B E'],['Meio tom abaixo (Eb)','Eb Ab Db Gb Bb Eb'],['Um tom abaixo (D)','D G C F A D'],
+  ['DADGAD','D A D G A D'],['Open G','D G D G B D'],['Open D','D A D F# A D'],['Open E','E B E G# B E'],['Open A','E A E A C# E'],
+  ['Open C','C G C G C E'],['Open Dm','D A D F A D'],['Double Drop D','D A D G B D'],['Drop C','C G C F A D'],['Drop C#','C# G# C# F# A# D#'],['Drop B','B F# B E G# C#']
+];
+const TONS_LISTA = ['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B','Cm','C#m','Dm','D#m','Ebm','Em','Fm','F#m','Gm','G#m','Am','A#m','Bbm','Bm'];
+function normalizaTom(t){
+  const m = /^\s*([A-Ga-g])\s*([#b♯♭]?)\s*(m|min|menor)?\s*$/.exec(String(t||'').replace(/♯/g,'#').replace(/♭/g,'b'));
+  if(!m) return '';
+  return m[1].toUpperCase() + m[2] + (m[3] ? 'm' : '');
+}
+function afinFormata(v){
+  const s = String(v||'').trim(); if(!s) return '';
+  const sh = s.replace(/♭/g,'b').replace(/♯/g,'#');
+  const toks = sh.match(/[A-Ga-g][#b]?/g);
+  const resto = sh.replace(/[A-Ga-g][#b]?/g,'').replace(/[\s,.\-\/]+/g,'');
+  if(!toks || resto!=='') return s;                         // texto livre: mostra como foi escrito
+  return toks.map(t=>t[0].toUpperCase()+(t[1]||'')).join(' ');
+}
+function afinExibir(v){ const f = afinFormata(v); return (!f || f===AFIN_PADRAO) ? '' : f; }   // só aparece quando difere da padrão
+function afinLinhaHtml(c, fontSizePx){
+  const a = afinExibir(c && c.afinacao); if(!a) return '';
+  return `<div class="afin-line" ${fontSizePx?`style="font-size:${fontSizePx}px"`:''}>Afinação: ${escapeHtml(a)}</div>`;
+}
+function afinCampoHtml(d){
+  const atual = afinFormata(d.afinacao);
+  const idx = AFINACOES.findIndex(a=>a[1]===atual);
+  const custom = !!atual && idx<0;
+  return `<select id="f_afin" onchange="afinMudou(this)" title="Afinação do violão/guitarra">
+      ${AFINACOES.map((a,i)=>`<option value="${i}" ${(!custom && (i===idx || (!atual && i===0)))?'selected':''}>${escapeHtml(a[0])} — ${escapeHtml(a[1])}</option>`).join('')}
+      <option value="x" ${custom?'selected':''}>Outra (digitar)…</option>
+    </select>
+    <input id="f_afin_txt" type="text" placeholder="Ex.: D A D G A D" value="${custom?escapeHtml(atual):''}" style="${custom?'':'display:none;'}margin-top:6px;" oninput="state.draft.afinacao=this.value">`;
+}
+function afinMudou(sel){
+  const d = state.draft; if(!d) return;
+  const txt = document.getElementById('f_afin_txt');
+  if(sel.value==='x'){ if(txt){ txt.style.display=''; txt.focus(); d.afinacao = txt.value; } return; }
+  if(txt) txt.style.display='none';
+  const a = AFINACOES[+sel.value]; d.afinacao = (a && a[1]!==AFIN_PADRAO) ? a[1] : '';
+}
+function tomCampoMudou(inp){
+  const d = state.draft; if(!d) return;
+  const v = inp.value.trim();
+  d.tom = v; d.tomManual = !!v;
+}
+function tomCampoSaiu(inp){
+  const d = state.draft; if(!d) return;
+  const v = inp.value.trim(); if(!v){ d.tom=''; d.tomManual=false; return; }
+  const n = normalizaTom(v);
+  if(!n){ showToast('Tom não reconhecido. Use algo como C, G, Am, F#m ou Bb.', true); inp.value=''; d.tom=''; d.tomManual=false; return; }
+  inp.value = n; d.tom = n; d.tomManual = true;
+}
 function detectTomFromText(corpo){
   const counts = {};
   (corpo||'').split('\n').forEach(line=>{
@@ -4572,13 +4655,14 @@ const DEFAULT_TAB_SKELETON = 'e|--------------------------------|\nB|-----------
 // `dados` (que pode conter um PDF em base64, quando o solo é enviado como
 // PDF em vez de tablatura) — senão o índice de solos teria o mesmo risco de
 // ficar lento/travar conforme mais solos em PDF forem cadastrados.
-const SOLO_INDEX_SELECT = 'id,titulo,destinatarios,artista,criado_em,criado_por_aluno';
+const SOLO_INDEX_SELECT = 'id,titulo,destinatarios,artista,criado_em,criado_por_aluno,foto_id:dados->>fotoId';
 async function loadSolosIndex(){
   if(!sb){ state.solosIndex = []; return; }
   try{
-    const { data, error } = await sb.from('solos').select(SOLO_INDEX_SELECT).order('criado_em', {ascending:true});
+    let { data, error } = await sb.from('solos').select(SOLO_INDEX_SELECT).order('criado_em', {ascending:true});
+    if(error){ const r2 = await sb.from('solos').select(SOLO_INDEX_SELECT.replace(',foto_id:dados->>fotoId','')).order('criado_em', {ascending:true}); data = r2.data; error = r2.error; }
     if(error) throw error;
-    state.solosIndex = (data||[]).map(r=>({ id:r.id, titulo:r.titulo||'', artista:r.artista||'', destinatarios:r.destinatarios||[], criadoEm: r.criado_em ? new Date(r.criado_em).getTime() : Date.now(), criadoPorAluno: !!r.criado_por_aluno }));
+    state.solosIndex = (data||[]).map(r=>({ id:r.id, titulo:r.titulo||'', artista:r.artista||'', destinatarios:r.destinatarios||[], criadoEm: r.criado_em ? new Date(r.criado_em).getTime() : Date.now(), criadoPorAluno: !!r.criado_por_aluno, fotoId: r.foto_id||'' }));
     state._soloKnownIds = new Set(state.solosIndex.map(s=>s.id));
   }catch(e){ console.error('Erro ao carregar solos', e); state._erroCarga=true; state.solosIndex=[]; }
 }
@@ -4669,7 +4753,7 @@ async function deleteMaterialRemote(id){
 // a forma de criar (escrever no editor ou subir um PDF). A tela de escrita não
 // repete esses campos — o nome pode ser trocado depois pelo lápis ao lado do título.
 function openNewSolo(){
-  state.novoSolo = {modo:'novo', titulo:'', artista:'', erro:''};
+  state.novoSolo = {modo:'novo', titulo:'', artista:'', erro:'', fotoId:''};
   render();
   setTimeout(()=>{ const el = document.getElementById('ns_titulo'); if(el) el.focus(); }, 40);
 }
@@ -4679,7 +4763,7 @@ function iniciarNovoSolo(fonte){
   const titulo = tituloCase(ns.titulo);
   if(!titulo){ ns.erro = 'Dê um nome ao solo.'; render(); setTimeout(()=>{ const el = document.getElementById('ns_titulo'); if(el) el.focus(); }, 30); return; }
   state.novoSolo = null;
-  state.soloDraft = {id:null, isNew:true, titulo, artista:tituloCase(ns.artista), tab:DEFAULT_TAB_SKELETON, tabV2:null, fonte, pdfData:null, pdfName:'', pdfLoading:false};
+  state.soloDraft = {id:null, isNew:true, fotoId:ns.fotoId||'', titulo, artista:tituloCase(ns.artista), tab:DEFAULT_TAB_SKELETON, tabV2:null, fonte, pdfData:null, pdfName:'', pdfLoading:false};
   if(SOLO_EDITOR_V2) teOpenDraft(state.soloDraft); // [Rodada 87] editor novo
   state.view = 'solo-editor';
   render();
@@ -4713,8 +4797,9 @@ function importarGpFaixa(i, totalFaixas){
   const base = _gpImport.arquivo.replace(/\.[^.]+$/, '');
   const titulo = (ns.titulo||'').trim() || r.titulo || base;
   const artista = (ns.artista||'').trim() || r.artista;
+  const fotoIdGp = ns.fotoId||'';
   state.novoSolo = null; _gpImport = null;
-  state.soloDraft = {id:null, isNew:true, titulo, artista, tab:DEFAULT_TAB_SKELETON, tabV2:r.doc, fonte:'tab', pdfData:null, pdfName:'', pdfLoading:false};
+  state.soloDraft = {id:null, isNew:true, fotoId:fotoIdGp, titulo, artista, tab:DEFAULT_TAB_SKELETON, tabV2:r.doc, fonte:'tab', pdfData:null, pdfName:'', pdfLoading:false};
   teOpenDraft(state.soloDraft);
   TE.dirty = true;
   if(totalFaixas > 1) r.avisos.unshift('O arquivo tinha ' + totalFaixas + ' pistas; só a primeira foi importada.');
@@ -4724,7 +4809,7 @@ function importarGpFaixa(i, totalFaixas){
 }
 function abrirNomeSolo(){
   const d = state.soloDraft; if(!d) return;
-  state.novoSolo = {modo:'editar', titulo:d.titulo||'', artista:d.artista||'', erro:''};
+  state.novoSolo = {modo:'editar', titulo:d.titulo||'', artista:d.artista||'', erro:'', fotoId:d.fotoId||''};
   render();
   setTimeout(()=>{ const el = document.getElementById('ns_titulo'); if(el) el.focus(); }, 40);
 }
@@ -4735,6 +4820,7 @@ function salvarNomeSolo(){
   ns.artista = tituloCase(ns.artista);
   if(titulo!==d.titulo || (ns.artista||'').trim()!==(d.artista||'')){ d.nomeAlterado = true; if(SOLO_EDITOR_V2 && TE.doc) TE.dirty = true; }
   d.titulo = titulo; d.artista = (ns.artista||'').trim();
+  if((ns.fotoId||'')!==(d.fotoId||'')){ d.fotoId = ns.fotoId||''; d.nomeAlterado = true; if(SOLO_EDITOR_V2 && TE.doc) TE.dirty = true; }
   state.novoSolo = null;
   render();
 }
@@ -4747,7 +4833,8 @@ function novoSoloModalHtml(){
       <h4 style="margin:0 0 14px;">${novo?'Novo solo':'Nome do solo'}</h4>
       <form onsubmit="event.preventDefault(); ${novo?"iniciarNovoSolo('tab')":'salvarNomeSolo()'}">
         <div class="login-field"><label>Nome do solo</label><input id="ns_titulo" type="text" placeholder="Ex: Sweet Child O' Mine (intro)" value="${escapeHtml(ns.titulo||'')}" oninput="capLive(this);state.novoSolo.titulo=this.value"></div>
-        <div class="login-field"><label>Artista ou banda</label><input id="ns_artista" type="text" placeholder="Opcional" value="${escapeHtml(ns.artista||'')}" oninput="capLive(this);state.novoSolo.artista=this.value"></div>
+        <div class="login-field"><label>Artista ou banda</label><input id="ns_artista" type="text" placeholder="Opcional" value="${escapeHtml(ns.artista||'')}" oninput="capLive(this);state.novoSolo.artista=this.value;fotoPickerRefresh('solo')"></div>
+        ${fotoPickerHtml('solo')}
         ${ns.erro?`<div class="ns-erro">${escapeHtml(ns.erro)}</div>`:''}
         ${novo && ns.carregando ? `
         <div class="ns-carregando">${ICON_HOURGLASS} Lendo o arquivo do Guitar Pro…</div>
@@ -4779,7 +4866,7 @@ async function openEditSolo(id, ev){
   if(ev) ev.stopPropagation();
   const d = await loadSoloDetail(id);
   if(!d) return;
-  state.soloDraft = {id, isNew:false, titulo:d.titulo, artista:d.artista, tab:d.tab||DEFAULT_TAB_SKELETON, tabV2: d.tabV2||null, criadoEm:d.criadoEm, fonte: d.fonte||'tab', pdfData: d.pdfData||null, pdfName: d.pdfName||'', pdfLoading:false};
+  state.soloDraft = {id, isNew:false, fotoId:d.fotoId||'', titulo:d.titulo, artista:d.artista, tab:d.tab||DEFAULT_TAB_SKELETON, tabV2: d.tabV2||null, criadoEm:d.criadoEm, fonte: d.fonte||'tab', pdfData: d.pdfData||null, pdfName: d.pdfName||'', pdfLoading:false};
   if(SOLO_EDITOR_V2) teOpenDraft(state.soloDraft); // [Rodada 87] converte solo antigo (texto) se preciso
   state.view = 'solo-editor';
   render();
@@ -4892,8 +4979,8 @@ async function saveSoloDraft(){
   // professor (professorSolosTabHtml() exclui esses itens), só no perfil daquele
   // aluno específico. `criadoPorAluno` é fixado na criação e preservado nas edições.
   const criadoPorAluno = d.isNew ? (!state.professorMode || !!state.professorMode.email) : !!(existingFull.criadoPorAluno || existingMeta.criadoPorAluno); // [Rodada 103] idem cifras
-  const full = Object.assign({}, existingFull, {id, titulo, artista, tab, tabV2, criadoEm, fonte, pdfData: fonte==='pdf'?d.pdfData:null, pdfName: fonte==='pdf'?d.pdfName:'', destinatarios, criadoPorAluno});
-  const meta = Object.assign({}, existingMeta, {id, titulo, artista, criadoEm, destinatarios, criadoPorAluno});
+  const full = Object.assign({}, existingFull, {id, titulo, artista, fotoId: d.fotoId||'', tab, tabV2, criadoEm, fonte, pdfData: fonte==='pdf'?d.pdfData:null, pdfName: fonte==='pdf'?d.pdfName:'', destinatarios, criadoPorAluno});
+  const meta = Object.assign({}, existingMeta, {id, titulo, artista, fotoId: d.fotoId||'', criadoEm, destinatarios, criadoPorAluno});
   if(d.isNew){ state.solosIndex.push(meta); } else { const idx=state.solosIndex.findIndex(s=>s.id===id); if(idx>=0) state.solosIndex[idx]=meta; else state.solosIndex.push(meta); }
   state.solosDetailCache[id] = full;
   if(d.isNew && state.solPastaAberta && cifPodeGerenciar() && !criadoPorAluno && solPastaNome(state.solPastaAberta)){ state.config.solosPastaMap = state.config.solosPastaMap || {}; state.config.solosPastaMap[id] = state.solPastaAberta; saveConfigEscola(); }
@@ -8384,6 +8471,109 @@ function canvasToWebpDataUrl(canvas, q){
   if(!url || url.indexOf('data:image/webp') !== 0) url = canvas.toDataURL('image/jpeg', Math.max(q, 0.85));
   return url;
 }
+// ===== Fotos de artistas (cifras e solos) =====
+// Banco: state.config.fotosArtistas[chave-do-artista] = [{id, url}] (url = imagem 200x200 em WebP, ~3-7 KB).
+// Cada cifra/solo guarda só o `fotoId` (dentro de `dados`); a lista busca a imagem no banco pelo id.
+const FOTO_ART_PX = 200;
+function fotoArtistaChave(nome){
+  const k = String(nome||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+  return k || '__sem_artista__';
+}
+function fotosArtistas(){ state.config = state.config || {}; return (state.config.fotosArtistas = state.config.fotosArtistas || {}); }
+function fotosDoArtista(nome){ return fotosArtistas()[fotoArtistaChave(nome)] || []; }
+let _fotoMapa = null, _fotoMapaRef = null, _fotoMapaN = -1;
+function fotoUrlDe(id){
+  if(!id) return '';
+  const lib = (state.config && state.config.fotosArtistas) || null; if(!lib) return '';
+  let n = 0; for(const k in lib) n += lib[k].length;
+  if(!_fotoMapa || _fotoMapaRef!==lib || _fotoMapaN!==n){
+    _fotoMapa = {}; for(const k in lib) lib[k].forEach(f=>{ _fotoMapa[f.id] = f.url; });
+    _fotoMapaRef = lib; _fotoMapaN = n;
+  }
+  return _fotoMapa[id] || '';
+}
+const fotoBytes = u=>Math.round((u.length - u.indexOf(',') - 1)*3/4);
+// Encolhe ao máximo: WebP (o formato mais leve que todo navegador/celular exibe) baixando a qualidade até ~6,5 KB; sem WebP, JPEG.
+function fotoComprimirCanvas(cv){
+  const alvo = 6500;
+  const tenta = (tipo,q)=>{ try{ const u = cv.toDataURL(tipo,q); return u.indexOf('data:'+tipo)===0 ? u : ''; }catch(e){ return ''; } };
+  let melhor = '';
+  for(const q of [0.8,0.7,0.6,0.5,0.4,0.3]){ const u = tenta('image/webp',q); if(!u) break; melhor = u; if(fotoBytes(u)<=alvo) return u; }
+  if(melhor) return melhor;
+  for(const q of [0.75,0.6,0.5,0.4,0.3]){ const u = tenta('image/jpeg',q); if(u){ melhor = u; if(fotoBytes(u)<=alvo) break; } }
+  return melhor || cv.toDataURL('image/png');
+}
+function fotoCtxObj(ctx){ return ctx==='solo' ? state.novoSolo : state.draft; }
+function fotoPodeEditar(){ return souProfessor(); }
+function fotoPickerInner(ctx){
+  const o = fotoCtxObj(ctx); if(!o) return '';
+  const fotos = fotosDoArtista(o.artista);
+  const padraoId = fotos[0] ? fotos[0].id : '';
+  const sel = o.fotoId || padraoId;                       // sem escolha própria = usa a padrão do artista
+  const icone = ctx==='solo' ? NAV_ICON_SOLOS : ICON_NOTE;
+  const nome = (o.artista||'').trim();
+  const tiles = fotos.map((f,i)=>`<div class="foto-t-wrap"><button type="button" class="foto-t ${sel===f.id?'on':''}" title="${i===0?'Foto padrão do artista (vale para todas as músicas dele)':'Usar esta foto só nesta música'}" onclick="fotoEscolher('${ctx}','${i===0?'':f.id}')"><img src="${f.url}" alt="">${i===0?'<span class="foto-pad">Padrão</span>':''}</button><button type="button" class="foto-x" title="Remover esta foto do banco de ${escapeHtml(nome||'fotos')}" onclick="fotoRemover('${ctx}','${f.id}')">×</button></div>`).join('');
+  const dica = !nome ? 'Preencha o artista para guardar as fotos no banco dele.'
+    : !fotos.length ? 'Nenhuma foto de <b>'+escapeHtml(nome)+'</b> ainda. A primeira que você enviar vira a <b>padrão</b> de todas as músicas dele.'
+    : 'A foto <b>Padrão</b> de <b>'+escapeHtml(nome)+'</b> vale para todas as músicas dele. Para esta música usar outra, clique nela ou use + para enviar uma nova.';
+  return `<div class="foto-tiles">
+      ${fotos.length ? '' : `<button type="button" class="foto-t on" title="Sem foto (usa o ícone)" onclick="fotoEscolher('${ctx}','')">${icone}</button>`}
+      ${tiles}
+      <button type="button" class="foto-t foto-add" title="Enviar uma foto nova${nome?' de '+escapeHtml(nome):''}" onclick="document.getElementById('foto_file_${ctx}').click()">+</button>
+      <input type="file" id="foto_file_${ctx}" accept="image/*" style="display:none" onchange="fotoArquivo(this,'${ctx}')">
+    </div>
+    <div class="foto-dica">${dica}</div>`;
+}
+function fotoPickerHtml(ctx){
+  if(!fotoPodeEditar()) return '';
+  return `<div class="field foto-field"><label>Foto (opcional) — aparece na lista no lugar do ícone</label><div class="foto-picker" id="fotoPicker_${ctx}">${fotoPickerInner(ctx)}</div></div>`;
+}
+function fotoPickerRefresh(ctx){
+  const o = fotoCtxObj(ctx); if(!o) return;
+  if(o.fotoId && !fotosDoArtista(o.artista).some(f=>f.id===o.fotoId)) o.fotoId = '';   // trocou de artista: a foto escolhida era de outro
+  const el = document.getElementById('fotoPicker_'+ctx); if(el) el.innerHTML = fotoPickerInner(ctx);
+}
+function fotoEscolher(ctx, id){ const o = fotoCtxObj(ctx); if(!o) return; o.fotoId = id||''; fotoPickerRefresh(ctx); }
+async function fotoArquivo(input, ctx){
+  const file0 = input.files && input.files[0]; input.value = ''; if(!file0) return;
+  if(file0.size > IMAGE_UPLOAD_MAX_BYTES){ showToast('Imagem muito grande (máximo 20MB).', true); return; }
+  const file = await normalizeImageFile(file0);
+  avatarAbrirCorte(file, {destino:'artista', ctx});
+}
+async function fotoSalvaNova(ctx, url){
+  const o = fotoCtxObj(ctx); if(!o) return;
+  const lista = (fotosArtistas()[fotoArtistaChave(o.artista)] = fotosArtistas()[fotoArtistaChave(o.artista)] || []);
+  const eraVazio = lista.length===0;
+  let f = lista.find(x=>x.url===url);
+  if(!f){ f = {id: uid(), url}; lista.push(f); }
+  _fotoMapa = null;
+  o.fotoId = (eraVazio || lista[0]===f) ? '' : f.id;     // a 1ª foto do artista é a padrão: todas as músicas dele a usam sem precisar de escolha própria
+  render();
+  const ok = await saveConfigEscola();
+  const kb = (fotoBytes(url)/1024).toFixed(1).replace('.',',');
+  showToast(ok===false ? 'A foto está na tela, mas não consegui gravar no banco agora. Tente de novo.' : (eraVazio ? 'Foto padrão de '+((o.artista||'').trim()||'fotos')+' salva ('+kb+' KB): vale para todas as músicas dele.' : 'Foto salva ('+kb+' KB) no banco de '+((o.artista||'').trim()||'fotos')+'.'), ok===false);
+}
+async function fotoRemover(ctx, id){
+  const o = fotoCtxObj(ctx); if(!o) return;
+  const nome = (o.artista||'').trim() || 'este artista';
+  if(!(await customConfirm('Remover esta foto do banco de '+nome+'? As músicas que a usam passam para a foto padrão do artista (ou voltam ao ícone, se não sobrar nenhuma).'))) return;
+  const k = fotoArtistaChave(o.artista), lib = fotosArtistas();
+  lib[k] = (lib[k]||[]).filter(f=>f.id!==id); if(!lib[k].length) delete lib[k];
+  if(o.fotoId===id) o.fotoId = '';
+  _fotoMapa = null;
+  render();
+  const ok = await saveConfigEscola();
+  showToast(ok===false ? 'Removida da tela, mas não consegui gravar agora. Tente de novo.' : 'Foto removida do banco.', ok===false);
+}
+// foto da música: a escolhida nela; senão a padrão (1ª) do artista; senão o ícone
+function fotoEfetivaUrl(item){
+  if(!item) return '';
+  return fotoUrlDe(item.fotoId) || ((fotosDoArtista(item.artista)[0]||{}).url||'');
+}
+function avatarFoto(item, icone){
+  const u = fotoEfetivaUrl(item);
+  return u ? `<img class="foto-av" src="${u}" alt="" loading="lazy" decoding="async" draggable="false">` : icone;
+}
 const IMAGE_UPLOAD_MAX_BYTES = 20*1024*1024;
 function readImageSquareDataUrl(file, size, cb){
   if(!file) return;
@@ -8478,6 +8668,9 @@ async function handleAvatarUpload(input){
   const file0 = input.files[0]; if(!file0) return;
   if(file0.size > IMAGE_UPLOAD_MAX_BYTES){ showToast('Imagem muito grande (máximo 20MB).', true); return; }
   const file = await normalizeImageFile(file0);
+  avatarAbrirCorte(file, null);
+}
+function avatarAbrirCorte(file, extra){
   const reader = new FileReader();
   reader.onload = ()=>{
     const img = new Image();
@@ -8492,7 +8685,7 @@ async function handleAvatarUpload(input){
         imgSrc: reader.result, naturalW: img.width, naturalH: img.height,
         viewportSize: AVATAR_CROP_VIEWPORT, minScale, scale: minScale,
         offsetX: (AVATAR_CROP_VIEWPORT-dispW)/2, offsetY: (AVATAR_CROP_VIEWPORT-dispH)/2,
-        dragging:false
+        dragging:false, ...(extra||{})
       };
       render();
       syncAvatarCropViewportSize();
@@ -8590,9 +8783,11 @@ function confirmAvatarCrop(){
   const canvas = document.createElement('canvas');
   // 380px = maior tamanho exibido hoje (avatar de 190px) x2 pra telas retina.
   // Salvo em WebP pra ocupar o mínimo possível de espaço no banco.
-  const OUT = 380;
+  const paraArtista = m.destino==='artista';
+  const OUT = paraArtista ? FOTO_ART_PX : 380;          // foto de artista: 200x200
   canvas.width = OUT; canvas.height = OUT;
   const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   const img = new Image();
   img.onload = ()=>{
     const vp = m.viewportSize || AVATAR_CROP_VIEWPORT;
@@ -8600,6 +8795,7 @@ function confirmAvatarCrop(){
     const srcY = -m.offsetY / m.scale;
     const srcSize = vp / m.scale;
     ctx.drawImage(img, srcX, srcY, srcSize, srcSize, 0, 0, OUT, OUT);
+    if(paraArtista){ state.avatarCropModal = null; fotoSalvaNova(m.ctx, fotoComprimirCanvas(canvas)); return; }
     const dataUrl = canvasToWebpDataUrl(canvas, 0.82);
     state.perfilFotoDraft = dataUrl;
     state.avatarCropModal = null;
@@ -11628,17 +11824,18 @@ function closeMobileMenu(){ if(!state.mobileMenuOpen) return; state.mobileMenuOp
 // — colunas reais, nunca `dados->campo`, pro índice de cifras não ficar
 // sujeito ao mesmo risco de travar conforme cifras em PDF (`corpo`/`pdfData`
 // dentro de `dados`) se acumularem.
-const CIFRA_INDEX_SELECT = 'id,titulo,destinatarios,artista,tom,tipo,memorizada,dificuldade,capo,tirada_de_ouvido,ritmos,criado_em,criado_por_aluno';
+const CIFRA_INDEX_SELECT = 'id,titulo,destinatarios,artista,tom,tipo,memorizada,dificuldade,capo,tirada_de_ouvido,ritmos,criado_em,criado_por_aluno,foto_id:dados->>fotoId';
 async function loadCifraIndex(){
   if(!sb){ state.cifraIndex = []; return; }
   try{
-    const { data, error } = await sb.from('cifras').select(CIFRA_INDEX_SELECT).order('criado_em', {ascending:true});
+    let { data, error } = await sb.from('cifras').select(CIFRA_INDEX_SELECT).order('criado_em', {ascending:true});
+    if(error){ const r2 = await sb.from('cifras').select(CIFRA_INDEX_SELECT.replace(',foto_id:dados->>fotoId','')).order('criado_em', {ascending:true}); data = r2.data; error = r2.error; }
     if(error) throw error;
     state.cifraIndex = (data||[]).map(r=>({
       id:r.id, titulo:r.titulo||'', artista:r.artista||'', tom:r.tom||'', tipo:r.tipo||'texto',
       memorizada:!!r.memorizada, dificuldade:r.dificuldade||0, capo:r.capo||0, tiradaDeOuvido:!!r.tirada_de_ouvido,
       ritmos:r.ritmos||[], destinatarios:r.destinatarios||[], criadoEm: r.criado_em ? new Date(r.criado_em).getTime() : Date.now(),
-      criadoPorAluno: !!r.criado_por_aluno
+      criadoPorAluno: !!r.criado_por_aluno, fotoId: r.foto_id||''
     }));
     state._cifraKnownIds = new Set(state.cifraIndex.map(c=>c.id));
   }catch(e){ console.error('Erro ao carregar repertório', e); state._erroCarga=true; state.cifraIndex=[]; }
@@ -11702,7 +11899,8 @@ async function aplicarRitmoDasPastas(){
 
 async function saveDetail(id, obj){
   if(obj && typeof obj.corpo==='string') obj.corpo = normalizaColchetes(obj.corpo);
-  if(obj && !obj.criadoTs && state._cifraKnownIds && !state._cifraKnownIds.has(id)) obj.criadoTs = Date.now();   // cifra nova: marca quando nasceu (vale para o "padrão das próximas cifras")
+  if(obj && !obj.criadoTs && state._cifraKnownIds && !state._cifraKnownIds.has(id)) obj.criadoTs = Date.now();
+  if(obj && !obj.criadoTs) delete obj.criadoTs;   // cifra nova: marca quando nasceu (vale para o "padrão das próximas cifras")
   if(!sb) return false;
   try{
     await insertOrUpdate('cifras', '_cifraKnownIds', id, {
@@ -13111,7 +13309,7 @@ function professorSolosTabHtml(){
             return `
             <div class="cifra-row ${selecting?'select-row':''} ${sel?'selected':''}" onclick="${selecting?`toggleSelectItem('${s.id}')`:`professorOpenSolo('${s.id}')`}" ${selecting?'':`oncontextmenu="openItemContextMenu(event,'solo','${s.id}')"`} ${solDragAtrs(s.id)}>
               ${selecting?`<input type="checkbox" class="row-check" data-id="${s.id}" ${sel?'checked':''} onclick="event.stopPropagation();toggleSelectItem('${s.id}')">`:''}
-              <div class="avatar">${NAV_ICON_SOLOS}</div>
+              <div class="avatar">${avatarSolo(s)}</div>
               <div class="info">
                 <div class="tit">${escapeHtml(titleCase(s.titulo))}</div>
                 <div class="art">${escapeHtml(titleCase(s.artista||''))}</div>
@@ -13953,7 +14151,7 @@ function pdfRodape(doc, n, logo, fonte, marginX, pageW){
   }
   op(1);
   if(logo && logo.w && logo.h){
-    const lw = Math.min(60, 10.5*logo.w/logo.h), lh = lw*logo.h/logo.w;
+    const lw = Math.min(45, 7.875*logo.w/logo.h), lh = lw*logo.h/logo.w;
     op(0.9); doc.addImage(logo.url, 'PNG', marginX, H-9.2-lh/2, lw, lh); op(1);
   }
   const corNum = (logo && logo.cor) || [95,95,95];       // mesma cor da logo
@@ -14010,6 +14208,13 @@ async function construirPdfCifra(o){
       const tomTxt = c.tom ? 'Tom: '+tomSoante+(capo?' (com forma de '+tomAtual+')':'') : '';
       if(tomTxt){ doc.setFont(uiFont,'normal'); doc.setFontSize(11); doc.setTextColor(130,130,130); doc.text((art?'   ·   ':'')+tomTxt, xa, y); }
       y += capo ? 8 : 11;
+    }
+    {
+      const afin = afinExibir(c.afinacao);
+      if(afin){
+        doc.setFont(monoFont,'normal'); doc.setFontSize(Math.min(11, opts.size||10)); doc.setTextColor(130,130,130);
+        doc.text('Afinação: '+afin, marginX, y - (capo ? 8 : 11) + 6); y += 6;
+      }
     }
     if(capo){
       doc.setFont(uiFont,'bold'); doc.setFontSize(10); doc.setTextColor(191,98,44);
@@ -14154,7 +14359,7 @@ async function exportPdf(o){
 function maxPdfBytes(){ return HAS_CLAUDE_STORAGE ? Math.floor(3.6*1024*1024) : (HAS_IDB ? 60*1024*1024 : 3*1024*1024); }
 async function openNewCifra(){
   logDebug('Nova cifra clicado');
-  state.draft = {id:null, isNew:true, fonte:'texto', titulo:'', artista:'', ritmos:[], ritmoOutro:'', ritmoOutroChecked:false, corpo:'', pdfData:null, pdfName:'', chordOverrides:{}, capo:0, destinatarios:[], youtubeUrl:''};
+  state.draft = {id:null, isNew:true, fonte:'texto', titulo:'', artista:'', ritmos:[], ritmoOutro:'', ritmoOutroChecked:false, corpo:'', pdfData:null, pdfName:'', chordOverrides:{}, capo:0, destinatarios:[], youtubeUrl:'', fotoId:'', tom:'', tomManual:false, afinacao:''};
   render();
 }
 async function openEditCifra(id, ev){
@@ -14169,7 +14374,7 @@ async function openEditCifra(id, ev){
     ritmoOutro: customizados.join(', '), ritmoOutroChecked: customizados.length>0, criadoEm: d.criadoEm,
     memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, corpo: d.corpo||'',
     pdfData: d.pdfData||null, pdfName: d.pdfName||'', chordOverrides: {...(d.chordOverrides||{})}, capo: d.capo||0, destinatarios: d.destinatarios||[],
-    youtubeUrl: d.youtubeUrl||'', criadoPorAluno: d.criadoPorAluno||false};
+    youtubeUrl: d.youtubeUrl||'', criadoPorAluno: d.criadoPorAluno||false, fotoId: d.fotoId||'', criadoTs: d.criadoTs||0, tom: d.tom||'', tomManual: !!d.tomManual, afinacao: d.afinacao||''};
   render();
 }
 function closeDraft(){ state.draft=null; render(); }
@@ -15577,6 +15782,7 @@ function renderCifraEditor(app){
           <input id="f_titulo" class="ce-in ce-in-tit" placeholder="Nome da música" value="${escapeHtml(d.titulo||'')}" oninput="state.draft.titulo=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('f_artista').focus();}">
           <input id="f_artista" class="ce-in ce-in-art" placeholder="Artista ou banda" value="${escapeHtml(d.artista||'')}" oninput="state.draft.artista=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();}">
         </div>
+        ${afinLinhaHtml(d, (15.5*state.fontScale).toFixed(1))}
         <div class="ce-detalhes-atalho"><button type="button" class="btn-ghost btn-small" onclick="ceAbrirDetalhes()">Editar detalhes</button></div>
         <div class="ce-dica no-print">Clique no texto para editar a letra. <b>Arraste os acordes</b> para os lados; com <b>Shift + arrastar</b>, mova também todos os acordes à direita. Duplo clique num acorde renomeia todas as ocorrências dele; numa área vazia da linha de acordes cria um novo. Botão direito num acorde: excluir. Os diagramas ficam abaixo da cifra; use os botões para escolher modelos ou desenhar posições personalizadas. Para criar acordes numa linha de letra, clique nela e use <b>Ctrl+Enter</b>.</div>
         <div class="cifra-body ce-body" id="ceBody" style="font-size:${fontSizePx}px" oninput="ceInput(event)" onkeydown="ceKeydown(event)" onpaste="cePaste(event)" onfocusout="ceFocusOut(event)" onpointerdown="cvDown(event)" ondblclick="ceDbl(event)" oncontextmenu="ceCtx(event)">${ceBodyHtml()}</div>
@@ -16125,19 +16331,19 @@ async function submitDraft(ev){
     // de uma música ao salvar uma edição feita pelo aluno.
     const youtubeUrl = state.professorMode ? (document.getElementById('f_youtube') ? document.getElementById('f_youtube').value.trim() : (d.youtubeUrl||'').trim()) : (d.youtubeUrl||'');
     if(d.fonte==='pdf'){
-      full = {id, titulo, artista, tom:'', ritmos, criadoEm, tipo:'pdf', pdfData:d.pdfData, pdfName:d.pdfName, memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, chordOverrides: d.chordOverrides||{}, capo:0, destinatarios, youtubeUrl, criadoPorAluno};
-      meta = {id, titulo, artista, tom:'', ritmos, criadoEm, tipo:'pdf', memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, capo:0, destinatarios, criadoPorAluno};
+      full = {id, titulo, artista, tom:'', ritmos, criadoEm, fotoId: d.fotoId||'', criadoTs: d.criadoTs||0, tipo:'pdf', pdfData:d.pdfData, pdfName:d.pdfName, memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, chordOverrides: d.chordOverrides||{}, capo:0, destinatarios, youtubeUrl, criadoPorAluno};
+      meta = {id, titulo, artista, tom:'', ritmos, criadoEm, fotoId: d.fotoId||'', tipo:'pdf', memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, capo:0, destinatarios, criadoPorAluno};
     } else {
       const corpoEditor = (CE.draft===state.draft && ceAtivo()) ? ceSincronizarDom() : null;
       const corpo = corpoEditor!==null ? corpoEditor : dedupeEchoedLyrics(draftCorpoAtual());   // sincroniza a última edição visível antes de persistir
       d.corpo = corpo;
-      const tom = detectTomFromText(corpo);
-      // O capotraste não é mais definido aqui — fica só no menu lateral da própria
-      // cifra (rail-compact-row "Capotraste", chamando setCapo()), então preserva
-      // o valor que já estava salvo.
+      // Tom: o que o professor/aluno informou no campo; vazio = detectado pelos acordes da cifra.
+      const tomInformado = d.tomManual ? normalizaTom(d.tom) : '';
+      const tom = tomInformado || detectTomFromText(corpo);
       const capo = d.capo||0;
-      full = {id, titulo, artista, tom, ritmos, criadoEm, tipo:'texto', corpo, memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, chordOverrides: d.chordOverrides||{}, capo, destinatarios, youtubeUrl, criadoPorAluno};
-      meta = {id, titulo, artista, tom, ritmos, criadoEm, tipo:'texto', memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, capo, destinatarios, criadoPorAluno};
+      const afinacao = afinFormata(d.afinacao);
+      full = {id, titulo, artista, tom, tomManual: !!tomInformado, afinacao: afinExibir(afinacao) ? afinacao : '', ritmos, criadoEm, fotoId: d.fotoId||'', criadoTs: d.criadoTs||0, tipo:'texto', corpo, memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, chordOverrides: d.chordOverrides||{}, capo, destinatarios, youtubeUrl, criadoPorAluno};
+      meta = {id, titulo, artista, tom, ritmos, criadoEm, fotoId: d.fotoId||'', tipo:'texto', memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, capo, destinatarios, criadoPorAluno};
     }
 
     // Persiste primeiro. Só fecha o editor e atualiza a versão pronta depois que
@@ -16414,7 +16620,10 @@ const RITMO_ICON = {
   'Valsa': ICON_NOTE,
 };
 function avatarFor(c){
-  return ICON_NOTE;
+  return avatarFoto(c, ICON_NOTE);
+}
+function avatarSolo(s){
+  return avatarFoto(s, NAV_ICON_SOLOS);
 }
 
 // ---------- render helpers ----------
@@ -18100,7 +18309,7 @@ function renderApp(){
               return `
               <div class="cifra-row ${selecting?'select-row':''} ${sel?'selected':''}" onclick="${selecting?`toggleSelectItem('${s.id}')`:`openSoloViewer('${s.id}')`}" ${selecting?'':`oncontextmenu="openItemContextMenu(event,'solo','${s.id}')"`} ${ehAreaProfessorRaiz?solDragAtrs(s.id):''}>
                 ${selecting?`<input type="checkbox" class="row-check" data-id="${s.id}" ${sel?'checked':''} onclick="event.stopPropagation();toggleSelectItem('${s.id}')">`:''}
-                <div class="avatar">${NAV_ICON_SOLOS}</div>
+                <div class="avatar">${avatarSolo(s)}</div>
                 <div class="info">
                   <div class="tit">${escapeHtml(titleCase(s.titulo))}</div>
                   <div class="art">${escapeHtml(titleCase(s.artista||''))}</div>
@@ -18357,7 +18566,7 @@ function renderApp(){
       </div>
       ${state.perfilDraft ? perfilEditModalHtml() : ''}
       ${state.profileSectionEdit ? sectionEditModalHtml() : ''}
-      ${state.avatarCropModal ? avatarCropModalHtml() : ''}
+      ${(state.avatarCropModal && state.avatarCropModal.destino!=='artista') ? avatarCropModalHtml() : ''}
     `;
     // Animação de entrada do gráfico (pedido do usuário em 06/09/2026: "como
     // se cada marcador subisse de forma lenta ao número de destino") — só ao
@@ -18531,7 +18740,7 @@ function renderApp(){
         <div class="cifra-col">
           <div id="ytVideoSpacer" class="yt-video-spacer no-print"></div>
           <div class="viewer-title"><h2>${escapeHtml(titleCase(c.titulo))}</h2>
-            <div class="art">${escapeHtml(titleCase(c.artista||''))}</div></div>
+            <div class="art">${escapeHtml(titleCase(c.artista||''))}</div>${afinLinhaHtml(c, fontSizePx)}</div>
           ${capo?`<div class="capo-note">Capotraste na ${capo}ª casa — tom: ${escapeHtml(tomSoante)} (com forma de ${escapeHtml(tomAtual)})</div>`:''}
           ${cifraBodyHtml}
         </div>
@@ -18562,6 +18771,7 @@ function renderApp(){
 
 function dialogsHtml(){
   let html = '';
+  if(state.avatarCropModal && state.avatarCropModal.destino==='artista') html += avatarCropModalHtml();
   if(state.bulk) html += bulkModalHtml();
   if(state.cifPastaModal) html += cifPastaModalHtml();
   if(state.cifMover) html += cifMoverModalHtml();
@@ -18687,7 +18897,7 @@ function avatarCropModalHtml(){
   if(!m) return '';
   const zoomVal = (m.scale/m.minScale).toFixed(2);
   return `
-  <div class="modal-bg">
+  <div class="modal-bg${m.destino==='artista'?' modal-bg-top':''}">
     <div class="modal" style="max-width:360px;text-align:center;">
       <h3 style="margin-top:0;">Ajustar foto</h3>
       <p class="hint" style="margin-top:-6px;">Arraste para posicionar e use o controle para dar zoom.</p>
@@ -18699,7 +18909,7 @@ function avatarCropModalHtml(){
       <input type="range" min="1" max="3" step="0.01" value="${zoomVal}" oninput="changeAvatarZoom(this.value)" style="width:100%;margin-top:16px;">
       <div class="form-actions">
         <button type="button" class="btn-ghost" onclick="cancelAvatarCrop()">Cancelar</button>
-        <button type="button" class="btn" onclick="confirmAvatarCrop()">Usar essa foto</button>
+        <button type="button" class="btn" onclick="confirmAvatarCrop()">${m.destino==='artista'?'Salvar foto':'Usar essa foto'}</button>
       </div>
     </div>
   </div>`;
@@ -18855,8 +19065,15 @@ function draftFormBodyHtml(d){
   return `
         <div class="row2">
           <div class="field"><label>Nome da música</label><input id="f_titulo" value="${escapeHtml(d.titulo||'')}" oninput="state.draft.titulo=this.value"></div>
-          <div class="field"><label>Artista ou banda</label><input id="f_artista" value="${escapeHtml(d.artista||'')}" oninput="state.draft.artista=this.value"></div>
+          <div class="field"><label>Artista ou banda</label><input id="f_artista" value="${escapeHtml(d.artista||'')}" oninput="state.draft.artista=this.value;fotoPickerRefresh('cifra')"></div>
         </div>
+        ${fotoPickerHtml('cifra')}
+
+        ${d.fonte==='texto' ? `<div class="nc-meta">
+          <div class="field"><label>Tom da música</label><input id="f_tom" list="tomLista" placeholder="Automático" autocomplete="off" value="${escapeHtml(d.tom||'')}" oninput="tomCampoMudou(this)" onchange="tomCampoSaiu(this)" onblur="tomCampoSaiu(this)"><datalist id="tomLista">${TONS_LISTA.map(t=>`<option value="${t}"></option>`).join('')}</datalist></div>
+          <div class="field"><label>Capotraste</label><select id="f_capo" onchange="state.draft.capo=parseInt(this.value,10)||0"><option value="0" ${!d.capo?'selected':''}>Sem</option>${Array.from({length:11},(_,i)=>i+1).map(n=>`<option value="${n}" ${d.capo===n?'selected':''}>${n}ª casa</option>`).join('')}</select></div>
+          <div class="field nc-meta-afin"><label>Afinação</label>${afinCampoHtml(d)}</div>
+        </div>` : ''}
 
         ${d.fonte==='texto' ? '' : draftRitmosHtml(d, true)}
 
@@ -18866,7 +19083,7 @@ function draftFormBodyHtml(d){
             ${draftRitmosHtml(d, true)}
             <div class="nc-tools-dir">
               <button type="button" class="btn-ghost cv-limpar" onclick="limparCifra()" title="Remove marcações como [Refrão] e [Primeira Parte] (mantém [Intro] e [2x]) e TODOS os caracteres ocultos ou invisíveis da cifra inteira">Limpar cifra</button>
-              <button type="button" class="btn-ghost cv-limpar" onclick="moverAcordesAlternando()" title="Move cada acorde da cifra 1 caractere: o 1º para a esquerda, o 2º para a direita, o 3º para a esquerda… alternando em toda a cifra">Mover acordes</button>
+              ${souProfessor() ? `<button type="button" class="btn-ghost cv-limpar" onclick="moverAcordesAlternando()" title="Move cada acorde da cifra 1 caractere: o 1º para a esquerda, o 2º para a direita, o 3º para a esquerda… alternando em toda a cifra">Mover acordes</button>` : ''}
             </div>
           </div>
           <div style="position:relative;">
