@@ -610,6 +610,15 @@
   .cifra-row:hover{background:var(--bg-panel);}
   .cifra-row .avatar{width:38px;height:38px;border-radius:8px;background:var(--bg-panel-2);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
   .cifra-row .avatar svg{width:19px;height:19px;}
+  .nc-nivel{display:flex;align-items:center;gap:10px;}
+  .nc-nivel-lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
+  .nc-nivel-stars{display:inline-flex;gap:2px;}
+  .nivel-star{background:none;border:none;padding:0 1px;font-size:22px;line-height:1;color:var(--border);cursor:pointer;font-family:inherit;}
+  .nivel-star.on{color:var(--accent);}
+  .nivel-star:hover{transform:scale(1.15);}
+  .row-nivel{display:inline-flex;gap:1px;font-size:12px;line-height:1;margin-right:10px;white-space:nowrap;}
+  .row-nivel .on{color:var(--accent);} .row-nivel .off{color:var(--border);}
+  @media(max-width:520px){ .row-nivel{font-size:10px;margin-right:6px;} }
   .afin-line{font-family:'Roboto Mono',ui-monospace,Menlo,Consolas,monospace;color:var(--muted);font-size:14px;margin-top:6px;}
   .nc-meta{display:grid;grid-template-columns:200px 170px 150px 250px;gap:14px;margin:0 0 4px;}
   .nc-meta + .field{margin-top:0;}
@@ -802,6 +811,7 @@
   .nc-tools-dir{margin-left:auto;display:flex;align-items:center;gap:6px;}
   .nc-ritmo{max-width:240px;}
   .modal-bg.modal-bg-top{z-index:85;}
+  .modal-bg.modal-bg-top.modal-bg-strong{z-index:85;}
   .foto-tiles{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
   .foto-t-wrap{position:relative;}
   .foto-t{width:56px;height:56px;border-radius:12px;border:2px solid transparent;background:var(--bg-panel-2);color:var(--accent);padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;font-family:inherit;}
@@ -2806,6 +2816,19 @@ function afinMudou(sel){
   if(sel.value==='x'){ if(txt){ txt.style.display=''; txt.focus(); d.afinacao = txt.value; } return; }
   if(txt) txt.style.display='none';
   const a = AFINACOES[+sel.value]; d.afinacao = (a && a[1]!==AFIN_PADRAO) ? a[1] : '';
+}
+// ===== Nível de dificuldade da cifra (1 a 5 estrelas; definido só pelo professor) =====
+function nivelCifra(c){ return Math.max(0, Math.min(5, parseInt(c && c.nivel, 10) || 0)); }
+function nivelEstrelas(n){ return [1,2,3,4,5].map(i=>`<span class="${i<=n?'on':'off'}">★</span>`).join(''); }
+function nivelRowHtml(c){ const n = nivelCifra(c); return n ? `<span class="row-nivel" title="Dificuldade: ${n} de 5">${nivelEstrelas(n)}</span>` : ''; }
+function nivelCampoHtml(d){
+  if(!souProfessor()) return '';
+  return `<div class="nc-nivel"><span class="nc-nivel-lbl">Dificuldade</span><span class="nc-nivel-stars">${[1,2,3,4,5].map(i=>`<button type="button" class="nivel-star ${i<=(d.nivel||0)?'on':''}" title="${i} de 5 — clique de novo para limpar" onclick="nivelSet(${i})">★</button>`).join('')}</span></div>`;
+}
+function nivelSet(n){
+  const d = state.draft; if(!d) return;
+  d.nivel = (d.nivel===n) ? 0 : n;
+  document.querySelectorAll('.nc-nivel .nivel-star').forEach((b,i)=>b.classList.toggle('on', i < d.nivel));
 }
 function detectTomFromText(corpo){
   const counts = {};
@@ -4871,6 +4894,7 @@ async function openEditSolo(id, ev){
   if(SOLO_EDITOR_V2) teOpenDraft(state.soloDraft); // [Rodada 87] converte solo antigo (texto) se preciso
   state.view = 'solo-editor';
   render();
+  rolaParaTopo();
 }
 function setSoloFonte(f){ if(state.soloDraft){ state.soloDraft.fonte = f; render(); } }
 async function handleSoloPdfFile(input){
@@ -8520,7 +8544,6 @@ function fotoPickerInner(ctx){
   return `<div class="foto-tiles">
       ${tiles}
       <button type="button" class="foto-t foto-add" title="Enviar uma foto nova${nome?' de '+escapeHtml(nome):''}" onclick="document.getElementById('foto_file_${ctx}').click()">+</button>
-      <input type="file" id="foto_file_${ctx}" accept="image/*" style="display:none" onchange="fotoArquivo(this,'${ctx}')">
     </div>
     <div class="foto-dica">${dica}</div>`;
 }
@@ -8533,18 +8556,21 @@ function fotoBotaoInner(ctx){
 }
 function artistaCampoHtml(ctx, inputHtml){
   if(!fotoPodeEditar()) return inputHtml;
-  return `<div class="inp-foto">${inputHtml}<button type="button" class="inp-foto-btn" id="fotoBtn_${ctx}" title="Foto do artista" onclick="fotoAbrir('${ctx}')">${fotoBotaoInner(ctx)}</button></div>`;
+  return `<div class="inp-foto">${inputHtml}<button type="button" class="inp-foto-btn" id="fotoBtn_${ctx}" title="Foto do artista" onclick="fotoAbrir('${ctx}')">${fotoBotaoInner(ctx)}</button><input type="file" id="foto_file_${ctx}" accept="image/*" style="display:none" onchange="fotoArquivo(this,'${ctx}')"></div>`;
 }
 function fotoAbrir(ctx){
   const o = fotoCtxObj(ctx); if(!o) return;
   if(!(o.artista||'').trim()){ showToast('Digite primeiro o nome do artista.'); const i=document.getElementById(ctx==='solo'?'ns_artista':'f_artista'); if(i) i.focus(); return; }
+  if(!fotosDoArtista(o.artista).length){          // artista sem foto ainda: vai direto para o envio da imagem
+    const inp = document.getElementById('foto_file_'+ctx); if(inp){ inp.click(); return; }
+  }
   state.fotoPopup = {ctx}; updateGlobalDialogs();
 }
 function fotoFechar(){ state.fotoPopup = null; updateGlobalDialogs(); }
 function fotoPopupHtml(){
   const fp = state.fotoPopup; if(!fp) return '';
   const o = fotoCtxObj(fp.ctx); if(!o || !fotoPodeEditar()) return '';
-  return `<div class="modal-bg modal-bg-top" onclick="if(event.target===this) fotoFechar()">
+  return `<div class="modal-bg modal-bg-top modal-bg-strong" onclick="if(event.target===this) fotoFechar()">
     <div class="modal foto-popup">
       <h3 style="margin-top:0;">Fotos de ${escapeHtml((o.artista||'').trim())}</h3>
       <div class="foto-picker" id="fotoPicker_${fp.ctx}">${fotoPickerInner(fp.ctx)}</div>
@@ -11849,18 +11875,18 @@ function closeMobileMenu(){ if(!state.mobileMenuOpen) return; state.mobileMenuOp
 // — colunas reais, nunca `dados->campo`, pro índice de cifras não ficar
 // sujeito ao mesmo risco de travar conforme cifras em PDF (`corpo`/`pdfData`
 // dentro de `dados`) se acumularem.
-const CIFRA_INDEX_SELECT = 'id,titulo,destinatarios,artista,tom,tipo,memorizada,dificuldade,capo,tirada_de_ouvido,ritmos,criado_em,criado_por_aluno,foto_id:dados->>fotoId';
+const CIFRA_INDEX_SELECT = 'id,titulo,destinatarios,artista,tom,tipo,memorizada,dificuldade,capo,tirada_de_ouvido,ritmos,criado_em,criado_por_aluno,foto_id:dados->>fotoId,nivel:dados->>nivel';
 async function loadCifraIndex(){
   if(!sb){ state.cifraIndex = []; return; }
   try{
     let { data, error } = await sb.from('cifras').select(CIFRA_INDEX_SELECT).order('criado_em', {ascending:true});
-    if(error){ const r2 = await sb.from('cifras').select(CIFRA_INDEX_SELECT.replace(',foto_id:dados->>fotoId','')).order('criado_em', {ascending:true}); data = r2.data; error = r2.error; }
+    if(error){ const r2 = await sb.from('cifras').select(CIFRA_INDEX_SELECT.replace(/,(foto_id|nivel):dados->>\w+/g,'')).order('criado_em', {ascending:true}); data = r2.data; error = r2.error; }
     if(error) throw error;
     state.cifraIndex = (data||[]).map(r=>({
       id:r.id, titulo:r.titulo||'', artista:r.artista||'', tom:r.tom||'', tipo:r.tipo||'texto',
       memorizada:!!r.memorizada, dificuldade:r.dificuldade||0, capo:r.capo||0, tiradaDeOuvido:!!r.tirada_de_ouvido,
       ritmos:r.ritmos||[], destinatarios:r.destinatarios||[], criadoEm: r.criado_em ? new Date(r.criado_em).getTime() : Date.now(),
-      criadoPorAluno: !!r.criado_por_aluno, fotoId: r.foto_id||''
+      criadoPorAluno: !!r.criado_por_aluno, fotoId: r.foto_id||'', nivel: parseInt(r.nivel,10)||0
     }));
     state._cifraKnownIds = new Set(state.cifraIndex.map(c=>c.id));
   }catch(e){ console.error('Erro ao carregar repertório', e); state._erroCarga=true; state.cifraIndex=[]; }
@@ -11983,7 +12009,7 @@ function applyAccentColor(){
 function setFiltro(campo, val){ state.filtro[campo]=val; render(); }
 function openSearch(){ state.searchOpen = true; render(); const el=document.getElementById('busca_input'); if(el) el.focus(); }
 function collapseSearchIfEmpty(){ if(!state.filtro.busca){ state.searchOpen = false; render(); } }
-function setSortMode(v){ state.sortMode=v; render(); }
+function setSortMode(v){ state.sortMode=v; if(v==='dificuldade') state.sortDir='asc'; else if(v==='data') state.sortDir='desc'; render(); }
 function setSortDir(v){ state.sortDir=v; render(); }
 function resetView(){ state.filtro={artista:'',busca:'',ritmos:[]}; state.sortMode='alfabetica'; state.sortDir='desc'; render(); }
 // [Rodada 83] Filtro por ritmo(s) do Repertório — igual pro professor e pro aluno.
@@ -13094,7 +13120,13 @@ function professorRepertorioTabHtml(){
           <option value="ritmo" ${state.sortMode==='ritmo'?'selected':''}>Ritmo</option>
           <option value="artista" ${state.sortMode==='artista'?'selected':''}>Artista</option>
           <option value="data" ${state.sortMode==='data'?'selected':''}>Data</option>
+          <option value="dificuldade" ${state.sortMode==='dificuldade'?'selected':''}>Nível de dificuldade</option>
         </select>
+        ${state.sortMode==='dificuldade'?`
+        <select onchange="setSortDir(this.value)">
+          <option value="asc" ${state.sortDir==='asc'?'selected':''}>Mais fáceis primeiro</option>
+          <option value="desc" ${state.sortDir==='desc'?'selected':''}>Mais difíceis primeiro</option>
+        </select>`:''}
         ${state.sortMode==='data'?`
         <select onchange="setSortDir(this.value)">
           <option value="desc" ${state.sortDir==='desc'?'selected':''}>Mais recentes primeiro</option>
@@ -13128,6 +13160,7 @@ function professorRepertorioTabHtml(){
               </div>
               ${selecting?'':`
               <div class="row-status">
+                ${nivelRowHtml(c)}
                 <span class="prof-song-dest">${destLabel}</span>
                 <button class="row-ear ${dest.length?'on':''}" title="Enviar para alunos" onclick="event.stopPropagation();openSendModal('cifra','${c.id}')">${SEND_SVG}</button>
                 ${rowMenuBtnHtml('cifra', c.id)}
@@ -14384,8 +14417,13 @@ async function exportPdf(o){
 function maxPdfBytes(){ return HAS_CLAUDE_STORAGE ? Math.floor(3.6*1024*1024) : (HAS_IDB ? 60*1024*1024 : 3*1024*1024); }
 async function openNewCifra(){
   logDebug('Nova cifra clicado');
-  state.draft = {id:null, isNew:true, fonte:'texto', titulo:'', artista:'', ritmos:[], ritmoOutro:'', ritmoOutroChecked:false, corpo:'', pdfData:null, pdfName:'', chordOverrides:{}, capo:0, destinatarios:[], youtubeUrl:'', fotoId:'', tom:'', tomManual:false, afinacao:''};
+  state.draft = {id:null, isNew:true, fonte:'texto', titulo:'', artista:'', ritmos:[], ritmoOutro:'', ritmoOutroChecked:false, corpo:'', pdfData:null, pdfName:'', chordOverrides:{}, capo:0, destinatarios:[], youtubeUrl:'', fotoId:'', tom:'', tomManual:false, afinacao:'', nivel:0};
   render();
+}
+// Abrir a edição sempre mostra a página desde o topo (a rolagem da lista não pode "vazar" para a tela de edição)
+function rolaParaTopo(){
+  const topo = ()=>{ window.scrollTo(0,0); if(document.documentElement) document.documentElement.scrollTop = 0; if(document.body) document.body.scrollTop = 0; };
+  topo(); requestAnimationFrame(topo); setTimeout(topo, 120);
 }
 async function openEditCifra(id, ev){
   if(ev) ev.stopPropagation();
@@ -14399,8 +14437,9 @@ async function openEditCifra(id, ev){
     ritmoOutro: customizados.join(', '), ritmoOutroChecked: customizados.length>0, criadoEm: d.criadoEm,
     memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, corpo: d.corpo||'',
     pdfData: d.pdfData||null, pdfName: d.pdfName||'', chordOverrides: {...(d.chordOverrides||{})}, capo: d.capo||0, destinatarios: d.destinatarios||[],
-    youtubeUrl: d.youtubeUrl||'', criadoPorAluno: d.criadoPorAluno||false, fotoId: d.fotoId||'', criadoTs: d.criadoTs||0, tom: d.tom||'', tomManual: !!d.tomManual, afinacao: d.afinacao||''};
+    youtubeUrl: d.youtubeUrl||'', criadoPorAluno: d.criadoPorAluno||false, fotoId: d.fotoId||'', criadoTs: d.criadoTs||0, tom: d.tom||'', tomManual: !!d.tomManual, afinacao: d.afinacao||'', nivel: nivelCifra(d)};
   render();
+  rolaParaTopo();
 }
 function closeDraft(){ state.draft=null; render(); }
 function setFonte(f){ state.draft.fonte = f; render(); }
@@ -16356,8 +16395,8 @@ async function submitDraft(ev){
     // de uma música ao salvar uma edição feita pelo aluno.
     const youtubeUrl = state.professorMode ? (document.getElementById('f_youtube') ? document.getElementById('f_youtube').value.trim() : (d.youtubeUrl||'').trim()) : (d.youtubeUrl||'');
     if(d.fonte==='pdf'){
-      full = {id, titulo, artista, tom:'', ritmos, criadoEm, fotoId: d.fotoId||'', criadoTs: d.criadoTs||0, tipo:'pdf', pdfData:d.pdfData, pdfName:d.pdfName, memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, chordOverrides: d.chordOverrides||{}, capo:0, destinatarios, youtubeUrl, criadoPorAluno};
-      meta = {id, titulo, artista, tom:'', ritmos, criadoEm, fotoId: d.fotoId||'', tipo:'pdf', memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, capo:0, destinatarios, criadoPorAluno};
+      full = {id, titulo, artista, tom:'', ritmos, criadoEm, fotoId: d.fotoId||'', nivel: nivelCifra(d), criadoTs: d.criadoTs||0, tipo:'pdf', pdfData:d.pdfData, pdfName:d.pdfName, memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, chordOverrides: d.chordOverrides||{}, capo:0, destinatarios, youtubeUrl, criadoPorAluno};
+      meta = {id, titulo, artista, tom:'', ritmos, criadoEm, fotoId: d.fotoId||'', nivel: nivelCifra(d), tipo:'pdf', memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, capo:0, destinatarios, criadoPorAluno};
     } else {
       const corpoEditor = (CE.draft===state.draft && ceAtivo()) ? ceSincronizarDom() : null;
       const corpo = corpoEditor!==null ? corpoEditor : dedupeEchoedLyrics(draftCorpoAtual());   // sincroniza a última edição visível antes de persistir
@@ -16367,8 +16406,8 @@ async function submitDraft(ev){
       const tom = tomInformado || detectTomFromText(corpo);
       const capo = d.capo||0;
       const afinacao = afinFormata(d.afinacao);
-      full = {id, titulo, artista, tom, tomManual: !!tomInformado, afinacao: afinExibir(afinacao) ? afinacao : '', ritmos, criadoEm, fotoId: d.fotoId||'', criadoTs: d.criadoTs||0, tipo:'texto', corpo, memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, chordOverrides: d.chordOverrides||{}, capo, destinatarios, youtubeUrl, criadoPorAluno};
-      meta = {id, titulo, artista, tom, ritmos, criadoEm, fotoId: d.fotoId||'', tipo:'texto', memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, capo, destinatarios, criadoPorAluno};
+      full = {id, titulo, artista, tom, tomManual: !!tomInformado, afinacao: afinExibir(afinacao) ? afinacao : '', ritmos, criadoEm, fotoId: d.fotoId||'', nivel: nivelCifra(d), criadoTs: d.criadoTs||0, tipo:'texto', corpo, memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, chordOverrides: d.chordOverrides||{}, capo, destinatarios, youtubeUrl, criadoPorAluno};
+      meta = {id, titulo, artista, tom, ritmos, criadoEm, fotoId: d.fotoId||'', nivel: nivelCifra(d), tipo:'texto', memorizada: d.memorizada||false, tiradaDeOuvido: d.tiradaDeOuvido||false, dificuldade: d.dificuldade||0, capo, destinatarios, criadoPorAluno};
     }
 
     // Persiste primeiro. Só fecha o editor e atualiza a versão pronta depois que
@@ -16683,6 +16722,13 @@ function buildDisplayGroups(items, mode, dir){
     return Object.keys(groups).sort((a,b)=> a==='Sem ritmo'?1:b==='Sem ritmo'?-1:a.localeCompare(b,'pt')).map(k=>({
       letter:k, items:groups[k].sort((a,b)=>(a.titulo||'').localeCompare(b.titulo||'','pt',{sensitivity:'base'}))
     }));
+  }
+  if(mode==='dificuldade'){
+    const g = {}; items.forEach(c=>{ const n = nivelCifra(c); (g[n]=g[n]||[]).push(c); });
+    const ordem = Object.keys(g).map(Number).filter(n=>n>0).sort((a,b)=> dir==='desc' ? b-a : a-b);
+    if(g[0]) ordem.push(0);                                                   // sem nível definido: sempre por último
+    return ordem.map(n=>({ letter: n ? '★'.repeat(n)+'☆'.repeat(5-n)+'  ·  Nível '+n : 'Sem nível definido',
+      items: g[n].sort((a,b)=>(a.titulo||'').localeCompare(b.titulo||'','pt',{sensitivity:'base'})) }));
   }
   if(mode==='data'){
     const sorted = items.slice().sort((a,b)=> dir==='asc' ? (a.criadoEm||0)-(b.criadoEm||0) : (b.criadoEm||0)-(a.criadoEm||0));
@@ -18141,7 +18187,13 @@ function renderApp(){
             <option value="ritmo" ${state.sortMode==='ritmo'?'selected':''}>Ritmo</option>
             <option value="artista" ${state.sortMode==='artista'?'selected':''}>Artista</option>
             <option value="data" ${state.sortMode==='data'?'selected':''}>Data</option>
+            <option value="dificuldade" ${state.sortMode==='dificuldade'?'selected':''}>Nível de dificuldade</option>
           </select>
+          ${state.sortMode==='dificuldade'?`
+          <select onchange="setSortDir(this.value)">
+            <option value="asc" ${state.sortDir==='asc'?'selected':''}>Mais fáceis primeiro</option>
+            <option value="desc" ${state.sortDir==='desc'?'selected':''}>Mais difíceis primeiro</option>
+          </select>`:''}
           ${state.sortMode==='data'?`
           <select onchange="setSortDir(this.value)">
             <option value="desc" ${state.sortDir==='desc'?'selected':''}>Mais recentes primeiro</option>
@@ -18173,6 +18225,7 @@ function renderApp(){
                 </div>
                 ${selecting?'':`
                 <div class="row-status">
+                  ${nivelRowHtml(c)}
                   ${mostraProgressoAluno()?`<div class="row-stars">${[1,2,3,4,5].map(n=>`<span class="row-star ${n<=(c.dificuldade||0)?'filled':''}">★</span>`).join('')}</div>
                   <button class="row-brain ${c.memorizada?'on':''}" title="${c.memorizada?'Memorizada — clique para desmarcar':'Marcar como memorizada'}" onclick="toggleMemorizada('${c.id}', event)">${BRAIN_SVG}</button>
                   <button class="row-ear ${c.tiradaDeOuvido?'on':''}" title="${c.tiradaDeOuvido?'Tirada de ouvido — clique para desmarcar':'Marcar como tirada de ouvido'}" onclick="toggleTiradaDeOuvido('${c.id}', event)">${EAR_SVG}</button>`:''}
@@ -18923,7 +18976,7 @@ function avatarCropModalHtml(){
   if(!m) return '';
   const zoomVal = (m.scale/m.minScale).toFixed(2);
   return `
-  <div class="modal-bg${m.destino==='artista'?' modal-bg-top':''}">
+  <div class="modal-bg modal-bg-strong${m.destino==='artista'?' modal-bg-top':''}">
     <div class="modal" style="max-width:360px;text-align:center;">
       <h3 style="margin-top:0;">Ajustar foto</h3>
       <p class="hint" style="margin-top:-6px;">Arraste para posicionar e use o controle para dar zoom.</p>
@@ -19102,10 +19155,12 @@ function draftFormBodyHtml(d){
         </div>` : ''}
 
         ${d.fonte==='texto' ? '' : draftRitmosHtml(d, true)}
+        ${d.fonte==='texto' ? '' : nivelCampoHtml(d)}
 
         ${d.fonte==='texto' ? `
         <div class="field">
           <div class="cv-modos nc-tools">
+            ${nivelCampoHtml(d)}
             <div class="nc-tools-dir">
               <button type="button" class="btn-ghost cv-limpar" onclick="limparCifra()" title="Remove marcações como [Refrão] e [Primeira Parte] (mantém [Intro] e [2x]) e TODOS os caracteres ocultos ou invisíveis da cifra inteira">Limpar cifra</button>
               ${souProfessor() ? `<button type="button" class="btn-ghost cv-limpar" onclick="moverAcordesAlternando()" title="Move cada acorde da cifra 1 caractere: o 1º para a esquerda, o 2º para a direita, o 3º para a esquerda… alternando em toda a cifra">Mover acordes</button>` : ''}
